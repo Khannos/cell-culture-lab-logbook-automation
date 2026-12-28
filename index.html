@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cell culture logbook</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%230f2d31%22/%3E%3Cpath d=%22M9 4h6M10 4v5.5L5.5 18a1.4 1.4 0 0 0 1.2 2h10.6a1.4 1.4 0 0 0 1.2-2L14 9.5V4%22 fill=%22none%22 stroke=%22%239fe0d6%22 stroke-width=%221.8%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <meta name="claude:search" content="Cell culture electronic logbook for a lab team. Cultures are registered once under a project code (EOB/EXP/01–20) and batch number (EOB/EXP/xxxxx). Each activity is recorded with a timestamp and operator signature. Forms have the calculators built in: cell counts with hemocytometer, growth and doubling time; seeding; MOI; supplement dilution; vials to freeze. Project files hold every timepoint for a project in one timeline. Also covers instrument booking with Google Calendar and Outlook, lab timers, cryo stock, a lab overview, and an audit log with CSV export.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -34,6 +35,14 @@ textarea{resize:vertical}
 .rail a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px;border-radius:8px;color:#b8cdcc;text-decoration:none;font-size:11px;font-weight:500;text-align:center;line-height:1.15}
 .rail a:hover{background:rgba(255,255,255,.06);color:#fff}.rail a[aria-current=page]{background:rgba(255,255,255,.13);color:#fff}
 .rail svg{width:20px;height:20px}
+.rail .rb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px;border-radius:8px;color:#b8cdcc;font-size:11px;font-weight:500;border:0;background:transparent;cursor:pointer;margin-top:auto}
+.rail .rb:hover{background:rgba(255,255,255,.06);color:#fff}
+.rail .ver{font-size:10px;color:#6f8f8d;text-align:center;font-family:var(--mono);padding:4px 0 2px}
+.lmode{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 18px;background:var(--warnSoft);color:var(--warn);border-bottom:1px solid var(--rule);font-size:13px}
+.lmode b{font-weight:600}.lmode .grow{flex:1 1 200px}.lmode .ghost{color:var(--ink)}
+.culist>.empty{flex:1 0 180px;text-align:left;padding:8px}
+.about ol{margin:6px 0 0;padding-left:20px}.about li{margin:3px 0}.about section{margin-top:14px}.about h3{font-size:13px;margin:0 0 4px;font-weight:600}
+kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--chip)}
 .top{position:sticky;top:0;z-index:6;background:var(--paper);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:8px 16px;padding:8px 18px;flex-wrap:wrap}
 .top h1{font-size:16px;margin:0;font-weight:600}
 .top .app-n{font-size:12px;color:var(--mute);border-left:1px solid var(--rule);padding-left:12px}
@@ -69,7 +78,7 @@ h2 .s,.s{font-weight:400;color:var(--mute);font-size:12.5px}
 .cu .st2{font-size:12px;color:var(--mute);display:block;margin-top:2px}
 .cu.lab .nm{font-family:inherit}
 .cu.closed{opacity:.65}
-@media(max-width:979px){.culist{display:flex;overflow-x:auto;max-height:none;padding-bottom:4px}.cu{flex:0 0 220px}}
+@media(max-width:979px){.culist{display:flex;overflow-x:auto;max-height:none;padding-bottom:4px;scroll-behavior:smooth}.cu{flex:0 0 200px}.cu.lab{flex-basis:150px}}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:10px;cursor:pointer}.chk input{width:16px;min-height:16px;margin:0;accent-color:var(--pri)}
 .ch{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:flex-start;justify-content:space-between}
 .ttl{font-family:var(--mono);font-size:20px;font-weight:600;line-height:1.2}
@@ -103,7 +112,7 @@ h2 .s,.s{font-weight:400;color:var(--mute);font-size:12.5px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .ghost{min-height:32px;padding:4px 11px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13.5px}
 .ghost:hover{border-color:var(--mute)}a.ghost{color:var(--ink)}.ghost.sm{min-height:28px;padding:2px 9px;font-size:12.5px}.ghost svg{width:15px;height:15px}
-.ghost.dang{color:var(--bad)}
+.ghost.dang{color:var(--bad)}.btn.dang{background:var(--bad);border-color:var(--bad);color:#fff}
 .flag{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 9px;border:1px solid var(--rule);border-radius:6px;cursor:pointer;white-space:nowrap}
 .flag input{width:15px;min-height:15px;margin:0;accent-color:var(--bad)}
 .flag:has(input:checked){background:var(--badSoft);border-color:var(--bad);color:var(--bad)}
@@ -202,7 +211,7 @@ dialog h2{font-size:16px}
 .fresh td{animation:ink 2.2s ease-out}
 .need{animation:need .45s 2}@keyframes need{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 40%,transparent)}}
 @media(prefers-reduced-motion:reduce){.fresh td,.need,.tpill.done{animation:none}.toast{transition:none}}
-@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.rail{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;overflow-x:auto;padding:4px;scrollbar-width:none}.logo{display:none}.rail a{flex:1 0 64px;padding:6px 2px}
+@media(max-width:760px){.rail .ver{display:none}.rail .rb{margin-top:0;flex:1 0 64px;padding:6px 2px}.lmode{padding:7px 12px}.app{grid-template-columns:minmax(0,1fr)}.rail{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;overflow-x:auto;padding:4px;scrollbar-width:none}.logo{display:none}.rail a{flex:1 0 64px;padding:6px 2px}
  .top{padding:8px 12px}.top .app-n,.clk span{display:none}main{padding:12px 10px 96px}.toast{bottom:76px}.opb{min-width:0}}
 @media(max-width:600px){.fg,.g3{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.feedw{max-height:none}.eqs select{width:150px}
 .stack thead{display:none}.stack tr{display:grid;padding-block:6px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:2px 8px;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:11px;text-transform:uppercase}.stack td:empty{display:none}.stack tr.dh td{padding-inline-start:8px}.stack tr.dh td::before{content:none}}
@@ -229,6 +238,7 @@ dialog h2{font-size:16px}
  <symbol id="i-therm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></symbol>
  <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></symbol>
  <symbol id="i-hood" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14M4 12h16M8 20v-3h8v3"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></symbol>
  <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></symbol>
 </svg>
 
@@ -242,6 +252,8 @@ dialog h2{font-size:16px}
  <a href="#tools" data-v="tools"><svg><use href="#i-calc"/></svg>Tools</a>
  <a href="#cryo" data-v="cryo"><svg><use href="#i-snow"/></svg>Cryo stock</a>
  <a href="#records" data-v="records"><svg><use href="#i-list"/></svg>Audit log</a>
+ <button class="rb" type="button" id="aboutB"><svg><use href="#i-info"/></svg>Help</button>
+ <div class="ver" id="verL"></div>
 </nav>
 <div>
 <header class="top">
@@ -252,6 +264,7 @@ dialog h2{font-size:16px}
  <span class="conn" id="conn" title="Connection"></span>
  <button class="opb none" id="opp" type="button"><small>Operator</small><b id="oppName">Not signed in</b></button>
 </header>
+<div class="lmode" id="lmode" hidden><span class="grow"><b>Standalone preview.</b> Entries are saved only in this browser on this device and are not shared with colleagues. Back up regularly.</span><button class="ghost sm" type="button" id="lmEx" hidden>Load example data</button><button class="ghost sm" type="button" data-backup>Back up</button><button class="ghost sm" type="button" data-restore>Restore</button></div>
 <main>
 <!-- ================= RECORD ================= -->
 <section class="view" id="v-record"><div class="rec">
@@ -433,10 +446,69 @@ dialog h2{font-size:16px}
  <label><span class="lbl">Objectives</span><textarea id="c_obj" rows="6"></textarea></label><label><span class="lbl">Activities</span><textarea id="c_ac" rows="6"></textarea></label><label><span class="lbl">Equipment / instruments</span><textarea id="c_eq" rows="6"></textarea></label>
  <label><span class="lbl">Standard remarks</span><textarea id="c_ph" rows="6"></textarea></label><label><span class="lbl">Mycoplasma test interval (days)</span><input id="c_myco" inputmode="numeric"></label></div>
  <div class="act"><button class="btn" value="save">Save</button><button class="ghost" value="cancel" formnovalidate>Cancel</button><span class="note" id="cfgMsg"></span></div></form></dialog>
+<dialog id="aboutD" class="form about"><h2><span>Cell culture logbook <span class="s mono" id="abV"></span></span><button class="ghost sm" type="button" id="abX">Close</button></h2>
+ <p class="note" id="abMode" style="margin:0"></p>
+ <section><h3>How to record</h3><ol>
+  <li>Select the operator at the top right. Every entry is signed with that name and the exact time.</li>
+  <li>Register each culture once with <b>New culture</b>: project, batch, cell line, objective and Day. It then counts its own Day.</li>
+  <li>Select the culture and tap the activity. Forms with calculations (count, passage, media, transduction, freeze) work out the numbers; select <b>Sign and save</b>.</li>
+  <li>Type or dictate a remark before tapping an activity to attach it. Tick <b>Deviation</b> to flag the entry.</li>
+  <li>A mistake can be undone within 15 seconds. After that, use <b>Correct</b> in the Audit log: the original stays, struck through.</li>
+  <li><b>Projects</b> shows every timepoint of a project in one timeline, with growth curves and CSV export.</li></ol></section>
+ <section><h3>Keyboard</h3><p class="note" style="margin:0">On the Record screen, keys <kbd>1</kbd>–<kbd>0</kbd> open the first ten activities.</p></section>
+ <section><h3>Data</h3><p class="note" style="margin:0">Entries are append-only, attributable and time-stamped from the device clock. This preliminary version is not a validated system (for example under 21 CFR Part 11 or EU GMP Annex 11); keep using your approved records where those are required.</p></section>
+ <div class="act"><button class="ghost" type="button" id="abCfg" hidden>Lab settings</button><span id="abLocal" hidden style="display:contents"><button class="ghost" type="button" data-backup>Back up data</button><button class="ghost" type="button" data-restore>Restore from backup</button><button class="ghost" type="button" id="abEx">Load example data</button><button class="ghost dang" type="button" id="abErase">Erase data on this device</button></span><a class="ghost" id="abSrc" target="_blank" rel="noopener">Source code and releases</a></div>
+ <p class="note" id="abSize" style="margin:8px 0 0"></p></dialog>
+<dialog id="rsD"><form method="dialog" id="rsF"><h2>Restore from backup</h2><p class="note">Select a backup file made with <b>Back up</b>. It replaces all data in this browser.</p>
+ <input type="file" id="rsFile" accept=".json,application/json" required><p class="msg err" id="rsMsg"></p>
+ <div class="act"><button class="btn dang" value="ok">Replace all data</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div></form></dialog>
 <dialog id="csvD"><h2>CSV export</h2><textarea id="csvT" rows="10" readonly></textarea><div class="act"><button class="btn" id="csvC" type="button">Copy</button><button class="ghost" type="button" id="csvX">Close</button></div></dialog>
 
 <script>
+/* Standalone mode: when the page is opened outside Claude (for example from GitHub Pages or a file),
+   provide the same small runtime the logbook uses, backed by this browser's localStorage. */
+window.__cclMakeLocal=()=>{
+ const KEY='ccl.localdb',UID='local';let data={};try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch{data={}}
+ const subs=new Set(),clone=v=>v==null?v:JSON.parse(JSON.stringify(v)),later=f=>setTimeout(f,0);
+ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){throw {code:'quota_exceeded',message:'Browser storage is full'}}};
+ const fire=()=>later(()=>subs.forEach(f=>{try{f()}catch{}}));
+ addEventListener('storage',e=>{if(e.key===KEY){try{data=JSON.parse(e.newValue)||{}}catch{}fire()}});
+ const segs=p=>p.split('/').filter(Boolean),norm=p=>segs(p).join('/');
+ const snap=p=>({id:segs(p).pop(),ref:doc(p),exists:p in data,data:()=>clone(data[p])});
+ const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ function doc(path){const p=norm(path);return{id:segs(p).pop(),path:p,
+  get:async()=>snap(p),
+  set:async v=>{const old=data[p];data[p]=clone(v);try{persist()}catch(e){if(old===undefined)delete data[p];else data[p]=old;throw e}fire()},
+  update:async v=>{if(!(p in data))throw {code:'not_found',message:'No such document'};const old=data[p];data[p]={...old,...clone(v)};try{persist()}catch(e){data[p]=old;throw e}fire()},
+  delete:async()=>{delete data[p];persist();fire()},
+  onSnapshot(next){const f=()=>next(snap(p));subs.add(f);later(f);return()=>subs.delete(f)}}}
+ function query(path,st={w:[],o:null,l:0}){const p=norm(path),n=segs(p).length+1;
+  const run=()=>{let docs=Object.keys(data).filter(k=>k.startsWith(p+'/')&&segs(k).length===n).map(snap)
+    .filter(s=>st.w.every(([f,op,v])=>{const x=s.data()?.[f];return op==='=='?x===v:op==='>='?x>=v:op==='<='?x<=v:op==='>'?x>v:op==='<'?x<v:op==='!='?x!==v:true}));
+   if(st.o){const [f,d]=st.o;docs.sort((a,b)=>{const x=a.data()?.[f],y=b.data()?.[f];return (x>y?1:x<y?-1:0)*(d==='desc'?-1:1)})}
+   if(st.l)docs=docs.slice(0,st.l);return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}}};
+  return{path:p,where:(f,op,v)=>query(p,{...st,w:[...st.w,[f,op,v]]}),orderBy:(f,d)=>query(p,{...st,o:[f,d]}),limit:l=>query(p,{...st,l}),
+   get:async()=>run(),onSnapshot(next){const f=()=>next(run());subs.add(f);later(f);return()=>subs.delete(f)},
+   doc:id=>doc(p+'/'+(id||rid())),add:async v=>{const d=doc(p+'/'+rid());await d.set(v);return d}}}
+ const db={doc,collection:query,
+  __export:()=>clone(data),__import:obj=>{data=clone(obj);persist();fire()},__size:()=>{try{return (localStorage.getItem(KEY)||'').length}catch{return 0}}};
+ const user={id:async()=>UID,can:async()=>true,canEdit:async()=>true,profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:''}]))};
+ const downloads={save:async({filename,data:d,mimeType})=>{const b=d instanceof Blob?d:new Blob([d],{type:mimeType||'text/plain;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename||'download';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{saved:true}}};
+ let dictation=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(SR){const H={p:new Set(),f:new Set(),s:new Set()};let rec=null,on=false;const emit=(k,v)=>H[k].forEach(f=>{try{f(v)}catch{}});
+  dictation={active:()=>on,onPartial:h=>{H.p.add(h);return()=>H.p.delete(h)},onFinal:h=>{H.f.add(h);return()=>H.f.delete(h)},onState:h=>{H.s.add(h);return()=>H.s.delete(h)},
+   start(){return new Promise((res,rej)=>{try{rec=new SR();rec.lang=document.documentElement.lang==='en'?(navigator.language||'en-GB'):'en-GB';rec.interimResults=true;rec.continuous=true;
+    rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],t=r[0].transcript;if(r.isFinal)emit('f',{text:(/^\s/.test(t)?'':' ')+t});else interim+=t}emit('p',{text:interim})};
+    rec.onerror=ev=>{if(!on)rej({code:ev.error==='not-allowed'||ev.error==='service-not-allowed'?'not_granted':'unavailable'})};
+    rec.onstart=()=>{on=true;emit('s',{state:'listening'});res()};rec.onend=()=>{on=false;emit('s',{state:'idle'})};rec.start()}catch(e){rej({code:'unavailable'})}})},
+   stop:async()=>{try{rec&&rec.stop()}catch{}}}}
+ const caps={db,user,downloads,dictation};
+ return{use:async n=>caps[n]||null};
+};
+</script>
+<script>
 {
+const RT=window.claude||(window.__cclLocal=true,window.__cclMakeLocal()),LOCAL=!!window.__cclLocal,VER='0.1.0',REPO='https://github.com/Khannos/cell-culture-lab-logbook-automation';
 // ---------- constants & helpers ----------
 const HS='Hood use – start',HE='Hood use – end',RM='Remark',CA='Cryo stock adjusted',CR='Culture registered',CC='Culture closed',CE='Culture details changed';
 const DEF={ops:[],pj:[],cl:[],mycoDays:30,
@@ -571,13 +643,14 @@ const chipsHTML=(list,c,key,addLbl)=>list.map(v=>`<button type="button" class="c
 function openSession(op){if(!op)return null;const l=K().filter(e=>(e.a===HS||e.a===HE)&&e.op===op&&!e.void).pop();return l&&l.a===HS&&Date.now()-new Date(l.t)<12*3600e3?l:null}
 function runningHoods(){return opsList().map(op=>openSession(op)).filter(Boolean)}
 function cuStatus(c){const f=lastOf(c,e=>KIND(e.a)==='media'),n=latestCount(c),out=[];if(f)out.push('Fed '+relT(f.t));if(n)out.push(sci(n.vc)+'/mL'+(Number.isFinite(n.via)?', '+n.via+' %':''));return out.join(' · ')||'No activity recorded'}
-function renderRecord(){
+let lastCuShown=null;function renderRecord(){
  const pjs=[...new Set(cults.map(c=>c.pj).filter(Boolean))].sort(),fp=$('cuPj').value;setH($('cuPj'),optHTML(pjs,fp,'All projects'));$('cuPj').value=pjs.includes(fp)?fp:'';
  const q=$('cuQ').value.trim().toLowerCase(),showC=$('cuClosed').checked,p=$('cuPj').value;
  const list=cults.filter(c=>(showC||c.st!=='closed'||c.id===sel.cu)&&(!p||c.pj===p)&&(!q||[c.b,c.cl,c.pj,c.obj].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.st==='closed')-(b.st==='closed')||(b.at||'').localeCompare(a.at||''));
  setH($('culist'),`<button type="button" class="cu lab" data-cu="" aria-pressed="${!sel.cu}"><span class="r1"><span class="nm">Lab tasks</span></span><span class="mt">Equipment and general work, no culture</span></button>`+
   list.map(c=>{const d=cuDay(c);return `<button type="button" class="cu${c.st==='closed'?' closed':''}" data-cu="${esc(c.id)}" aria-pressed="${c.id===sel.cu}"><span class="r1"><span class="nm">${esc(cuName(c))}</span>${c.st==='closed'?'<span class="badge">Closed</span>':d!=null?`<span class="dy">D${d}</span>`:''}</span><span class="mt">${esc([c.cl,c.pj!==c.b?c.pj:'',c.obj].filter(Boolean).join(' · '))}</span><span class="st2">${esc(cuStatus(c))}</span></button>`}).join('')+
   (list.length?'':'<div class="empty">No cultures yet. Select <b>New culture</b> to register one.</div>'));
+ if(lastCuShown!==sel.cu){lastCuShown=sel.cu;const el=$('culist').querySelector('[aria-pressed=true]');if(el&&$('culist').scrollWidth>$('culist').clientWidth)$('culist').scrollLeft=Math.max(0,el.offsetLeft-$('culist').offsetLeft-8)}
  const c=curCu();
  if(!c)setH($('chead'),`<div class="ch"><div><span class="cap">Lab tasks</span><div class="ttl" style="font-family:inherit">No culture selected</div><div class="note">Entries are recorded against equipment only. Select a culture to record culture work; it brings its project, batch, cell line and day with it.</div></div><div class="acts"><button class="btn sm" type="button" data-newcu>New culture</button></div></div>`);
  else{const d=cuDay(c),n=latestCount(c),f=lastOf(c,e=>KIND(e.a)==='media'),pz=lastOf(c,e=>e.p),closed=c.st==='closed';
@@ -922,7 +995,7 @@ document.addEventListener('click',async e=>{
   catch(err){g.disabled=false;g.textContent='Add to Google Calendar';toast(['server_not_connected','server_not_found','not_granted'].includes(err?.code)?'Google Calendar is not connected for your account. Use the Google link instead.':'The event could not be added to Google Calendar. Use the Google link instead.',true)}return}
  const ic=e.target.closest('[data-ics]');if(ic){const b=findB(ic.dataset.ics);if(!b)return;const X=s=>String(s).replace(/[\\,;]/g,'\\$&').replace(/\n/g,'\\n');
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Cell culture logbook//EN','BEGIN:VEVENT','UID:'+b.id+'@cell-culture-logbook','DTSTAMP:'+utc(new Date().toISOString()),'DTSTART:'+utc(b.s),'DTEND:'+utc(b.e),'SUMMARY:'+X(title(b)),'LOCATION:'+X(b.inst),'DESCRIPTION:'+X(body(b)),'END:VEVENT','END:VCALENDAR'].join('\r\n');
-  try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:'instrument-booking.ics',data:ics});return}}catch{}toast('This viewer cannot save files. Use the Google or Outlook link.',true);return}
+  try{const dl=await RT.use('downloads');if(dl){await dl.save({filename:'instrument-booking.ics',data:ics});return}}catch{}toast('This viewer cannot save files. Use the Google or Outlook link.',true);return}
  const x=e.target.closest('[data-cancel]');if(x){if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='Confirm cancel';setTimeout(()=>{x.dataset.sure='';x.textContent='Cancel'},4000);return}
   try{await db.doc('bookings/'+x.dataset.cancel).delete();toast('Booking cancelled. Remove it from your calendar as well if you added it.')}catch{toast('The booking could not be cancelled.',true)}}});
 
@@ -1003,7 +1076,7 @@ $('corF').addEventListener('submit',ev=>{if(ev.submitter?.value!=='ok')return;ev
 function csv(list){const rows=[['Record no.','Date','Time','ISO timestamp','Activity','Performed by','Project','Culture / batch','Cell line','Objective','Day','Equipment','Passage','Viable cells/mL','Viability %','Volume mL','Count method','Vessel','Vessels','Cells per vessel','Split','Temp °C','CO2 %','Water pan','Mycoplasma','Sample ID','Vials','Cells/vial','Location','MOI','Titre TU/mL','Vector volume mL','Supplement','Supplement final','Supplement volume mL','Lot','Destination','Reading / method','Remarks','Deviation','Correction of','Correction','Corrected by','Saved by account']];
  for(const e of list){const d=new Date(e.t);rows.push([recNo(e),fD(d),fT(d),e.t,e.a,opOf(e),e.pj,e.b||cuName(cuById(e.cu)),e.c,e.obj,e.day,e.q,e.p,e.vc,e.via,e.vol,e.meth,e.ves,e.nv,e.sd,e.sp,e.temp,e.co2,e.pan,e.res,e.sid,e.vials,e.cpv,e.loc,e.moi,e.tit,e.vv,e.sup,e.sf,e.sv,e.lot,e.dest,e.r,e.n,e.fl?'Yes':'',e.amNo?'#'+String(e.amNo).padStart(5,'0'):'',e.why,e.byNo?'#'+String(e.byNo).padStart(5,'0'):'',names[e.u]||''])}
  return rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
-async function exportCSV(list,filename){const text=csv(list);try{const dl=await claude.use('downloads');if(dl){await dl.save({filename,data:text});return}}catch{}$('csvT').value=text;$('csvD').showModal()}
+async function exportCSV(list,filename){const text=csv(list);try{const dl=await RT.use('downloads');if(dl){await dl.save({filename,data:text});return}}catch{}$('csvT').value=text;$('csvD').showModal()}
 $('exp').addEventListener('click',()=>exportCSV(REC(),`cell-culture-log-${$('mo').value||cur}.csv`));
 $('csvC').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('csvT').value);$('csvC').textContent='Copied'}catch{$('csvT').select()}});$('csvX').addEventListener('click',()=>$('csvD').close());
 const LK=['ops','pj','cl','obj','ac','eq','ph'];
@@ -1013,18 +1086,65 @@ $('cfgF').addEventListener('submit',async ev=>{if(ev.submitter?.value!=='save')r
  if(!next.ac.length||!next.obj.length){$('cfgMsg').textContent='Keep at least one objective and one activity.';return}
  try{await db.doc('config/lab').set(next);$('cfg').close()}catch{$('cfgMsg').textContent='Not saved.'}});
 
+// ---------- about, backup, example data ----------
+$('verL').textContent='v'+VER;$('abV').textContent='Version '+VER+' · preliminary';$('abSrc').href=REPO;
+function openAbout(){$('abMode').innerHTML=LOCAL?'<b>Standalone preview.</b> Data is saved only in this browser on this device. It is not shared with colleagues and is lost if the browser data is cleared: back up regularly. For a shared lab logbook, open the app in Claude.':'Running in Claude: one shared logbook for everyone the owner gives access to. Each entry records the operator and the Claude account that saved it.';
+ $('abCfg').hidden=!canEdit;$('abLocal').hidden=!LOCAL;$('abEx').hidden=!LOCAL||!isEmptyLocal();
+ $('abSize').textContent=LOCAL&&db?.__size?`Storage used in this browser: ${r1(db.__size()/1024)} KB of about 5 000 KB.`:'';$('abErase').dataset.sure='';$('abErase').textContent='Erase data on this device';$('aboutD').showModal()}
+$('aboutB').addEventListener('click',openAbout);$('abX').addEventListener('click',()=>$('aboutD').close());
+$('abCfg').addEventListener('click',()=>{$('aboutD').close();$('cfgB').click()});
+const isEmptyLocal=()=>!!db?.__export&&!Object.keys(db.__export()).some(k=>k.startsWith('log/')||k.startsWith('cultures/'));
+document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-backup]')){if(!db?.__export)return;const out={app:'cell-culture-logbook',version:VER,exported:new Date().toISOString(),data:db.__export()};
+  try{await (await RT.use('downloads')).save({filename:`cell-culture-logbook-backup-${ymd(new Date())}.json`,data:JSON.stringify(out,null,1),mimeType:'application/json'});toast('Backup saved to your downloads.')}catch{toast('The backup could not be saved.',true)}return}
+ if(e.target.closest('[data-restore]')){$('rsFile').value='';$('rsMsg').textContent='';if($('aboutD').open)$('aboutD').close();$('rsD').showModal()}});
+$('rsF').addEventListener('submit',async ev=>{if(ev.submitter?.value!=='ok')return;ev.preventDefault();const f=$('rsFile').files[0];if(!f)return;
+ try{const j=JSON.parse(await f.text()),d=j&&j.app==='cell-culture-logbook'?j.data:null;
+  if(!d||typeof d!=='object'||Array.isArray(d)||!Object.entries(d).every(([k,v])=>typeof k==='string'&&v&&typeof v==='object')){$('rsMsg').textContent='This is not a logbook backup file.';return}
+  db.__import(d);$('rsD').close();location.reload()}catch(err){$('rsMsg').textContent=err?.code==='quota_exceeded'?'The backup is too large for this browser’s storage.':'The file could not be read as a logbook backup.'}});
+$('abErase').addEventListener('click',()=>{const b=$('abErase');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Select again to erase everything';return}db.__import({});location.reload()});
+$('abEx').addEventListener('click',()=>{$('aboutD').close();loadExample()});$('lmEx').addEventListener('click',loadExample);
+async function loadExample(){if(!LOCAL||!isEmptyLocal())return;const OPS=['Operator A','Operator B','Operator C'],now=new Date();
+ const at=(d,h,m=0)=>{const t=new Date(now);t.setDate(t.getDate()-d);t.setHours(h,m,0,0);return t},ago=min=>new Date(now-min*60e3),days={};let n=0;
+ const add=(t,e)=>{const k=ymd(t);(days[k]||(days[k]=[])).push({id:t.getTime().toString(36)+'x'+(n++).toString(36),t:t.toISOString(),...e})};
+ await db.doc('config/lab').set({ops:OPS,pj:[],cl:['NK','Sw620','H441'],obj:DEF.obj,ac:DEF.ac,eq:DEF.eq,ph:DEF.ph,mycoDays:30});
+ const c1={b:'EOB/EXP/00012',pj:'EOB/EXP/07',cl:'NK',obj:'NK batch expansion',d0:ymd(at(7,9)),p0:'',src:'Example: donor PBMC, isolated on Day 0',st:'active',op:OPS[0],by:'local',at:at(7,9).toISOString()};
+ const c2={b:'EOB/EXP/00031',pj:'EOB/EXP/03',cl:'Sw620',obj:'Cell culture maintenance',d0:'',p0:'12',src:'Example: working bank vial',st:'active',op:OPS[1],by:'local',at:at(6,10).toISOString()};
+ const ref1=await db.collection('cultures').add(c1),ref2=await db.collection('cultures').add(c2);
+ const C1={cu:ref1.id,b:c1.b,pj:c1.pj,c:c1.cl,obj:c1.obj},C2={cu:ref2.id,b:c2.b,pj:c2.pj,c:c2.cl,obj:c2.obj},BSC='Biosafety cabinet 1';
+ add(at(7,9),{a:CR,op:OPS[0],...C1,day:0,r:c1.src});
+ add(at(7,9,20),{a:'Cell count',op:OPS[0],...C1,day:0,q:'Cell counter',meth:'Automated counter',vc:1e6,via:96,vol:10});
+ add(at(6,10),{a:CR,op:OPS[1],...C2,r:c2.src+'; start at P12'});
+ add(at(6,10,15),{a:'Passage / split',op:OPS[1],...C2,q:BSC,p:'13',sp:'1:4',ves:'T75 flask',nv:2,sd:1.5e6});
+ add(at(5,11),{a:'Transduction',op:OPS[2],...C1,day:2,q:BSC,tn:1.5e7,moi:5,tit:1e8,vv:0.75,lot:'LV-EX-001',n:'Example entry'});
+ add(at(4,9,30),{a:'Cell count',op:OPS[0],...C1,day:3,q:'Cell counter',meth:'Automated counter',vc:1.5e6,via:93,vol:20});
+ add(at(3,14),{a:'Media change / feed',op:OPS[1],...C2,q:BSC,lot:'M-2291',vol:15,n:'Morphology normal. Confluence 70–80 %'});
+ add(at(3,10),{a:'Passage / split',op:OPS[1],...C2,q:BSC,p:'14',sp:'1:3',ves:'T75 flask',nv:3,sd:1.5e6});
+ add(at(3,10,40),{a:'Freeze / cryostock',op:OPS[1],...C2,p:'14',vials:6,cpv:2e6,loc:'Dewar 1 · Rack A · Box 2 · A1–A6',fmv:1});
+ add(at(2,9),{a:'Media change / feed',op:OPS[0],...C1,day:5,q:BSC,lot:'M-2291',vol:20,sup:'IL-2',sf:'100 IU/mL',sv:0.02});
+ add(at(10,15),{a:'Mycoplasma test',op:OPS[2],c:'NK',res:'Negative',r:'PCR',sid:'MY-0412'});
+ add(ago(95),{a:'Incubator check',op:OPS[0],q:'CO₂ incubator A',temp:37.1,co2:5.0,pan:'OK'});
+ add(ago(90),{a:'Incubator check',op:OPS[0],q:'CO₂ incubator B',temp:37.0,co2:5.1,pan:'Topped up'});
+ add(ago(40),{a:'Cell count',op:OPS[2],...C1,day:7,q:'Cell counter',meth:'Automated counter',vc:2e6,via:91,vol:60,n:'Clusters forming'});
+ await db.collection('cryo').add({cl:'Sw620',p:'14',b:c2.b,pj:c2.pj,cu:ref2.id,vials:6,left:6,cpv:2e6,loc:'Dewar 1 · Rack A · Box 2 · A1–A6',t:at(3,10,40).toISOString(),op:OPS[1],by:'local'});
+ await db.collection('tasks').add({text:'Order FBS (example reminder)',due:ymd(now),who:OPS[1],done:false,by:'local',at:now.toISOString()});
+ await db.doc('log/local').set({joined:at(10,8).toISOString()});
+ for(const [k,e] of Object.entries(days))await db.doc(`log/local/d/${k}`).set({m:k.slice(0,7),e});
+ sel.op=OPS[0];sel.cu=ref1.id;store.set('opAt',Date.now());save();$('lmEx').hidden=true;go('record');toast('Example data loaded: two cultures in projects EOB/EXP/07 and EOB/EXP/03. Erase it from Help when you are done.')}
+
 // ---------- start ----------
 route();setInterval(tick,1000);tick();
 (async()=>{
- try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')])}catch{}
+ try{[db,user]=await Promise.all([RT.use('db'),RT.use('user')])}catch{}
  if(!db){$('feedEmpty').textContent=$('rE').textContent='Sign in to Claude to use the logbook.';return}
+ if(LOCAL){$('lmode').hidden=false;$('lmEx').hidden=!isEmptyLocal()}
  try{me=user?await user.id():null}catch{}
  if((user?await user.can('data.write').catch(()=>null):null)===false){canWrite=false;toast('View only. Ask the owner for Contributor access to record entries.',true)}
  canEdit=!!(user&&await user.canEdit().catch(()=>false));$('cfgB').hidden=!canEdit;
- claude.use('dictation').then(d=>{if(!d)return;dict=d;$('mic').hidden=false;d.onPartial(({text})=>{$('partial').textContent=text});
+ RT.use('dictation').then(d=>{if(!d)return;dict=d;$('mic').hidden=false;d.onPartial(({text})=>{$('partial').textContent=text});
   d.onFinal(({text})=>{const t=$('nt');t.value=t.value?t.value+text:text.trimStart();$('partial').textContent=''});
   d.onState(({state})=>{const on=state!=='idle';$('mic').classList.toggle('on',on);$('mic').setAttribute('aria-label',on?'Stop dictation':'Dictate remark');if(!on)$('partial').textContent=''})}).catch(()=>{});
- claude.use('mcp').then(m=>{mcp=m;renderAll()}).catch(()=>{});
+ RT.use('mcp').then(m=>{mcp=m;renderAll()}).catch(()=>{});
  db.doc('config/lab').onSnapshot(s=>{if(s.exists){const d=s.data(),L=k=>Array.isArray(d[k])?d[k]:DEF[k];cfg={ops:L('ops'),pj:L('pj'),cl:L('cl'),ph:L('ph'),obj:d.obj?.length?d.obj:DEF.obj,ac:d.ac?.length?d.ac:DEF.ac,eq:d.eq?.length?d.eq:DEF.eq,mycoDays:+d.mycoDays||30};dirty();renderAll()}},()=>{});
  let first=true;db.collection('log').onSnapshot(s=>{const ids=s.docs.map(d=>d.id).sort(),ch=ids.join()!==people.join();people=ids;if(ch||first){first=false;watch();resolveNames()}},()=>{});
  const sod=new Date();sod.setHours(0,0,0,0);

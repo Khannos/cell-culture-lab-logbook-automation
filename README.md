@@ -2,7 +2,12 @@
 
 An electronic logbook for a cell culture lab. Every entry is stamped with the date, time and operator, the same way a signed paper logbook is.
 
-The app is a single page, `index.html`. It runs as a Claude artifact and uses the artifact runtime (`claude.use(...)`) for its shared database, user identity, dictation, file downloads and Google Calendar.
+The app is a single page, `index.html`, and runs in two modes:
+
+- **In Claude (shared lab logbook):** as a Claude artifact it uses the artifact runtime (`claude.use(...)`) for one shared database for the whole team, user identity, dictation, file downloads and Google Calendar.
+- **Standalone preview:** opened anywhere else, for example at **https://khannos.github.io/cell-culture-lab-logbook-automation/**, it keeps data only in that browser on that device. It offers backup and restore (JSON), example data to try it out, and voice input where the browser supports it.
+
+> **Preliminary version (0.1.0).** This is not a validated computerised system (for example under 21 CFR Part 11 or EU GMP Annex 11). Keep using your approved records wherever those are required.
 
 ## What it does
 
@@ -21,13 +26,23 @@ The app is a single page, `index.html`. It runs as a Claude artifact and uses th
 | `config/lab` | operators, extra project codes, cell lines, objectives, activities, equipment, standard remarks, mycoplasma interval |
 | `bookings`, `tasks`, `cryo` | instrument bookings, reminders, cryo stock |
 
+## Using it
+
+1. Select the operator at the top right. Every entry is signed with that name and the exact time.
+2. Register each culture once with **New culture**: project, batch, cell line, objective and Day.
+3. Select the culture and tap the activity. The forms work out the numbers. Select **Sign and save**.
+4. Undo is possible for 15 seconds. After that, use **Correct** in the Audit log.
+5. **Projects** shows every timepoint of a project in one timeline.
+
+In the standalone preview, use **Load example data** to see it with two example cultures, and **Help → Erase data on this device** to start again.
+
 ## Tests
 
-`tests/e2e.js` drives the page in Chromium with Playwright against an in-memory stand-in for the artifact runtime (`tests/stub.js`).
+`tests/e2e.js` drives the page in Chromium with Playwright against an in-memory stand-in for the artifact runtime (`tests/stub.js`). `tests/local.js` tests the standalone mode: example data, recording, reload, backup, erase and restore.
 
 ```sh
 python3 -m http.server 8765 &   # from the repository root
-cd tests && node e2e.js          # needs: npm i playwright
+cd tests && node e2e.js && node local.js   # needs: npm i playwright
 ```
 
-It prints each check's result and ends with `errors: []` when the page threw no errors. Screenshots go to `tests/shots/`.
+Each prints its checks' results and ends with `errors: []` when the page threw no errors. Screenshots go to `tests/shots/`.
