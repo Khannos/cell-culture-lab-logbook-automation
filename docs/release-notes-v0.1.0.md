@@ -17,4 +17,4 @@ First public preview of the cell culture logbook. It's an electronic lab logbook
 ### Limits
 This is a preliminary version and not a validated computerised system (for example under 21 CFR Part 11 or EU GMP Annex 11). Keep using your approved records wherever those are required.
 
-See [CHANGELOG.md](CHANGELOG.md).
+See the [changelog](https://github.com/Khannos/cell-culture-lab-logbook-automation/blob/main/CHANGELOG.md).

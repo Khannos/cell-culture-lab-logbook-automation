@@ -50,3 +50,11 @@ cd tests && node e2e.js && node local.js   # needs: npm i playwright
 ```
 
 Each prints its checks' results and ends with `errors: []` when the page threw no errors. Screenshots go to `tests/shots/`.
+
+## Releasing a new version
+
+1. Change the version in `VERSION` and in `VER` near the top of the script in `index.html`.
+2. Add `docs/release-notes-v<version>.md` and a section in `CHANGELOG.md`.
+3. Push to `main`. The **Publish** workflow updates the web version (the `gh-pages` branch) and creates the GitHub release. Versions 0.x are marked as pre-releases.
+
+Every push to `main` also updates the web version. The Claude artifact is updated separately from `index.html`.
