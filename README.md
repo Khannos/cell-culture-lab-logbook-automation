@@ -9,6 +9,10 @@ The app is a single page, `index.html`, and runs in two modes:
 
 > **Preliminary version (0.1.0).** This is not a validated computerised system (for example under 21 CFR Part 11 or EU GMP Annex 11). Keep using your approved records wherever those are required.
 
+![Recording activity against a culture](docs/screenshot-record.png)
+
+![A project file with its timeline](docs/screenshot-project.png)
+
 ## What it does
 
 - **Record:** register a culture once (project `EOB/EXP/01–20`, batch `EOB/EXP/xxxxx`, cell line, objective, Day 0). After that, one tap records an activity against it, and the Day is worked out automatically.
