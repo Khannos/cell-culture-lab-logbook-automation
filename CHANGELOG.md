@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (preliminary), 28 Dec 2026
+
+- **Cell line library:** a new **Cell lines** section with 59 common cell lines and primary cell types. Each entry has species, origin, disease or type, growth mode, recommended complete medium, atmosphere and ATCC number, with links to the ATCC datasheet and Cellosaurus. Filter by lab list, species, adherent or suspension, or primary cells.
+- **Lab view per line:** active cultures, total cultures, cryo vials in stock and the last mycoplasma test for each line the lab holds. Lab names are matched to library entries (for example `Sw620` → SW620, `H441` → NCI-H441).
+- **Forms:** the new-culture and thaw forms offer the whole library. Choosing a line shows its growth mode and medium, and adds it to the lab list. The culture header shows the reference medium and links to the line. The media change form shows the reference medium.
+
 ## 0.1.0 (preliminary), 28 Dec 2026
 
 First public preview.

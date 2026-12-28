@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cell culture logbook</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%230f2d31%22/%3E%3Cpath d=%22M9 4h6M10 4v5.5L5.5 18a1.4 1.4 0 0 0 1.2 2h10.6a1.4 1.4 0 0 0 1.2-2L14 9.5V4%22 fill=%22none%22 stroke=%22%239fe0d6%22 stroke-width=%221.8%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
-<meta name="claude:search" content="Cell culture electronic logbook for a lab team. Cultures are registered once under a project code (EOB/EXP/01–20) and batch number (EOB/EXP/xxxxx). Each activity is recorded with a timestamp and operator signature. Forms have the calculators built in: cell counts with hemocytometer, growth and doubling time; seeding; MOI; supplement dilution; vials to freeze. Project files hold every timepoint for a project in one timeline. Also covers instrument booking with Google Calendar and Outlook, lab timers, cryo stock, a lab overview, and an audit log with CSV export.">
+<meta name="claude:search" content="Cell culture electronic logbook for a lab team. Cultures are registered once under a project code (EOB/EXP/01–20) and batch number (EOB/EXP/xxxxx). Each activity is recorded with a timestamp and operator signature. Forms have the calculators built in: cell counts with hemocytometer, growth and doubling time; seeding; MOI; supplement dilution; vials to freeze. Project files hold every timepoint for a project in one timeline. Includes a built-in library of about 60 common cell lines and primary cells with origin, growth mode, recommended medium, atmosphere and ATCC numbers. Also covers instrument booking with Google Calendar and Outlook, lab timers, cryo stock, a lab overview, and an audit log with CSV export.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -38,6 +38,9 @@ textarea{resize:vertical}
 .rail .rb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px;border-radius:8px;color:#b8cdcc;font-size:11px;font-weight:500;border:0;background:transparent;cursor:pointer;margin-top:auto}
 .rail .rb:hover{background:rgba(255,255,255,.06);color:#fff}
 .rail .ver{font-size:10px;color:#6f8f8d;text-align:center;font-family:var(--mono);padding:4px 0 2px}
+.meta a{color:var(--pri);text-underline-offset:3px}
+@media(max-width:899px){#lnList{display:grid;max-height:300px;overflow:auto}#lnList button{border:0;border-bottom:1px solid var(--rule);border-radius:0}}
+.lnk{border:0;background:none;padding:0;color:var(--pri);font:inherit;font-weight:inherit;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
 .lmode{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 18px;background:var(--warnSoft);color:var(--warn);border-bottom:1px solid var(--rule);font-size:13px}
 .lmode b{font-weight:600}.lmode .grow{flex:1 1 200px}.lmode .ghost{color:var(--ink)}
 .culist>.empty{flex:1 0 180px;text-align:left;padding:8px}
@@ -247,6 +250,7 @@ dialog h2{font-size:16px}
  <div class="logo" title="Cell culture logbook"><svg><use href="#i-flask"/></svg></div>
  <a href="#record" data-v="record"><svg><use href="#i-pen"/></svg>Record</a>
  <a href="#projects" data-v="projects"><svg><use href="#i-folder"/></svg>Projects</a>
+ <a href="#lines" data-v="lines"><svg><use href="#i-cells"/></svg>Cell lines</a>
  <a href="#overview" data-v="overview"><svg><use href="#i-gauge"/></svg>Overview</a>
  <a href="#booking" data-v="booking"><svg><use href="#i-cal"/></svg>Booking</a>
  <a href="#tools" data-v="tools"><svg><use href="#i-calc"/></svg>Tools</a>
@@ -306,6 +310,15 @@ dialog h2{font-size:16px}
    <div class="bar"><select id="pjFc" aria-label="Culture"></select><select id="pjFa" aria-label="Activity"></select><input id="pjFq" type="search" placeholder="Search remarks, lots…" aria-label="Search"><label class="chk" style="margin:0"><input type="checkbox" id="pjFd">Deviations only</label></div>
    <div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>Day</th><th>Culture</th><th>Activity</th><th>Details</th><th>Performed by</th></tr></thead><tbody id="pjTl"></tbody></table></div><div class="empty" id="pjTlE">No entries recorded for this project yet.</div></div>
  </div>
+</div></section>
+
+<!-- ================= CELL LINES ================= -->
+<section class="view" id="v-lines"><div class="pjw">
+ <aside class="card"><h2>Cell lines <span class="s" id="lnN"></span></h2>
+  <div class="bar2" style="grid-template-columns:minmax(0,1fr) 130px"><input id="lnQ" type="search" placeholder="Search name, tissue, disease" aria-label="Search cell lines"><select id="lnF" aria-label="Filter"><option value="">All</option><option value="lab">Lab list</option><option value="Human">Human</option><option value="Mouse">Mouse</option><option value="A">Adherent</option><option value="S">Suspension</option><option value="P">Primary cells</option></select></div>
+  <div class="pjl" id="lnList"></div></aside>
+ <div class="colc"><div class="card" id="lnDet"></div>
+  <p class="note" style="margin:0;max-width:90ch">Reference conditions follow the recommendations of the originating cell banks (mainly ATCC). Confirm them with your supplier’s datasheet and your SOP, and authenticate cell lines by STR profiling. The library is built into the app and contains no laboratory records.</p></div>
 </div></section>
 
 <!-- ================= OVERVIEW ================= -->
@@ -416,6 +429,7 @@ dialog h2{font-size:16px}
   <label class="f"><span>Project</span><span class="ia"><select id="nPj" required></select><button type="button" data-add="pj" aria-label="Add project code">+</button></span></label>
   <label class="f"><span>Batch (experiment no.)</span><span class="pfx"><span aria-hidden="true">EOB/EXP/</span><input id="nB" inputmode="numeric" placeholder="00012" maxlength="24" aria-label="Batch: experiment number after EOB/EXP/"></span></label>
   <label class="f"><span>Cell line</span><span class="ia"><select id="nCl" required></select><button type="button" data-add="cl" aria-label="Add cell line">+</button></span></label>
+  <p class="note w" id="nClHint" style="margin:-4px 0 0"></p>
   <label class="f"><span>Objective</span><select id="nObj"></select></label>
   <label class="f"><span>Day today</span><input id="nDay" inputmode="numeric" placeholder="Leave blank if not counted"></label>
   <label class="f"><span>Passage at start</span><input id="nP" placeholder="e.g. 12"></label>
@@ -454,7 +468,8 @@ dialog h2{font-size:16px}
   <li>Select the culture and tap the activity. Forms with calculations (count, passage, media, transduction, freeze) work out the numbers; select <b>Sign and save</b>.</li>
   <li>Type or dictate a remark before tapping an activity to attach it. Tick <b>Deviation</b> to flag the entry.</li>
   <li>A mistake can be undone within 15 seconds. After that, use <b>Correct</b> in the Audit log: the original stays, struck through.</li>
-  <li><b>Projects</b> shows every timepoint of a project in one timeline, with growth curves and CSV export.</li></ol></section>
+  <li><b>Projects</b> shows every timepoint of a project in one timeline, with growth curves and CSV export.</li>
+  <li><b>Cell lines</b> is a reference library of common lines with their recommended medium and cell bank links, plus what the lab holds of each line.</li></ol></section>
  <section><h3>Keyboard</h3><p class="note" style="margin:0">On the Record screen, keys <kbd>1</kbd>–<kbd>0</kbd> open the first ten activities.</p></section>
  <section><h3>Data</h3><p class="note" style="margin:0">Entries are append-only, attributable and time-stamped from the device clock. This preliminary version is not a validated system (for example under 21 CFR Part 11 or EU GMP Annex 11); keep using your approved records where those are required.</p></section>
  <div class="act"><button class="ghost" type="button" id="abCfg" hidden>Lab settings</button><span id="abLocal" hidden style="display:contents"><button class="ghost" type="button" data-backup>Back up data</button><button class="ghost" type="button" data-restore>Restore from backup</button><button class="ghost" type="button" id="abEx">Load example data</button><button class="ghost dang" type="button" id="abErase">Erase data on this device</button></span><a class="ghost" id="abSrc" target="_blank" rel="noopener">Source code and releases</a></div>
@@ -508,7 +523,7 @@ window.__cclMakeLocal=()=>{
 </script>
 <script>
 {
-const RT=window.claude||(window.__cclLocal=true,window.__cclMakeLocal()),LOCAL=!!window.__cclLocal,VER='0.1.0',REPO='https://github.com/Khannos/cell-culture-lab-logbook-automation';
+const RT=window.claude||(window.__cclLocal=true,window.__cclMakeLocal()),LOCAL=!!window.__cclLocal,VER='0.2.0',REPO='https://github.com/Khannos/cell-culture-lab-logbook-automation';
 // ---------- constants & helpers ----------
 const HS='Hood use – start',HE='Hood use – end',RM='Remark',CA='Cryo stock adjusted',CR='Culture registered',CC='Culture closed',CE='Culture details changed';
 const DEF={ops:[],pj:[],cl:[],mycoDays:30,
@@ -602,7 +617,7 @@ function det(e){const t=[],F=Number.isFinite;
 const ctxTag=e=>e.b||e.cu?`<span class="tag o">${esc(e.b||cuName(cuById(e.cu))||'Culture')}${Number.isFinite(e.day)?' · D'+e.day:''}</span>`:'';
 
 // ---------- routing & clock ----------
-const VIEWS={record:'Record',projects:'Project files',overview:'Lab overview',booking:'Instrument booking',tools:'Tools and calculators',cryo:'Cryo stock',records:'Audit log'};let curView='record';
+const VIEWS={record:'Record',projects:'Project files',lines:'Cell lines',overview:'Lab overview',booking:'Instrument booking',tools:'Tools and calculators',cryo:'Cryo stock',records:'Audit log'};let curView='record';
 function route(){let v=(location.hash||'#record').slice(1);if(v==='bench')v='record';if(!VIEWS[v])v='record';
  for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);
  for(const a of document.querySelectorAll('.rail a'))a.toggleAttribute('aria-current',a.dataset.v===v),a.dataset.v===v&&a.setAttribute('aria-current','page');
@@ -633,7 +648,7 @@ async function resolveNames(){if(!user)return;const ids=[...new Set([...people,.
  try{const ps=await user.profiles(ids);for(const id of ids)names[id]=ps?.[id]?.name||''}catch{}renderAll()}
 
 // ---------- render dispatch ----------
-function renderView(v){curView=v;({record:renderRecord,projects:renderProjects,overview:renderOverview,booking:renderBooking,tools:renderTimers,cryo:renderCryo,records:renderRecords}[v]||renderRecord)()}
+function renderView(v){curView=v;({record:renderRecord,projects:renderProjects,lines:renderLines,overview:renderOverview,booking:renderBooking,tools:renderTimers,cryo:renderCryo,records:renderRecords}[v]||renderRecord)()}
 let rq=0;function renderAll(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;renderHeader();renderView(curView)})}
 function renderHeader(){$('opp').classList.toggle('none',!sel.op);$('oppName').textContent=sel.op||'Not signed in';renderTmini()}
 const optHTML=(list,c,none)=>(none!=null?`<option value="">${esc(none)}</option>`:'')+list.map(v=>`<option${v===c?' selected':''}>${esc(v)}</option>`).join('');
@@ -655,7 +670,7 @@ let lastCuShown=null;function renderRecord(){
  if(!c)setH($('chead'),`<div class="ch"><div><span class="cap">Lab tasks</span><div class="ttl" style="font-family:inherit">No culture selected</div><div class="note">Entries are recorded against equipment only. Select a culture to record culture work; it brings its project, batch, cell line and day with it.</div></div><div class="acts"><button class="btn sm" type="button" data-newcu>New culture</button></div></div>`);
  else{const d=cuDay(c),n=latestCount(c),f=lastOf(c,e=>KIND(e.a)==='media'),pz=lastOf(c,e=>e.p),closed=c.st==='closed';
   setH($('chead'),`<div class="ch"><div><span class="cap">Culture</span><div class="ttl">${esc(cuName(c))}${closed?`<span class="badge">Closed · ${esc(c.why||'')}</span>`:'<span class="badge ok">Active</span>'}</div></div><div class="acts"><button class="ghost sm" type="button" data-prj="${esc(c.pj)}">Project file</button><button class="ghost sm" type="button" data-growth="${esc(c.id)}">Growth curve</button>${closed?'':`<button class="ghost sm" type="button" data-editcu>Edit details</button><button class="ghost sm dang" type="button" data-closecu>Close culture</button>`}</div></div>
-  <div class="meta"><div><span class="cap">Project</span><b class="mono">${esc(c.pj||'–')}</b></div><div><span class="cap">Cell line</span><b>${esc(c.cl||'–')}</b></div><div><span class="cap">Objective</span><b>${esc(c.obj||'–')}</b></div><div><span class="cap">Day</span><b class="mono">${d!=null?'D'+d:'–'}</b></div><div><span class="cap">Passage</span><b class="mono">${pz?esc(pP(pz.p)):c.p0?esc(pP(c.p0)):'–'}</b></div><div><span class="cap">Started</span><b>${c.d0?esc(fD(new Date(c.d0+'T12:00'))):esc(fD(new Date(c.at)))}</b></div><div><span class="cap">Latest count</span><b class="mono">${n?esc(sci(n.vc)):'–'}</b></div><div><span class="cap">Last fed</span><b>${f?esc(relT(f.t)):'–'}</b></div></div>`)}
+  <div class="meta"><div><span class="cap">Project</span><b class="mono">${esc(c.pj||'–')}</b></div><div><span class="cap">Cell line</span><b>${c.cl?`<button type="button" class="lnk" data-line="${esc(c.cl)}">${esc(c.cl)}</button>`:'–'}</b></div><div><span class="cap">Objective</span><b>${esc(c.obj||'–')}</b></div><div><span class="cap">Day</span><b class="mono">${d!=null?'D'+d:'–'}</b></div><div><span class="cap">Passage</span><b class="mono">${pz?esc(pP(pz.p)):c.p0?esc(pP(c.p0)):'–'}</b></div><div><span class="cap">Started</span><b>${c.d0?esc(fD(new Date(c.d0+'T12:00'))):esc(fD(new Date(c.at)))}</b></div><div><span class="cap">Latest count</span><b class="mono">${n?esc(sci(n.vc)):'–'}</b></div><div><span class="cap">Last fed</span><b>${f?esc(relT(f.t)):'–'}</b></div>${clRef(c.cl)?`<div style="grid-column:1/-1"><span class="cap">Recommended medium (reference)</span><b style="font-weight:400">${esc(clRef(c.cl).med)} · ${esc(clRef(c.cl).atm)}</b></div>`:''}</div>`)}
  const eqv=$('sEq').value;setH($('sEq'),optHTML(cfg.eq,sel.eq,'None'));$('sEq').value=cfg.eq.includes(sel.eq)?sel.eq:'';
  const open=openSession(sel.op),hoodQ=isHood(sel.eq)?sel.eq:(eqFor[HS]||cfg.eq.find(isHood)||'');
  setH($('tiles'),cfg.ac.map((a,i)=>{const h=a===HS,k=KIND(a),needCu=CK.has(k)&&(!c||c.st==='closed');let label=a,sub='',cls='tile';
@@ -729,13 +744,15 @@ async function patchCfg(fn){const s=await db.doc('config/lab').get(),c={...DEF,.
 
 // ---------- cultures ----------
 let cuEdit=null;
-function fillCu(){const v={pj:$('nPj').value,cl:$('nCl').value,o:$('nObj').value};setH($('nPj'),optHTML(pjList(),v.pj,'Select project'));$('nPj').value=v.pj;
- setH($('nCl'),optHTML(clList(),v.cl,'Select cell line'));$('nCl').value=v.cl;setH($('nObj'),optHTML(cfg.obj,v.o));if(cfg.obj.includes(v.o))$('nObj').value=v.o}
+function clOptHTML(extra){const lab=[...clList()];if(extra&&!lab.includes(extra))lab.push(extra);const rest=CL0.filter(r=>!lab.some(l=>sameLine(l,r.n))).map(r=>r.n);
+ return '<option value="">Select cell line</option>'+(lab.length?`<optgroup label="Lab list">${lab.map(v=>`<option>${esc(v)}</option>`).join('')}</optgroup>`:'')+`<optgroup label="Cell line library">${rest.map(v=>`<option>${esc(v)}</option>`).join('')}</optgroup>`}
+function fillCu(extra){const v={pj:$('nPj').value,cl:$('nCl').value,o:$('nObj').value};setH($('nPj'),optHTML(pjList(),v.pj,'Select project'));$('nPj').value=v.pj;
+ setH($('nCl'),clOptHTML(extra));$('nCl').value=v.cl;setH($('nObj'),optHTML(cfg.obj,v.o));if(cfg.obj.includes(v.o))$('nObj').value=v.o}
 function openCu(c){if(!db||!me||!canWrite)return;if(!needOp())return;cuEdit=c||null;$('cuMsg').textContent='';fillCu();
  $('cuH').textContent=c?'Edit culture details':'New culture';$('cuOk').textContent=c?'Sign and save changes':'Create culture';
  $('nPj').value=c?.pj||(curView==='projects'?sel.prj:'')||'';$('nB').value=bDigits(c?.b);$('nCl').value=c?.cl||'';$('nObj').value=c?.obj||cfg.obj[0];
- $('nDay').value=c?(c.d0?cuDay(c):''):(DAYOBJ($('nObj').value)?'0':'');$('nP').value=c?.p0||'';$('nSrc').value=c?.src||'';$('cuD').showModal()}
-$('nObj').addEventListener('change',()=>{if(!cuEdit&&!$('nDay').value&&DAYOBJ($('nObj').value))$('nDay').value='0'});
+ $('nDay').value=c?(c.d0?cuDay(c):''):(DAYOBJ($('nObj').value)?'0':'');$('nP').value=c?.p0||'';$('nSrc').value=c?.src||'';clHint();$('cuD').showModal()}
+$('nCl').addEventListener('change',()=>clHint());$('nObj').addEventListener('change',()=>{if(!cuEdit&&!$('nDay').value&&DAYOBJ($('nObj').value))$('nDay').value='0'});
 $('nB').addEventListener('blur',()=>{$('nB').value=bDigits(normBatch($('nB').value))});
 $('cuF').addEventListener('submit',async ev=>{if(ev.submitter?.value!=='ok')return;ev.preventDefault();
  const pj=$('nPj').value,cl=$('nCl').value,b=normBatch($('nB').value),obj=$('nObj').value,dv=$('nDay').value.trim(),p0=$('nP').value.trim(),src=$('nSrc').value.trim();
@@ -748,7 +765,8 @@ $('cuF').addEventListener('submit',async ev=>{if(ev.submitter?.value!=='ok')retu
    $('cuD').close();if(!ch.length)return;await db.doc('cultures/'+cuEdit.id).update(data);await log(CE,{r:ch.join('; ')},{cu:{...cuEdit,...data}})}
   else{$('cuD').close();const c=await createCulture(data);if(c){sel.cu=c.id;save();go('record')}}
  }catch{toast('The culture could not be saved. Check the connection and try again.',true)}});
-async function createCulture(data){const doc={...data,st:'active',op:sel.op,by:me,at:new Date().toISOString()};const ref=await db.collection('cultures').add(doc);const c={id:ref.id,...doc};
+async function createCulture(data){if(data.cl&&!cfg.cl.some(x=>sameLine(x,data.cl))){const v=data.cl;cfg={...cfg,cl:[...cfg.cl,v]};patchCfg(c=>{const l=[...(c.cl||[])];if(!l.some(x=>sameLine(x,v)))l.push(v);c.cl=l}).catch(()=>{})}
+ const doc={...data,st:'active',op:sel.op,by:me,at:new Date().toISOString()};const ref=await db.collection('cultures').add(doc);const c={id:ref.id,...doc};
  cults=[...cults.filter(x=>x.id!==c.id),c];await log(CR,{r:[data.src,data.p0?'start at '+pP(data.p0):''].filter(Boolean).join('; ')},{cu:c});return c}
 async function closeCulture(c,why,comment){try{await db.doc('cultures/'+c.id).update({st:'closed',why,closedAt:new Date().toISOString(),closedBy:sel.op});
  if(comment)$('nt').value=comment;await log(CC,{r:why,...(why==='Contaminated'?{fl:1}:{})},{cu:c})}catch{toast('The culture could not be closed. Try again.',true)}}
@@ -788,7 +806,7 @@ const SHEETS={
    if(Number.isFinite(wv))h+=s>wv?`<br>The suspension volume exceeds the working volume; concentrate the cells first.`:` + <b>${vol(wv-s)}</b> medium`;
    if(nv>1)h+=`<br>All ${nv} vessels: <b>${sci(per*nv)}</b> cells, <b>${vol(s*nv)}</b> suspension${Number.isFinite(wv)&&wv>s?` + <b>${vol((wv-s)*nv)}</b> medium`:''}`;return h},
   get:F=>{const x={};for(const k of ['p','sp','ves'])if(F.v(k))x[k]=F.v(k);for(const k of ['sc','nv','wv'])if(Number.isFinite(F.n(k)))x[k]=F.n(k);if(Number.isFinite(F.st.per))x.sd=Math.round(F.st.per);return x}},
- media:{h:()=>fi('lot','Medium lot','Lot no.')+fi('vol','Volume added (mL)','e.g. 20',{num:1})+fi('sup','Supplement (optional)','e.g. IL-2')+fi('sf','Final concentration','e.g. 100')+fi('ss','Stock concentration','e.g. 1e5')+fi('su','Unit','e.g. IU/mL',{v:store.get('su','IU/mL')})+'<p class="note w" style="margin:0">Final and stock concentrations must be in the same unit.</p>',
+ media:{h:(pre,c)=>medHint(c)+fi('lot','Medium lot','Lot no.')+fi('vol','Volume added (mL)','e.g. 20',{num:1})+fi('sup','Supplement (optional)','e.g. IL-2')+fi('sf','Final concentration','e.g. 100')+fi('ss','Stock concentration','e.g. 1e5')+fi('su','Unit','e.g. IU/mL',{v:store.get('su','IU/mL')})+'<p class="note w" style="margin:0">Final and stock concentrations must be in the same unit.</p>',
   calc:F=>{store.set('su',F.v('su'));const v=F.n('vol'),sf=F.n('sf'),ss=F.n('ss');if(v>0&&sf>0&&ss>0){F.st.sv=v*sf/ss;return `Add <b>${vol(F.st.sv)}</b> of ${esc(F.v('sup')||'supplement')} stock (${esc(F.v('ss'))} ${esc(F.v('su'))}) to ${r2(v)} mL for <b>${esc(F.v('sf'))} ${esc(F.v('su'))}</b>`}F.st.sv=NaN;return 'For a supplement, enter the volume, final and stock concentrations to get the volume to add.'},
   get:F=>{const x={};if(F.v('lot'))x.lot=F.v('lot');if(Number.isFinite(F.n('vol')))x.vol=F.n('vol');if(F.v('sup')){x.sup=F.v('sup');if(F.v('sf'))x.sf=F.v('sf')+' '+F.v('su');if(Number.isFinite(F.st.sv))x.sv=+F.st.sv.toFixed(4)}return x}},
  transd:{h:(pre,c)=>{const t=totOf(c&&lastOf(c,e=>Number.isFinite(totOf(e))));return fi('tn','Cells to transduce','e.g. 1e6',{v:Number.isFinite(t)?Math.round(t):''})+fi('moi','Target MOI','e.g. 5',{num:1})+fi('tit','Vector titre (TU/mL)','e.g. 1e8')+fi('lot','Vector / lot','e.g. LV-CAR-012')+fi('enh','Enhancer (optional)','e.g. Vectofusin-1',{w:1})+tchips(['Incubate',30])},
@@ -800,8 +818,8 @@ const SHEETS={
   get:F=>{const x={};if(Number.isFinite(F.st.vials)&&F.st.vials>0)x.vials=F.st.vials;if(Number.isFinite(F.n('cpv')))x.cpv=F.n('cpv');if(F.v('loc'))x.loc=F.v('loc');if(Number.isFinite(F.n('fmv')))x.fmv=F.n('fmv');return x}},
  thaw:{h:(pre,c)=>{const av=cryo.filter(x=>x.left>0).sort((a,b)=>(a.cl||'').localeCompare(b.cl||''));
   return fi('stock','Vial from cryo stock','',{w:1,sel:'<option value="">Not from the recorded stock</option>'+av.map(x=>`<option value="${esc(x.id)}"${x.id===pre.stock?' selected':''}>${esc([x.cl,x.b,x.p?pP(x.p):''].filter(Boolean).join(' · '))} · ${esc(x.loc||'no location')} · ${x.left} left · frozen ${esc(fD(new Date(x.t)))}</option>`).join('')})+
-   `<label class="chk w"><input type="checkbox" data-f="newc"${c?'':' checked'}>Register a new culture from this vial</label><div class="sub" data-show="newc">${fi('nb','Batch (experiment no.)','00012',{pre:PRE})}${fi('npj','Project','',{sel:optHTML(pjList(),'','Select project')})}${fi('ncl','Cell line','',{sel:optHTML(clList(),'','Select cell line')})}${fi('nobj','Objective','',{sel:optHTML(cfg.obj,'')})}${fi('nday','Day today','0',{num:1,v:'0'})}</div>`+tchips(['Thaw',2])},
-  calc:F=>{const x=cryo.find(v=>v.id===F.v('stock'));if(x&&F.prevStock!==x.id){F.prevStock=x.id;if(x.pj&&pjList().includes(x.pj))F.set('npj',x.pj);if(x.cl&&clList().includes(x.cl))F.set('ncl',x.cl);if(x.b)F.set('nb',bDigits(x.b))}
+   `<label class="chk w"><input type="checkbox" data-f="newc"${c?'':' checked'}>Register a new culture from this vial</label><div class="sub" data-show="newc">${fi('nb','Batch (experiment no.)','00012',{pre:PRE})}${fi('npj','Project','',{sel:optHTML(pjList(),'','Select project')})}${fi('ncl','Cell line','',{sel:clOptHTML()})}${fi('nobj','Objective','',{sel:optHTML(cfg.obj,'')})}${fi('nday','Day today','0',{num:1,v:'0'})}</div>`+tchips(['Thaw',2])},
+  calc:F=>{const x=cryo.find(v=>v.id===F.v('stock'));if(x&&F.prevStock!==x.id){F.prevStock=x.id;if(x.pj&&pjList().includes(x.pj))F.set('npj',x.pj);if(x.cl)F.set('ncl',x.cl);if(x.b)F.set('nb',bDigits(x.b))}
    return x?`Vial: ${esc(x.cl||'')} ${esc(x.b||'')} · ${esc(x.loc||'')} · ${x.left} of ${x.vials} left. One vial will be taken out of stock.`:'Select the vial to take it out of the stock count.'},
   get:F=>{const x={},v=cryo.find(s=>s.id===F.v('stock'));if(v){x.ref=v.id;if(v.loc)x.loc=v.loc;x.c=v.cl;if(v.p)x.p=v.p}F.st.newc=F.c('newc')?{b:normBatch(F.v('nb')),pj:F.v('npj'),cl:F.v('ncl')||v?.cl||'',obj:F.v('nobj'),day:F.v('nday')}:null;return x}},
  inc:{h:pre=>fi('q','Incubator','',{sel:optHTML(incs(),pre.q||(incs().includes(sel.eq)?sel.eq:incs()[0]))})+fi('temp','Temperature (°C)','37.0',{num:1})+fi('co2','CO₂ (%)','5.0',{num:1})+segF('pan','Water pan',['OK','Topped up','Low'],'OK'),
@@ -1085,6 +1103,109 @@ $('cfgF').addEventListener('submit',async ev=>{if(ev.submitter?.value!=='save')r
  for(const k of LK)next[k]=[...new Set($('c_'+k).value.split('\n').map(s=>s.trim().slice(0,80)).filter(Boolean))].slice(0,100);next.mycoDays=Math.max(1,Math.round(num($('c_myco').value))||30);
  if(!next.ac.length||!next.obj.length){$('cfgMsg').textContent='Keep at least one objective and one activity.';return}
  try{await db.doc('config/lab').set(next);$('cfg').close()}catch{$('cfgMsg').textContent='Not saved.'}});
+
+// ---------- cell line library (public reference data) ----------
+// [name, synonyms, species, origin, disease / type, growth (A adherent, S suspension), medium, atmosphere ('' = 5 % CO2, 'air'), ATCC no., note, primary]
+const CL0=[
+['HeLa','HELA','Human','Cervix','Adenocarcinoma','A','EMEM + 10 % FBS','','CCL-2','HPV-18 positive. A frequent cross-contaminant of other lines: authenticate by STR profiling.'],
+['HEK293','293|HEK 293|HEK-293','Human','Embryonic kidney','Transformed with adenovirus 5 DNA','A','EMEM + 10 % FBS','','CRL-1573','Loosely adherent; handle gently.'],
+['HEK293T','293T|HEK 293T|HEK-293T','Human','Embryonic kidney','Adenovirus 5 DNA and SV40 large T antigen','A','DMEM + 10 % FBS','','CRL-3216','Widely used for lentiviral and retroviral vector production.'],
+['MCF-7','MCF7','Human','Breast (pleural effusion)','Adenocarcinoma','A','EMEM + 0.01 mg/mL human recombinant insulin + 10 % FBS','','HTB-22','Oestrogen receptor positive.'],
+['MDA-MB-231','MDAMB231|MDA231','Human','Breast (pleural effusion)','Adenocarcinoma','A',"Leibovitz's L-15 + 10 % FBS",'air','HTB-26','Triple-negative breast cancer model.'],
+['T-47D','T47D','Human','Breast (pleural effusion)','Ductal carcinoma','A','RPMI-1640 + 0.2 U/mL bovine insulin + 10 % FBS','','HTB-133',''],
+['SK-BR-3','SKBR3','Human','Breast (pleural effusion)','Adenocarcinoma','A',"McCoy's 5A + 10 % FBS",'','HTB-30','HER2 amplified.'],
+['BT-474','BT474','Human','Breast','Ductal carcinoma','A','Hybri-Care medium + 1.5 g/L sodium bicarbonate + 10 % FBS','','HTB-20','HER2 amplified.'],
+['ZR-75-1','ZR751','Human','Breast (ascites)','Ductal carcinoma','A','RPMI-1640 + 10 % FBS','','CRL-1500',''],
+['MCF 10A','MCF10A|MCF-10A','Human','Breast','Non-tumorigenic (fibrocystic disease)','A','MEGM kit (without GA-1000) + 100 ng/mL cholera toxin','','CRL-10317','Non-tumorigenic mammary epithelial line.'],
+['A549','A-549','Human','Lung','Carcinoma','A','F-12K + 10 % FBS','','CCL-185',''],
+['NCI-H441','H441|H-441','Human','Lung','Papillary adenocarcinoma','A','RPMI-1640 + 10 % FBS','','HTB-174',''],
+['NCI-H460','H460|H-460','Human','Lung (pleural effusion)','Large cell carcinoma','A','RPMI-1640 + 10 % FBS','','HTB-177',''],
+['NCI-H1299','H1299|H-1299','Human','Lung (lymph node metastasis)','Non-small cell lung carcinoma','A','RPMI-1640 + 10 % FBS','','CRL-5803','TP53 null.'],
+['HCC827','HCC-827','Human','Lung','Adenocarcinoma','A','RPMI-1640 + 10 % FBS','','CRL-2868','EGFR exon 19 deletion; sensitive to EGFR inhibitors.'],
+['Calu-3','CALU3','Human','Lung (pleural effusion)','Adenocarcinoma','A','EMEM + 10 % FBS','','HTB-55','Forms tight junctions; airway barrier model.'],
+['SW620','SW-620|SW 620','Human','Colon (lymph node metastasis)','Colorectal adenocarcinoma','A',"Leibovitz's L-15 + 10 % FBS",'air','CCL-227','Metastasis from the same patient as SW480.'],
+['SW480','SW-480|SW 480','Human','Colon','Colorectal adenocarcinoma','A',"Leibovitz's L-15 + 10 % FBS",'air','CCL-228','Primary tumour of the same patient as SW620.'],
+['HCT116','HCT-116|HCT 116','Human','Colon','Colorectal carcinoma','A',"McCoy's 5A + 10 % FBS",'','CCL-247','Mismatch-repair deficient (MSI-high).'],
+['HT-29','HT29','Human','Colon','Colorectal adenocarcinoma','A',"McCoy's 5A + 10 % FBS",'','HTB-38',''],
+['Caco-2','CACO2','Human','Colon','Colorectal adenocarcinoma','A','EMEM + 20 % FBS','','HTB-37','Differentiates into enterocyte-like monolayers; intestinal barrier model.'],
+['LoVo','LOVO','Human','Colon (metastasis)','Colorectal adenocarcinoma','A','F-12K + 10 % FBS','','CCL-229',''],
+['DLD-1','DLD1','Human','Colon','Colorectal adenocarcinoma','A','RPMI-1640 + 10 % FBS','','CCL-221',''],
+['HepG2','HEPG2|Hep G2|Hep-G2','Human','Liver','Hepatoblastoma (first reported as hepatocellular carcinoma)','A','EMEM + 10 % FBS','','HB-8065',''],
+['Hep 3B','HEP3B|Hep3B','Human','Liver','Hepatocellular carcinoma','A','EMEM + 10 % FBS','','HB-8064','Contains integrated hepatitis B virus DNA.'],
+['PANC-1','PANC1','Human','Pancreas','Ductal carcinoma','A','DMEM + 10 % FBS','','CRL-1469',''],
+['MIA PaCa-2','MIAPACA2|MiaPaCa2','Human','Pancreas','Carcinoma','A','DMEM + 10 % FBS + 2.5 % horse serum','','CRL-1420',''],
+['PC-3','PC3','Human','Prostate (bone metastasis)','Adenocarcinoma','A','F-12K + 10 % FBS','','CRL-1435','Androgen independent.'],
+['LNCaP','LNCAP|LNCaP clone FGC','Human','Prostate (lymph node metastasis)','Carcinoma','A','RPMI-1640 + 10 % FBS','','CRL-1740','Androgen responsive; adheres weakly.'],
+['SK-OV-3','SKOV3|SKOV-3','Human','Ovary (ascites)','Adenocarcinoma','A',"McCoy's 5A + 10 % FBS",'','HTB-77',''],
+['OVCAR-3','OVCAR3|NIH:OVCAR-3','Human','Ovary (ascites)','Adenocarcinoma','A','RPMI-1640 + 0.01 mg/mL bovine insulin + 20 % FBS','','HTB-161',''],
+['ES-2','ES2','Human','Ovary','Clear cell carcinoma','A',"McCoy's 5A + 10 % FBS",'','CRL-1978',''],
+['CAL 27','CAL27|CAL-27','Human','Tongue','Squamous cell carcinoma','A','DMEM + 10 % FBS','','CRL-2095',''],
+['A375','A-375','Human','Skin','Malignant melanoma','A','DMEM + 10 % FBS','','CRL-1619','BRAF V600E.'],
+['A431','A-431','Human','Skin','Epidermoid carcinoma','A','DMEM + 10 % FBS','','CRL-1555','High EGFR expression.'],
+['U-87 MG','U87|U87MG|U-87MG','Human','Brain','Glioblastoma','A','EMEM + 10 % FBS','','HTB-14','The ATCC line differs genetically from the original Uppsala tumour.'],
+['SH-SY5Y','SHSY5Y','Human','Bone marrow (metastasis)','Neuroblastoma','A','EMEM : F-12 (1:1) + 10 % FBS','','CRL-2266','Subclone of SK-N-SH.'],
+['U-2 OS','U2OS|U-2OS','Human','Bone','Osteosarcoma','A',"McCoy's 5A + 10 % FBS",'','HTB-96',''],
+['HT-1080','HT1080','Human','Connective tissue','Fibrosarcoma','A','EMEM + 10 % FBS','','CCL-121',''],
+['Jurkat E6-1','JURKAT|Jurkat|Jurkat clone E6-1','Human','Peripheral blood','Acute T-cell leukaemia','S','RPMI-1640 + 10 % FBS','','TIB-152',''],
+['K-562','K562','Human','Pleural effusion','Chronic myelogenous leukaemia (blast crisis)','S','IMDM + 10 % FBS','','CCL-243','BCR-ABL positive; a standard target for NK cytotoxicity assays.'],
+['HL-60','HL60','Human','Peripheral blood','Acute promyelocytic leukaemia','S','IMDM + 20 % FBS','','CCL-240',''],
+['THP-1','THP1','Human','Peripheral blood','Acute monocytic leukaemia','S','RPMI-1640 + 0.05 mM 2-mercaptoethanol + 10 % FBS','','TIB-202','Can be differentiated to macrophage-like cells with PMA.'],
+['U-937','U937','Human','Pleural effusion','Histiocytic lymphoma','S','RPMI-1640 + 10 % FBS','','CRL-1593.2',''],
+['Raji','RAJI','Human','B lymphocytes','Burkitt lymphoma','S','RPMI-1640 + 10 % FBS','','CCL-86','EBV positive.'],
+['Daudi','DAUDI','Human','B lymphocytes','Burkitt lymphoma','S','RPMI-1640 + 10 % FBS','','CCL-213','Lacks surface HLA class I (β2-microglobulin deficient).'],
+['MOLT-4','MOLT4','Human','Peripheral blood','Acute lymphoblastic leukaemia (T cell)','S','RPMI-1640 + 10 % FBS','','CRL-1582',''],
+['NK-92','NK92','Human','Peripheral blood','Non-Hodgkin lymphoma (NK cell line)','S','Alpha MEM without ribonucleosides and deoxyribonucleosides + 0.2 mM inositol, 0.1 mM 2-mercaptoethanol, 0.02 mM folic acid, 100–200 U/mL IL-2, 12.5 % horse serum, 12.5 % FBS','','CRL-2407','IL-2 dependent.'],
+['Vero','VERO','African green monkey','Kidney','Normal (non-tumour)','A','EMEM + 10 % FBS','','CCL-81','Interferon deficient; used for virus propagation.'],
+['CHO-K1','CHOK1|CHO','Chinese hamster','Ovary','Immortalised','A','F-12K + 10 % FBS','','CCL-61','Requires proline.'],
+['NIH/3T3','NIH3T3|3T3','Mouse','Embryo','Immortalised fibroblast','A','DMEM + 10 % bovine calf serum','','CRL-1658','Avoid confluence: cells lose contact inhibition.'],
+['RAW 264.7','RAW264.7|RAW264|RAW','Mouse','Ascites','Abelson murine leukaemia virus-induced tumour (macrophage)','A','DMEM + 10 % FBS','','TIB-71','Detach by scraping.'],
+['B16-F10','B16F10|B16','Mouse','Skin','Melanoma','A','DMEM + 10 % FBS','','CRL-6475','C57BL/6 background.'],
+['4T1','','Mouse','Mammary gland','Mammary carcinoma','A','RPMI-1640 + 10 % FBS','','CRL-2539','BALB/c background.'],
+['CT26.WT','CT26|CT-26','Mouse','Colon','Colon carcinoma','A','RPMI-1640 + 10 % FBS','','CRL-2638','BALB/c background.'],
+['NK cells (primary)','NK|NK cells|PBNK|pNK','Human','Peripheral blood','Primary cells','S','Lab-specific; commonly serum-free NK expansion medium with IL-2 (± IL-15), with or without feeder cells','','','Donor-derived: follow your expansion protocol and donor consent requirements.',1],
+['T cells (primary)','T cells|T cell|PBT','Human','Peripheral blood','Primary cells','S','Lab-specific; commonly serum-free T-cell medium with IL-2 or IL-7/IL-15','','','Donor-derived.',1],
+['PBMC','PBMCs','Human','Peripheral blood','Primary cells','S','RPMI-1640 + 10 % FBS (short-term culture)','','','Donor-derived.',1],
+['HUVEC','HUVECs','Human','Umbilical vein','Primary endothelial cells','A','Endothelial cell growth medium (for example EGM-2)','','','Use at low passage.',1],
+].map(r=>({n:r[0],s:r[1]?r[1].split('|'):[],sp:r[2],o:r[3],d:r[4],g:r[5]==='S'?'Suspension':'Adherent',med:r[6],atm:r[7]==='air'?"Air, no CO₂ (L-15 is buffered for air)":'5 % CO₂, humidified',atcc:r[8],note:r[9],pr:!!r[10]}));
+const lk=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const CLX=new Map();for(const c of CL0)for(const k of [c.n,...c.s])if(!CLX.has(lk(k)))CLX.set(lk(k),c);
+const clRef=name=>CLX.get(lk(name))||null;
+const sameLine=(a,b)=>{if(!a||!b)return false;const x=clRef(a),y=clRef(b);return x&&y?x===y:lk(a)===lk(b)};
+const atccUrl=no=>'https://www.atcc.org/products/'+encodeURIComponent(no.toLowerCase());
+const cellosaurusUrl=n=>'https://www.cellosaurus.org/search?query='+encodeURIComponent(n);
+const medHint=c=>{const r=c&&clRef(c.cl);return r?`<p class="note w" style="margin:0">Reference medium for ${esc(r.n)}: ${esc(r.med)}; ${esc(r.atm)}.</p>`:''};
+let lnSel='',lnPicked=false;
+function lineRows(){const lab=clList(),rows=[],seen=new Set();
+ for(const l of lab){const r=clRef(l);const key=r?r.n:'lab:'+lk(l);if(seen.has(key))continue;seen.add(key);rows.push({key,ref:r,lab:l})}
+ for(const r of CL0)if(!seen.has(r.n)){seen.add(r.n);rows.push({key:r.n,ref:r,lab:''})}
+ return rows}
+function lineUse(name){const cus=cults.filter(c=>sameLine(c.cl,name)),act=cus.filter(c=>c.st!=='closed'),vials=cryo.filter(v=>sameLine(v.cl,name)),left=vials.reduce((a,v)=>a+(v.left||0),0);
+ const m=K().filter(e=>KIND(e.a)==='myco'&&sameLine(e.c,name)&&!e.void).pop();return{cus,act,vials,left,m}}
+function renderLines(){const rows=lineRows(),q=$('lnQ').value.trim().toLowerCase(),f=$('lnF').value;
+ const vis=rows.filter(x=>{const r=x.ref;if(f==='lab'&&!x.lab)return false;if(f==='P'&&!r?.pr)return false;if((f==='A'||f==='S')&&(!r||r.g!==(f==='S'?'Suspension':'Adherent')))return false;if(['Human','Mouse'].includes(f)&&r?.sp!==f)return false;
+  return !q||[x.lab,r?.n,...(r?.s||[]),r?.o,r?.d,r?.sp,r?.atcc].join(' ').toLowerCase().includes(q)}).sort((a,b)=>(!a.lab)-(!b.lab)||(a.ref?.n||a.lab).localeCompare(b.ref?.n||b.lab,undefined,{numeric:true,sensitivity:'base'}));
+ if(!lnPicked||!vis.some(x=>x.key===lnSel))lnSel=(vis.find(x=>x.lab)||vis[0]||rows.find(x=>x.key===lnSel)||rows.find(x=>x.lab)||rows[0]).key;
+ $('lnN').textContent=`${rows.filter(x=>x.lab).length} in lab list · ${CL0.length} in library`;
+ setH($('lnList'),vis.map(x=>{const r=x.ref,u=x.lab?lineUse(x.lab):null;return `<button type="button" data-ln="${esc(x.key)}" aria-pressed="${x.key===lnSel}"><span><span class="code">${esc(r?r.n:x.lab)}</span><span class="n" style="display:block">${esc(r?[r.sp!=='Human'?r.sp:'',r.d].filter(Boolean).join(' · '):'Lab line, not in the library')}</span></span><span class="n">${x.lab?(u.act.length?`<span class="badge ok">${u.act.length} active</span>`:'<span class="badge p">Lab</span>'):''}</span></button>`}).join('')||'<div class="empty">No cell lines match.</div>');
+ const x=rows.find(x=>x.key===lnSel),r=x.ref,name=x.lab||r.n,u=lineUse(name),inLab=!!x.lab;
+ const f2=(l,v,cls='')=>v?`<div><span class="cap">${l}</span><b class="${cls}">${v}</b></div>`:'';
+ setH($('lnDet'),`<div class="ch"><div><span class="cap">${r?.pr?'Primary cells':'Cell line'}</span><div class="ttl">${esc(r?r.n:x.lab)}${inLab?'<span class="badge ok">In lab list</span>':''}</div>
+  <div class="note">${esc([r&&r.s.length?'Also: '+r.s.join(', '):'',x.lab&&r&&lk(x.lab)!==lk(r.n)?'Lab name: '+x.lab:''].filter(Boolean).join(' · '))}</div></div>
+  <div class="acts">${!inLab&&canWrite&&db?`<button class="ghost sm" type="button" data-lnadd="${esc(r.n)}">Add to lab list</button>`:''}${db&&canWrite?`<button class="btn sm" type="button" data-lncu="${esc(name)}">New culture of this line</button>`:''}</div></div>
+  ${r?`<div class="meta">${f2('Species',esc(r.sp))}${f2('Origin',esc(r.o))}${f2('Disease / type',esc(r.d))}${f2('Growth',esc(r.g))}${f2('Atmosphere',esc(r.atm))}${f2('Cell bank',r.atcc?`<a href="${esc(atccUrl(r.atcc))}" target="_blank" rel="noopener" class="mono">ATCC ${esc(r.atcc)}</a>`:'–')}</div>
+  <div style="margin-top:12px"><span class="cap">Recommended complete medium</span><div class="out" style="margin-top:4px">${esc(r.med)}</div></div>
+  ${r.note?`<p class="note" style="margin:10px 0 0">${esc(r.note)}</p>`:''}
+  <div class="act" style="margin-top:10px"><a class="ghost sm" href="${esc(cellosaurusUrl(r.n))}" target="_blank" rel="noopener">Look up in Cellosaurus</a>${r.atcc?`<a class="ghost sm" href="${esc(atccUrl(r.atcc))}" target="_blank" rel="noopener">ATCC datasheet</a>`:''}</div>`
+  :`<p class="note">This line is in your lab list but not in the built-in library. Record its source, medium and authentication in your SOP.</p>`}
+  <h2 style="margin-top:16px">In this lab</h2>
+  <div class="kpis in" style="margin-top:0">${[[u.act.length,'Active cultures'],[u.cus.length,'Cultures in total'],[u.left,'Cryo vials in stock']].map(([n,l])=>`<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('')}<div class="kpi"><b style="font-size:14px;font-family:inherit">${u.m?`<span class="st ${/pos/i.test(u.m.res||'')?'b':'ok'}">${esc(u.m.res||'Tested')}</span> ${esc(fD(new Date(u.m.t)))}`:'<span class="st w">No test recorded</span>'}</b><span>Last mycoplasma test</span></div></div>
+  ${u.act.length?`<div class="chips" style="margin-top:10px">${u.act.map(c=>`<button type="button" class="chip" data-cu="${esc(c.id)}" data-goto="record">${esc(cuName(c))}${cuDay(c)!=null?' · D'+cuDay(c):''}</button>`).join('')}</div>`:''}`)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ln]');if(b){lnSel=b.dataset.ln;lnPicked=true;renderLines();if(innerWidth<900)$('lnDet').scrollIntoView({behavior:'smooth',block:'start'});return}
+ const a=e.target.closest('[data-lnadd]');if(a){const v=a.dataset.lnadd;cfg={...cfg,cl:[...cfg.cl,v]};lnSel=v;lnPicked=true;renderAll();try{await patchCfg(c=>{const l=[...(c.cl||[])];if(!l.some(x=>sameLine(x,v)))l.push(v);c.cl=l});toast(`${esc(v)} added to the lab list.`)}catch{toast('Added on this device only; it could not be saved for the lab.',true)}return}
+ const n=e.target.closest('[data-lncu]');if(n){openCu();fillCu(n.dataset.lncu);$('nCl').value=n.dataset.lncu;clHint()}
+ const r=e.target.closest('[data-line]');if(r){const ref=clRef(r.dataset.line),rows=lineRows(),x=rows.find(x=>x.lab&&sameLine(x.lab,r.dataset.line))||rows.find(x=>x.ref===ref);if(x){lnSel=x.key;lnPicked=true}go('lines')}});
+$('lnQ').addEventListener('input',renderLines);$('lnF').addEventListener('change',renderLines);
+function clHint(){const v=$('nCl').value,r=clRef(v);$('nClHint').textContent=r?`${r.g} · ${r.med} · ${r.atm}`:''}
 
 // ---------- about, backup, example data ----------
 $('verL').textContent='v'+VER;$('abV').textContent='Version '+VER+' · preliminary';$('abSrc').href=REPO;
