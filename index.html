@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cell culture logbook</title>
+<meta name="claude:search" content="Cell culture electronic logbook for a lab team. Cultures are registered once under a project code (EOB/EXP/01–20) and batch number (EOB/EXP/xxxxx). Each activity is recorded with a timestamp and operator signature. Forms have the calculators built in: cell counts with hemocytometer, growth and doubling time; seeding; MOI; supplement dilution; vials to freeze. Project files hold every timepoint for a project in one timeline. Also covers instrument booking with Google Calendar and Outlook, lab timers, cryo stock, a lab overview, and an audit log with CSV export.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a validated lab system: precise, quiet, trustworthy; nothing decorative.
+   IDEA: the project is the spine; cultures hang from it; every record is signed and timestamped.
+   PICTURE: dark teal navigation rail; white work surface; cultures list | culture record | lab status.
+   COLOUR/TYPE: neutral greys, one deep teal for action, red only for deviations; IBM Plex Sans, IBM Plex Mono for codes, times and numbers.
+   LAYOUT: rail + three columns at 1280+, two at 980+, single column with bottom navigation on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5f7,#0f1417);--paper:light-dark(#fff,#161d21);--ink:light-dark(#17222b,#e2e8ec);--mute:light-dark(#5a6874,#98a7b2);--rule:light-dark(#dde3e8,#29343b);
+--rail:light-dark(#0f2d31,#0b1e21);--pri:light-dark(#0d6b64,#4cc1b4);--priInk:light-dark(#fff,#04201d);--priSoft:light-dark(#e6f2f0,#132f2c);--sel:light-dark(#f0f7f6,#13262a);
+--chip:light-dark(#f1f4f6,#1d262b);--warn:light-dark(#9a5300,#ffc46b);--warnSoft:light-dark(#fff4e5,#33250f);--bad:light-dark(#b42318,#ff8a80);--badSoft:light-dark(#fdeceb,#3a1614);--ok:light-dark(#1a7f43,#7fd69b);--okSoft:light-dark(#e8f6ee,#13301f);
+--mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--h:36px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:var(--h);font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:5px 9px}
+@media(pointer:fine){input,select,textarea{font-size:14px}}
+textarea{resize:vertical}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.app{display:grid;grid-template-columns:76px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;background:var(--rail);display:flex;flex-direction:column;gap:2px;padding:10px 6px;z-index:8}
+.logo{display:grid;place-items:center;height:44px;margin-bottom:8px;color:#9fe0d6}.logo svg{width:26px;height:26px}
+.rail a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px;border-radius:8px;color:#b8cdcc;text-decoration:none;font-size:11px;font-weight:500;text-align:center;line-height:1.15}
+.rail a:hover{background:rgba(255,255,255,.06);color:#fff}.rail a[aria-current=page]{background:rgba(255,255,255,.13);color:#fff}
+.rail svg{width:20px;height:20px}
+.top{position:sticky;top:0;z-index:6;background:var(--paper);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:8px 16px;padding:8px 18px;flex-wrap:wrap}
+.top h1{font-size:16px;margin:0;font-weight:600}
+.top .app-n{font-size:12px;color:var(--mute);border-left:1px solid var(--rule);padding-left:12px}
+.clk{font-family:var(--mono);font-size:14px;color:var(--mute)}.clk b{color:var(--ink);font-weight:600}
+.grow{flex:1}
+.tmini{display:flex;gap:6px;flex-wrap:wrap}
+.tpill{border:1px solid var(--rule);background:var(--chip);border-radius:6px;padding:3px 9px;font-size:13px;font-family:var(--mono);cursor:pointer;white-space:nowrap}
+.tpill.done{background:var(--bad);border-color:var(--bad);color:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.55}}
+.conn{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}.conn.off{background:var(--bad)}
+.opb{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--rule);border-radius:8px;background:var(--chip);padding:3px 12px 4px;cursor:pointer;min-width:150px;text-align:left}
+.opb small{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.opb b{font-weight:600;font-size:14px}
+.opb.none{border-color:var(--bad)}.opb.none b{color:var(--bad)}
+main{padding:14px 18px 90px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+h2{font-size:14px;font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+h2 .s,.s{font-weight:400;color:var(--mute);font-size:12.5px}
+.cap{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+.rec{display:grid;grid-template-columns:290px minmax(0,1fr) 280px;gap:14px;align-items:start}
+.colc{display:grid;gap:14px}.side{display:grid;gap:14px}
+@media(max-width:1279px){.rec{grid-template-columns:280px minmax(0,1fr)}.side{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
+@media(max-width:979px){.rec{grid-template-columns:minmax(0,1fr)}}
+.bar2{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:6px;margin-bottom:8px}
+.culist{display:grid;gap:6px;max-height:calc(100vh - 250px);overflow:auto;padding:1px}
+.cu{display:block;width:100%;text-align:left;border:1px solid var(--rule);border-radius:6px;background:var(--paper);padding:7px 10px;cursor:pointer}
+.cu:hover{border-color:var(--mute)}
+.cu[aria-pressed=true]{border-color:var(--pri);box-shadow:inset 3px 0 0 var(--pri);background:var(--sel)}
+.cu .r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cu .nm{font-family:var(--mono);font-weight:600;font-size:13px}
+.cu .dy{font-family:var(--mono);font-weight:600;font-size:12px;background:var(--priSoft);color:var(--pri);border-radius:4px;padding:0 6px;white-space:nowrap}
+.cu .mt{font-size:12.5px;color:var(--mute);display:block}
+.cu .st2{font-size:12px;color:var(--mute);display:block;margin-top:2px}
+.cu.lab .nm{font-family:inherit}
+.cu.closed{opacity:.65}
+@media(max-width:979px){.culist{display:flex;overflow-x:auto;max-height:none;padding-bottom:4px}.cu{flex:0 0 220px}}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:10px;cursor:pointer}.chk input{width:16px;min-height:16px;margin:0;accent-color:var(--pri)}
+.ch{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:flex-start;justify-content:space-between}
+.ttl{font-family:var(--mono);font-size:20px;font-weight:600;line-height:1.2}
+.ttl .badge{font-family:"IBM Plex Sans",sans-serif;font-size:12px;font-weight:500;vertical-align:middle;margin-left:8px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px 18px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
+.meta div{display:flex;flex-direction:column;gap:1px}.meta b{font-weight:600;font-size:13.5px}
+.badge{display:inline-block;font-size:11.5px;font-weight:500;padding:1px 7px;border-radius:4px;background:var(--chip);color:var(--mute);white-space:nowrap}
+.badge.ok{background:var(--okSoft);color:var(--ok)}.badge.w{background:var(--warnSoft);color:var(--warn)}.badge.b{background:var(--badSoft);color:var(--bad)}.badge.p{background:var(--priSoft);color:var(--pri)}
+.eqs{display:flex;align-items:center;gap:8px;font-weight:400;font-size:12.5px;color:var(--mute)}.eqs select{width:210px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.tile{position:relative;min-height:64px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);font-weight:600;font-size:13.5px;line-height:1.2;padding:7px 9px;cursor:pointer;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.tile:hover{border-color:var(--pri);background:var(--sel)}
+.tile .th{display:flex;justify-content:space-between;align-items:center}.tile .ic{width:18px;height:18px;color:var(--pri)}
+.tile .kb{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--mute);border:1px solid var(--rule);border-radius:3px;padding:0 4px}
+@media(pointer:coarse){.tile .kb{display:none}}
+.tile small{font-weight:400;font-size:11.5px;color:var(--mute)}.tile small b{color:var(--pri);font-weight:600}
+.tile.off{background:var(--chip);color:var(--mute)}.tile.off .ic{color:var(--mute)}
+.tile.hot{background:var(--pri);border-color:var(--pri);color:var(--priInk)}.tile.hot small,.tile.hot .ic,.tile.hot .kb{color:inherit;border-color:currentColor;opacity:.9}
+.tile.run{background:var(--ink);border-color:var(--ink);color:var(--paper)}.tile.run small,.tile.run .kb{color:inherit;opacity:.9;border-color:currentColor}.tile.run .ic{color:#ff8a80}.tile.run small b{color:inherit;font-family:var(--mono);font-size:14px}
+.tile:disabled{opacity:.45;cursor:not-allowed}
+.rmk{margin-top:12px}.rbox{position:relative}.rbox textarea{padding-right:50px;min-height:48px}
+.mic{position:absolute;right:5px;top:5px;width:38px;height:38px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);cursor:pointer;display:grid;place-items:center;color:var(--pri)}.mic svg{width:18px;height:18px}
+.mic.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.partial{font-size:13px;color:var(--mute);font-style:italic;min-height:1.2em;margin:2px 0}
+.rrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.phr{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 300px}
+.phr button{min-height:28px;padding:2px 9px;border-radius:4px;border:1px solid var(--rule);background:var(--chip);font-size:12.5px;cursor:pointer}
+.phr button:hover{border-color:var(--pri)}
+.btn{min-height:var(--h);padding:5px 14px;border-radius:6px;border:1px solid var(--pri);background:var(--pri);color:var(--priInk);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.sm{min-height:30px;padding:3px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.ghost{min-height:32px;padding:4px 11px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13.5px}
+.ghost:hover{border-color:var(--mute)}a.ghost{color:var(--ink)}.ghost.sm{min-height:28px;padding:2px 9px;font-size:12.5px}.ghost svg{width:15px;height:15px}
+.ghost.dang{color:var(--bad)}
+.flag{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 9px;border:1px solid var(--rule);border-radius:6px;cursor:pointer;white-space:nowrap}
+.flag input{width:15px;min-height:15px;margin:0;accent-color:var(--bad)}
+.flag:has(input:checked){background:var(--badSoft);border-color:var(--bad);color:var(--bad)}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;font-weight:500;color:var(--mute);text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);white-space:nowrap;text-transform:uppercase;letter-spacing:.05em}
+td{padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top;font-size:13px}
+td.tm{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+td.n,td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+td.n{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.who{font-weight:500;white-space:nowrap}
+tr.void td:not(.sg){text-decoration:line-through;text-decoration-color:var(--bad);color:var(--mute)}
+tr.dev td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+tr.dh td{background:var(--chip);font-weight:600;font-size:12.5px;padding:5px 8px}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--sel)}
+.feedw{max-height:calc(100vh - 360px);min-height:150px;overflow:auto}
+.tag{display:inline-block;font-size:12px;padding:0 6px;border-radius:3px;background:var(--chip);white-space:nowrap;margin:1px 3px 1px 0;line-height:1.65}
+.tag.o{background:var(--priSoft);color:var(--pri);font-family:var(--mono);font-size:11.5px}.tag.c{background:var(--warnSoft);color:var(--warn)}.tag.b{background:var(--badSoft);color:var(--bad)}.tag.g{background:var(--okSoft);color:var(--ok)}.tag.w{background:var(--warnSoft);color:var(--warn)}
+.note{color:var(--mute);font-size:12.5px}
+.empty{padding:14px 6px;text-align:center;color:var(--mute);font-size:13px}
+.li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--rule);align-items:center;font-size:13px}
+.li:first-child{border-top:0}.li b{font-family:var(--mono);font-weight:500;font-size:12.5px}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st.ok{color:var(--ok)}.st.w{color:var(--warn)}.st.b{color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:10px 14px}
+.kpi b{display:block;font-size:24px;font-weight:600;line-height:1.15;font-family:var(--mono)}.kpi span{font-size:12px;color:var(--mute)}
+.kpi.alert b{color:var(--bad)}
+.kpis.in{margin:12px 0 0}.kpis.in .kpi{background:var(--chip);border:0;padding:8px 12px}.kpis.in .kpi b{font-size:18px}
+.ov{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}.ov .wide{grid-column:1/-1}
+.scroll{overflow-x:auto}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}.bar>input,.bar>select{width:auto;flex:1 1 140px}
+.pjw{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:899px){.pjw{grid-template-columns:minmax(0,1fr)}}
+.pjl{display:grid;gap:2px;max-height:calc(100vh - 200px);overflow:auto;margin-top:8px}
+.pjl button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;text-align:left;border:0;background:transparent;border-radius:6px;padding:7px 9px;cursor:pointer}
+.pjl button:hover{background:var(--chip)}.pjl button[aria-pressed=true]{background:var(--priSoft);color:var(--pri)}
+.pjl .code{font-family:var(--mono);font-weight:600;font-size:13px}.pjl .n{font-size:12px;color:var(--mute)}.pjl .idle .code{font-weight:400;color:var(--mute)}
+@media(max-width:899px){.pjl{display:flex;overflow-x:auto;max-height:none}.pjl button{flex:0 0 auto;border:1px solid var(--rule)}}
+.bk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 8px;align-items:end}
+.lbl{display:block;font-size:12px;color:var(--mute);margin:0 0 4px}
+.ia{display:flex;gap:4px}.ia button{flex:none;width:var(--h);border-radius:6px;border:1px solid var(--rule);background:var(--paper);cursor:pointer;color:var(--mute);font-size:17px}
+.durs{display:flex;gap:4px;flex-wrap:wrap}
+.chip{min-height:30px;padding:3px 10px;border-radius:6px;border:1px solid var(--rule);background:var(--chip);cursor:pointer;white-space:nowrap;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--priInk)}
+.chip.add{background:transparent;border-style:dashed;color:var(--mute)}
+.chip svg{width:14px;height:14px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.tl{min-width:720px}
+.tlh,.tlr{display:grid;grid-template-columns:160px minmax(0,1fr)}
+.tlh>div:last-child{position:relative;height:18px;font-size:11px;color:var(--mute);font-family:var(--mono)}
+.tlh span{position:absolute;transform:translateX(-50%)}
+.tlr{border-top:1px solid var(--rule)}
+.tlr>b{font-weight:500;font-size:12.5px;padding:7px 8px 7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk{position:relative;min-height:32px;cursor:copy;background-image:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px calc(100%/16))}
+.blk{position:absolute;top:4px;bottom:4px;border-radius:4px;background:var(--pri);color:var(--priInk);font-size:11px;padding:2px 6px;overflow:hidden;white-space:nowrap;cursor:default}
+.blk.mine{background:var(--ink);color:var(--paper)}
+.blk.pv{background:transparent;border:2px dashed var(--pri);color:var(--ink)}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--bad)}
+.cal{display:flex;flex-wrap:wrap;gap:5px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;align-items:start}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px}
+.out{margin-top:10px;padding:9px 12px;border-radius:6px;background:var(--priSoft);font-size:13.5px;line-height:1.6}
+.out b{font-family:var(--mono);font-weight:600}
+.out.w{background:var(--warnSoft);color:var(--warn)}
+.timers .tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--rule)}
+.timers .tr b{font-size:18px;font-family:var(--mono)}
+.tr.done b,.li.done b{color:var(--bad)}
+.act{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px}
+.msg{font-size:13px;min-height:1.3em;margin-top:6px}.msg.err{color:var(--bad)}
+.fig{position:relative;height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,160%);visibility:hidden;width:min(720px,calc(100% - 20px));background:var(--ink);color:var(--paper);border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);transition:transform .2s;z-index:20}
+.toast.on{transform:translate(-50%,0);visibility:visible}.toast p{margin:0;flex:1 1 240px}.toast b{font-family:var(--mono);font-weight:500}
+.toast button{min-height:30px;padding:3px 12px;border-radius:6px;border:1px solid currentColor;background:transparent;font-weight:600;cursor:pointer}
+.toast.err{background:var(--warn);color:#fff}.toast.alarm{background:var(--bad);color:#fff}
+dialog{border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);max-width:560px;width:calc(100% - 24px);padding:18px}
+dialog.wide{max-width:880px}dialog.form{max-width:680px}
+dialog::backdrop{background:rgba(10,20,25,.5)}
+dialog h2{font-size:16px}
+.shh{display:flex;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--rule)}
+.shh h2{margin:0 0 2px}
+.stamp{font-size:12px;color:var(--mute);text-align:right}.stamp b{display:block;color:var(--ink);font-size:14px;font-weight:600}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.f{display:flex;flex-direction:column;gap:4px}.f>span:first-child{font-size:12px;color:var(--mute);font-weight:500}
+.f.w,.fg>.w,.fg>.chk{grid-column:1/-1}
+.sub{display:contents}
+.inl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}.inl input{width:84px}
+.pfx{display:flex;align-items:center;border:1px solid var(--rule);border-radius:6px;background:var(--paper)}.pfx:focus-within{outline:2px solid var(--pri);outline-offset:1px}
+.pfx>span{padding-left:9px;color:var(--mute);font-family:var(--mono);font-size:13px;white-space:nowrap}.pfx input{border:0;padding-left:1px;background:transparent;outline:0;font-family:var(--mono)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg label{cursor:pointer;position:relative}.seg input{position:absolute;opacity:0;width:1px;min-height:0}
+.seg span{display:inline-flex;align-items:center;min-height:32px;padding:3px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--chip);font-size:13px}
+.seg input:checked+span{background:var(--pri);border-color:var(--pri);color:var(--priInk)}
+.seg input:focus-visible+span{outline:2px solid var(--pri);outline-offset:2px}
+.seg.sm span{min-height:26px;padding:1px 9px;font-size:12.5px}
+@keyframes ink{from{background:var(--priSoft)}to{background:transparent}}
+.fresh td{animation:ink 2.2s ease-out}
+.need{animation:need .45s 2}@keyframes need{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 40%,transparent)}}
+@media(prefers-reduced-motion:reduce){.fresh td,.need,.tpill.done{animation:none}.toast{transition:none}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.rail{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;overflow-x:auto;padding:4px;scrollbar-width:none}.logo{display:none}.rail a{flex:1 0 64px;padding:6px 2px}
+ .top{padding:8px 12px}.top .app-n,.clk span{display:none}main{padding:12px 10px 96px}.toast{bottom:76px}.opb{min-width:0}}
+@media(max-width:600px){.fg,.g3{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.feedw{max-height:none}.eqs select{width:150px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:6px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:2px 8px;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:11px;text-transform:uppercase}.stack td:empty{display:none}.stack tr.dh td{padding-inline-start:8px}.stack tr.dh td::before{content:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M17.5 3.5l3 3L12 15H9v-3z"/></symbol>
+ <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8"/></symbol>
+ <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+ <symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+ <symbol id="i-cells" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="9" r="4.5"/><circle cx="16.5" cy="14.5" r="4.5"/></symbol>
+ <symbol id="i-virus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M18.7 5.3l-2.8 2.8M8.1 15.9l-2.8 2.8"/></symbol>
+ <symbol id="i-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></symbol>
+ <symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+ <symbol id="i-split" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21v-7M12 14L6 8M12 14l6-6M6 8V4M18 8V4"/></symbol>
+ <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></symbol>
+ <symbol id="i-vial" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v15a2 2 0 0 0 4 0V3M10 12h4"/></symbol>
+ <symbol id="i-therm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></symbol>
+ <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></symbol>
+ <symbol id="i-hood" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14M4 12h16M8 20v-3h8v3"/></symbol>
+ <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></symbol>
+</svg>
+
+<div class="app">
+<nav class="rail" aria-label="Sections">
+ <div class="logo" title="Cell culture logbook"><svg><use href="#i-flask"/></svg></div>
+ <a href="#record" data-v="record"><svg><use href="#i-pen"/></svg>Record</a>
+ <a href="#projects" data-v="projects"><svg><use href="#i-folder"/></svg>Projects</a>
+ <a href="#overview" data-v="overview"><svg><use href="#i-gauge"/></svg>Overview</a>
+ <a href="#booking" data-v="booking"><svg><use href="#i-cal"/></svg>Booking</a>
+ <a href="#tools" data-v="tools"><svg><use href="#i-calc"/></svg>Tools</a>
+ <a href="#cryo" data-v="cryo"><svg><use href="#i-snow"/></svg>Cryo stock</a>
+ <a href="#records" data-v="records"><svg><use href="#i-list"/></svg>Audit log</a>
+</nav>
+<div>
+<header class="top">
+ <h1 id="pgT">Record</h1><span class="app-n">Cell culture logbook</span>
+ <span class="grow"></span>
+ <div class="tmini" id="tmini"></div>
+ <div class="clk" id="clk"></div>
+ <span class="conn" id="conn" title="Connection"></span>
+ <button class="opb none" id="opp" type="button"><small>Operator</small><b id="oppName">Not signed in</b></button>
+</header>
+<main>
+<!-- ================= RECORD ================= -->
+<section class="view" id="v-record"><div class="rec">
+ <aside class="card">
+  <h2>Cultures <button class="btn sm" id="cuNew" type="button">New culture</button></h2>
+  <div class="bar2"><input id="cuQ" type="search" placeholder="Search batch, cell line" aria-label="Search cultures"><select id="cuPj" aria-label="Filter by project"></select></div>
+  <div class="culist" id="culist"></div>
+  <label class="chk"><input type="checkbox" id="cuClosed">Show closed cultures</label>
+ </aside>
+ <div class="colc">
+  <div class="card" id="chead"></div>
+  <div class="card">
+   <h2>Record activity <label class="eqs"><span>Equipment</span><select id="sEq"></select></label></h2>
+   <div class="tiles" id="tiles"></div>
+   <div class="rmk">
+    <div class="rbox"><textarea id="nt" rows="2" placeholder="Observation or remark. It is attached to the next activity you record, or saved alone with Save remark."></textarea><button class="mic" id="mic" type="button" hidden aria-label="Dictate remark" title="Dictate"><svg><use href="#i-mic"/></svg></button></div>
+    <div class="partial" id="partial" aria-live="polite"></div>
+    <div class="rrow"><div class="phr" id="phr"></div><label class="flag"><input type="checkbox" id="dev">Deviation</label><button class="ghost" id="rmOnly" type="button">Save remark</button></div>
+   </div>
+  </div>
+  <div class="card"><h2><span>Entries <span class="s" id="entN"></span></span><span class="seg sm" role="radiogroup" aria-label="Show entries"><label><input type="radio" name="ff" value="cu" checked><span id="ffCu">This culture</span></label><label><input type="radio" name="ff" value="today"><span>Lab today</span></label></span></h2>
+   <div class="feedw"><table class="stack"><thead><tr><th>Date / time</th><th>Activity</th><th>Details</th><th>Performed by</th></tr></thead><tbody id="feed"></tbody></table><div class="empty" id="feedEmpty">Loading…</div></div></div>
+ </div>
+ <aside class="side">
+  <div class="card"><h2>Biosafety cabinets in use</h2><div id="sHoods"></div></div>
+  <div class="card"><h2>Timers <a class="ghost sm" href="#tools">All tools</a></h2><div class="chips" id="sPresets"></div><div id="sTimers" style="margin-top:6px"></div></div>
+  <div class="card"><h2>Instruments today <a class="ghost sm" href="#booking">Book</a></h2><div id="sBook"></div></div>
+  <div class="card"><h2>Due and checks <a class="ghost sm" href="#overview">Overview</a></h2><div id="sDue"></div></div>
+ </aside>
+</div></section>
+
+<!-- ================= PROJECTS ================= -->
+<section class="view" id="v-projects"><div class="pjw">
+ <aside class="card"><h2>Projects <span class="s">EOB/EXP/01–20</span></h2><input id="pjQ" type="search" placeholder="Filter projects" aria-label="Filter projects"><div class="pjl" id="pjList"></div></aside>
+ <div class="colc">
+  <div class="card"><div class="ch"><div><span class="cap">Project file</span><div class="ttl" id="pjT"></div><div class="note" id="pjSub"></div></div><div class="acts"><button class="ghost" id="pjCsv" type="button">Export project CSV</button><button class="btn sm" id="pjNewCu" type="button">New culture in this project</button></div></div><div class="kpis in" id="pjK"></div></div>
+  <div class="card"><h2>Cultures <span class="s">Select a culture for its growth curve</span></h2><div class="scroll"><table class="stack"><thead><tr><th>Culture</th><th>Cell line</th><th>Objective</th><th>Started</th><th>Status</th><th>Latest count</th><th>Fold</th><th>Entries</th></tr></thead><tbody id="pjCu"></tbody></table></div><div class="empty" id="pjCuE">No cultures registered under this project.</div></div>
+  <div class="card"><h2>Timeline <span class="s" id="pjTlN"></span></h2>
+   <div class="bar"><select id="pjFc" aria-label="Culture"></select><select id="pjFa" aria-label="Activity"></select><input id="pjFq" type="search" placeholder="Search remarks, lots…" aria-label="Search"><label class="chk" style="margin:0"><input type="checkbox" id="pjFd">Deviations only</label></div>
+   <div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>Day</th><th>Culture</th><th>Activity</th><th>Details</th><th>Performed by</th></tr></thead><tbody id="pjTl"></tbody></table></div><div class="empty" id="pjTlE">No entries recorded for this project yet.</div></div>
+ </div>
+</div></section>
+
+<!-- ================= OVERVIEW ================= -->
+<section class="view" id="v-overview">
+ <div class="kpis" id="kpis"></div>
+ <div class="ov">
+  <div class="card wide"><h2>Active cultures <span class="s">Select a row to open it in Record</span></h2><div class="scroll"><table class="stack"><thead><tr><th>Culture</th><th>Project</th><th>Cell line</th><th>Objective</th><th>Day</th><th>Last activity</th><th>Latest count</th></tr></thead><tbody id="ovCu"></tbody></table></div><div class="empty" id="ovCuE">No active cultures.</div></div>
+  <div class="card"><h2>Incubator checks today</h2><div id="ovInc"></div></div>
+  <div class="card"><h2>Mycoplasma status <span class="s" id="mycoInt"></span></h2><div id="ovMyco"></div></div>
+  <div class="card"><h2>Reminders</h2>
+   <div class="g3" style="align-items:end"><label style="grid-column:1/-1"><span class="lbl">Task</span><input id="tkT" placeholder="e.g. Feed EOB/EXP/00012, order FBS"></label>
+    <label><span class="lbl">Due</span><input type="date" id="tkD"></label><label><span class="lbl">Assigned to</span><select id="tkW"></select></label><button class="btn" id="tkAdd" type="button">Add</button></div>
+   <div id="ovTasks" style="margin-top:8px"></div></div>
+  <div class="card"><h2>Deviations this month</h2><div id="ovDev"></div></div>
+  <div class="card"><h2>Entries by operator this month</h2><div id="ovOps"></div></div>
+ </div>
+</section>
+
+<!-- ================= BOOKING ================= -->
+<section class="view" id="v-booking">
+ <div class="card" id="bForm">
+  <div class="bk">
+   <label><span class="lbl">Date</span><span class="ia"><button type="button" id="bPrev" aria-label="Previous day">‹</button><input type="date" id="bDate"><button type="button" id="bNext" aria-label="Next day">›</button></span></label>
+   <label><span class="lbl">Instrument</span><select id="bInst"></select></label>
+   <label><span class="lbl">Start</span><input type="time" id="bS" step="900" value="09:00"></label>
+   <label><span class="lbl">End</span><input type="time" id="bE" step="900" value="10:00"></label>
+   <label><span class="lbl">Operator</span><select id="bOp"></select></label>
+   <label><span class="lbl">Project</span><select id="bPj"></select></label>
+   <label style="grid-column:span 2"><span class="lbl">Purpose</span><input id="bWhy" placeholder="e.g. NK phenotyping, day 7"></label>
+   <button class="btn" id="bGo" type="button">Book</button>
+  </div>
+  <div class="durs" id="durs" style="margin-top:8px"></div>
+  <div class="msg" id="bMsg" role="status"></div>
+  <div id="bOk" hidden style="margin-top:6px"><span id="bOkP" class="note"></span><div class="cal" id="bCal" style="margin-top:6px"></div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><div class="scroll"><div class="tl" id="tl"></div></div><p class="note" style="margin:6px 0 0">Select an empty slot to start a booking there. Your own bookings are shown in dark grey.</p></div>
+ <div class="card" style="margin-top:14px"><h2>Upcoming bookings <span class="s">Google Calendar is added directly when it is connected to your Claude account; otherwise use the link. Outlook and Teams share one calendar.</span></h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>When</th><th>Instrument</th><th>Operator</th><th>Purpose</th><th>Calendar</th></tr></thead><tbody id="ups"></tbody></table></div><div class="empty" id="upsE">No upcoming bookings.</div></div>
+</section>
+
+<!-- ================= TOOLS ================= -->
+<section class="view" id="v-tools">
+ <p class="note" style="margin:0 0 12px">These calculators are also built into the recording forms (Cell count, Passage, Media change, Transduction, Freeze), where they use the culture’s own data.</p>
+ <div class="tools">
+ <div class="card timers"><h2>Lab timers <span class="s">An alarm sounds and the top bar flashes</span></h2>
+  <div class="chips" id="tPresets"></div>
+  <div class="g3" style="align-items:end;margin-top:8px"><label><span class="lbl">Label</span><input id="tcL" placeholder="Incubation"></label><label><span class="lbl">Minutes</span><input id="tcM" inputmode="decimal" placeholder="10"></label><button class="btn" id="tcGo" type="button">Start</button></div>
+  <div id="tList" style="margin-top:8px"></div></div>
+ <div class="card"><h2>Hemocytometer count</h2>
+  <label><span class="lbl">Live cells per large square (separated by spaces)</span><input id="hLive" placeholder="52 48 55 50"></label>
+  <div class="g3" style="margin-top:6px"><label><span class="lbl">Dead cells (total)</span><input id="hDead" inputmode="decimal" placeholder="8"></label><label><span class="lbl">Dilution factor</span><input id="hDil" inputmode="decimal" value="2"></label><label><span class="lbl">Volume (mL)</span><input id="hVol" inputmode="decimal" placeholder="10"></label></div>
+  <div class="out" id="hOut">Cells/mL = mean live cells per square × dilution × 10⁴</div></div>
+ <div class="card"><h2>Seeding</h2>
+  <div class="g2"><label><span class="lbl">Cell concentration (cells/mL)</span><input id="sC" placeholder="1.2e6"></label><label><span class="lbl">Vessel</span><select id="sV"></select></label>
+  <label><span class="lbl">Seeding density (cells/cm²)</span><input id="sD" placeholder="2e4"></label><label><span class="lbl">or cells per vessel</span><input id="sN" placeholder="5e5"></label>
+  <label><span class="lbl">Number of vessels</span><input id="sK" inputmode="numeric" value="1"></label><label><span class="lbl">Volume per vessel (mL)</span><input id="sW" inputmode="decimal"></label></div>
+  <div class="out" id="sOut">Enter a concentration and a density or cell number.</div></div>
+ <div class="card"><h2>Dilution C1·V1 = C2·V2 <span class="s">Leave one value blank</span></h2>
+  <div class="g2"><label><span class="lbl">C1 (stock)</span><input id="dC1" placeholder="1e6"></label><label><span class="lbl">V1</span><input id="dV1"></label><label><span class="lbl">C2 (final)</span><input id="dC2" placeholder="2e5"></label><label><span class="lbl">V2</span><input id="dV2" placeholder="10"></label></div>
+  <div class="out" id="dOut">Use the same units for both concentrations and both volumes.</div></div>
+ <div class="card"><h2>Fold expansion and doubling time</h2>
+  <div class="g3"><label><span class="lbl">Cells at start</span><input id="gN0" placeholder="1e6"></label><label><span class="lbl">Cells at end</span><input id="gN1" placeholder="2.4e8"></label><label><span class="lbl">Time (h)</span><input id="gT" inputmode="decimal" placeholder="336"></label></div>
+  <div class="out" id="gOut">Fold = end ÷ start; population doublings = log₂(fold); doubling time = time ÷ doublings.</div></div>
+ <div class="card"><h2>Transduction MOI</h2>
+  <div class="g3"><label><span class="lbl">Cells</span><input id="mN" placeholder="1e6"></label><label><span class="lbl">Target MOI</span><input id="mM" inputmode="decimal" placeholder="5"></label><label><span class="lbl">Titre (TU/mL)</span><input id="mT" placeholder="1e8"></label></div>
+  <div class="out" id="mOut">Vector volume = cells × MOI ÷ titre.</div></div>
+ <div class="card"><h2>Centrifuge: rpm ↔ × g</h2>
+  <div class="g3"><label><span class="lbl">Rotor radius (cm)</span><input id="rR" inputmode="decimal" placeholder="15"></label><label><span class="lbl">rpm</span><input id="rP" inputmode="numeric"></label><label><span class="lbl">× g</span><input id="rG" inputmode="numeric" placeholder="300"></label></div>
+  <div class="out" id="rOut">RCF = 1.118 × 10⁻⁵ × radius (cm) × rpm².</div></div>
+ <div class="card"><h2>Medium preparation</h2>
+  <label><span class="lbl">Final volume (mL)</span><input id="pV" inputmode="decimal" value="500"></label>
+  <table style="margin-top:6px"><thead><tr><th>Supplement</th><th>Final</th><th>Stock</th><th class="r">Add</th></tr></thead><tbody id="pRows"></tbody></table>
+  <div class="act" style="margin-top:8px"><button class="ghost sm" id="pAdd" type="button">Add row</button><span class="note">Final and stock in the same unit</span></div>
+  <div class="out" id="pOut"></div></div>
+ <div class="card"><h2>Culture vessels <span class="s">Typical values; confirm with the supplier</span></h2>
+  <table><thead><tr><th>Vessel</th><th class="r">Area (cm²)</th><th class="r">Working vol. (mL)</th></tr></thead><tbody id="vTab"></tbody></table></div>
+ </div>
+</section>
+
+<!-- ================= CRYO ================= -->
+<section class="view" id="v-cryo">
+ <div class="bar"><select id="cfCl" aria-label="Cell line"></select><input id="cfQ" type="search" placeholder="Search location, batch, project" aria-label="Search"><label class="chk" style="margin:0"><input type="checkbox" id="cfEmpty">Show empty</label></div>
+ <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Frozen</th><th>Cell line</th><th>Batch / passage</th><th class="r">Vials left</th><th>Cells / vial</th><th>Location</th><th>Project</th><th>Frozen by</th><th></th></tr></thead><tbody id="cRows"></tbody></table></div>
+  <div class="empty" id="cE">No cryo stock recorded. Recording <i>Freeze / cryostock</i> on a culture adds vials here; <i>Thaw</i> takes a vial out.</div></div>
+</section>
+
+<!-- ================= AUDIT LOG ================= -->
+<section class="view" id="v-records">
+ <div class="bar">
+  <input type="month" id="mo" aria-label="Month"><select id="fop" aria-label="Operator"></select><select id="fpj" aria-label="Project"></select><select id="fa" aria-label="Activity"></select><select id="fcl" aria-label="Cell line"></select>
+  <input id="fq" type="search" placeholder="Search batch, lot, remarks" aria-label="Search"><label class="chk" style="margin:0"><input type="checkbox" id="fdev">Deviations only</label>
+  <button class="ghost" id="exp" type="button">Export CSV</button><button class="ghost" id="cfgB" type="button" hidden>Lab settings</button>
+ </div>
+ <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Rec. no.</th><th>Date</th><th>Time</th><th>Activity</th><th>Culture</th><th>Project</th><th>Equipment</th><th>Details</th><th>Performed by</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="empty" id="rE">Loading…</div></div>
+ <p class="note" style="max-width:90ch">Every entry records the date and time, the operator, and the Claude account that saved it. An entry can be undone within 15 seconds of saving; after that it is permanent and cannot be edited or deleted by anyone. Use <i>Correct</i> to add a correction, which strikes through the original and references it. Times come from the clock of the device used.</p>
+</section>
+</main>
+</div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><p id="toastP"></p><button id="undo" type="button">Undo</button><button id="tClose" type="button">Dismiss</button></div>
+
+<dialog id="sh" class="form"><form method="dialog" id="shF"><div class="shh"><div><h2 id="shT"></h2><div class="note" id="shCtx"></div></div><div class="stamp"><span>Time recorded</span><b class="mono" id="shTime"></b><span id="shOp"></span></div></div>
+ <div class="fg" id="shBody"></div><div class="out" id="shOut"></div>
+ <div class="act"><button class="btn" value="ok">Sign and save</button><button class="ghost" value="skip" formnovalidate>Save without details</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div></form></dialog>
+<dialog id="cuD" class="form"><form method="dialog" id="cuF"><h2 id="cuH">New culture</h2>
+ <div class="fg">
+  <label class="f"><span>Project</span><span class="ia"><select id="nPj" required></select><button type="button" data-add="pj" aria-label="Add project code">+</button></span></label>
+  <label class="f"><span>Batch (experiment no.)</span><span class="pfx"><span aria-hidden="true">EOB/EXP/</span><input id="nB" inputmode="numeric" placeholder="00012" maxlength="24" aria-label="Batch: experiment number after EOB/EXP/"></span></label>
+  <label class="f"><span>Cell line</span><span class="ia"><select id="nCl" required></select><button type="button" data-add="cl" aria-label="Add cell line">+</button></span></label>
+  <label class="f"><span>Objective</span><select id="nObj"></select></label>
+  <label class="f"><span>Day today</span><input id="nDay" inputmode="numeric" placeholder="Leave blank if not counted"></label>
+  <label class="f"><span>Passage at start</span><input id="nP" placeholder="e.g. 12"></label>
+  <label class="f w"><span>Source / notes</span><input id="nSrc" placeholder="e.g. Donor 0412 PBMC; vial from Dewar 1, Box 3"></label>
+ </div><p class="msg err" id="cuMsg"></p>
+ <div class="act"><button class="btn" value="ok" id="cuOk">Create culture</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div></form></dialog>
+<dialog id="clD"><form method="dialog" id="clF"><h2>Close culture <span class="s mono" id="clN"></span></h2>
+ <div class="f"><span>Reason</span><div class="seg"><label><input type="radio" name="clr" value="Harvested" checked><span>Harvested</span></label><label><input type="radio" name="clr" value="Discarded"><span>Discarded</span></label><label><input type="radio" name="clr" value="Contaminated"><span>Contaminated</span></label><label><input type="radio" name="clr" value="Transferred"><span>Transferred</span></label></div></div>
+ <label class="f" style="margin-top:10px"><span>Comment</span><input id="clW" placeholder="Optional"></label>
+ <p class="note">The culture moves to closed cultures and a signed entry is recorded. Its records stay in the project file.</p>
+ <div class="act"><button class="btn" value="ok">Close culture</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div></form></dialog>
+<dialog id="opD"><h2>Select operator</h2><div class="chips" id="opDl"></div>
+ <label class="chk"><input type="checkbox" id="shared">Shared device: sign the operator out after 30 minutes without activity</label>
+ <div class="act"><button class="ghost" type="button" id="opDx">Close</button></div></dialog>
+<dialog id="addD"><form method="dialog" id="addF"><h2 id="addH">Add</h2><input id="addI" autocomplete="off" required><p class="note" id="addN"></p>
+ <div class="act"><button class="btn" value="ok">Add</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div></form></dialog>
+<dialog id="corD"><form method="dialog" id="corF"><h2>Correct entry <span class="s mono" id="corNo"></span></h2><p class="note">A correction entry is recorded now under the current operator. The original entry remains, struck through.</p>
+ <label class="f"><span>Correction</span><input id="corWhat" required placeholder="e.g. Day 8, not Day 7"></label>
+ <div class="act"><button class="btn" value="ok">Sign and save correction</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div></form></dialog>
+<dialog id="bD" class="wide"><h2><span class="mono" id="bdT"></span><button class="ghost sm" type="button" id="bdX">Close</button></h2><div class="note" id="bdS"></div>
+ <div class="fig" style="margin-top:8px"><svg id="bdC" role="img" aria-label="Growth curve"></svg></div>
+ <div class="scroll" style="max-height:260px;margin-top:8px"><table><thead><tr><th>Date / time</th><th>Day</th><th>Activity</th><th>Details</th><th>Performed by</th></tr></thead><tbody id="bdR"></tbody></table></div></dialog>
+<dialog id="cAdj"><form method="dialog" id="cAdjF"><h2>Adjust cryo stock</h2><div class="fg"><label class="f"><span>Vials left</span><input id="caN" inputmode="numeric" required></label><label class="f"><span>Location</span><input id="caL"></label>
+ <label class="f w"><span>Reason</span><input id="caW" required placeholder="e.g. Recount; moved to Box 4"></label></div><p class="note">The change is recorded as a signed entry.</p>
+ <div class="act"><button class="btn" value="ok">Sign and save</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div></form></dialog>
+<dialog id="cfg" class="wide"><form method="dialog" id="cfgF"><h2>Lab settings</h2><p class="note">One item per line.</p>
+ <div class="g3"><label><span class="lbl">Operators</span><textarea id="c_ops" rows="6"></textarea></label><label><span class="lbl">Extra project codes (01–20 are built in)</span><textarea id="c_pj" rows="6"></textarea></label><label><span class="lbl">Cell lines</span><textarea id="c_cl" rows="6"></textarea></label>
+ <label><span class="lbl">Objectives</span><textarea id="c_obj" rows="6"></textarea></label><label><span class="lbl">Activities</span><textarea id="c_ac" rows="6"></textarea></label><label><span class="lbl">Equipment / instruments</span><textarea id="c_eq" rows="6"></textarea></label>
+ <label><span class="lbl">Standard remarks</span><textarea id="c_ph" rows="6"></textarea></label><label><span class="lbl">Mycoplasma test interval (days)</span><input id="c_myco" inputmode="numeric"></label></div>
+ <div class="act"><button class="btn" value="save">Save</button><button class="ghost" value="cancel" formnovalidate>Cancel</button><span class="note" id="cfgMsg"></span></div></form></dialog>
+<dialog id="csvD"><h2>CSV export</h2><textarea id="csvT" rows="10" readonly></textarea><div class="act"><button class="btn" id="csvC" type="button">Copy</button><button class="ghost" type="button" id="csvX">Close</button></div></dialog>
+
+<script>
+{
+// ---------- constants & helpers ----------
+const HS='Hood use – start',HE='Hood use – end',RM='Remark',CA='Cryo stock adjusted',CR='Culture registered',CC='Culture closed',CE='Culture details changed';
+const DEF={ops:[],pj:[],cl:[],mycoDays:30,
+ ph:["Morphology normal","Confluence 70–80 %","Over-confluent","Medium acidic (yellow)","Floating cells observed","Aggregates observed","Low viability","Suspected contamination"],
+ obj:["Cell culture maintenance","NK batch expansion","Transduction","Cryopreservation / banking","QC / assay","Other"],
+ ac:[HS,"Seeding","Passage / split","Media change / feed","Cell count","Transduction","Harvest","Thaw","Freeze / cryostock","Incubator check","Mycoplasma test","Cleaning / UV","Other"],
+ eq:["Biosafety cabinet 1","Biosafety cabinet 2","CO₂ incubator A","CO₂ incubator B","Cell counter","Centrifuge","Microscope","Flow cytometer","Water bath","Liquid nitrogen dewar"]};
+const VESSELS=[["T25 flask",25,"5–7"],["T75 flask",75,"15–20"],["T175 flask",175,"30–50"],["T225 flask",225,"45–70"],["35 mm dish",9,"2"],["60 mm dish",21,"4–5"],["100 mm dish",55,"10"],["150 mm dish",145,"25–30"],["6-well plate (per well)",9.5,"2"],["12-well plate (per well)",3.8,"1"],["24-well plate (per well)",1.9,"0.5"],["48-well plate (per well)",0.95,"0.3"],["96-well plate (per well)",0.32,"0.1–0.2"],["G-Rex 6M well",10,"40"],["G-Rex 100M",100,"1000"]];
+const PRESETS=[["Trypsin",5],["Centrifuge",5],["Thaw",2],["UV",15],["Stain",15],["Incubate",30]];
+const KIND=a=>/harvest/i.test(a)?'harvest':/count/i.test(a)?'count':/incubator/i.test(a)?'inc':/freez|cryostock/i.test(a)?'freeze':/thaw/i.test(a)?'thaw':/myco/i.test(a)?'myco':/media|feed/i.test(a)?'media':/transd|transf/i.test(a)?'transd':/passage|split|seed|plat/i.test(a)?'passage':'';
+const CK=new Set(['count','harvest','freeze','myco','media','transd','passage']);
+const LABONLY=a=>/incubator|clean|uv|hood/i.test(a);
+const ICA=a=>a===HS?'i-hood':/passage|split/i.test(a)?'i-split':/media|feed/i.test(a)?'i-drop':/count|harvest/i.test(a)?'i-grid':/thaw/i.test(a)?'i-vial':/freez|cryo/i.test(a)?'i-snow':/transd|transf/i.test(a)?'i-virus':/incubator|temp/i.test(a)?'i-therm':/myco|qc|test/i.test(a)?'i-check':/clean|uv/i.test(a)?'i-spark':/seed|plat/i.test(a)?'i-cells':'i-dots';
+const SUB={count:'Count · growth',harvest:'Count · close',inc:'Temp · CO₂',freeze:'Vials · location',thaw:'From cryo stock',myco:'Result',media:'Lot · supplement',transd:'MOI · vector',passage:'Seeding calculator'};
+const DAYOBJ=o=>/expan|transd|day/i.test(o||'');
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const setH=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+const pad=n=>String(n).padStart(2,'0'),ym=d=>d.getFullYear()+'-'+pad(d.getMonth()+1),ymd=d=>ym(d)+'-'+pad(d.getDate()),hm=d=>pad(d.getHours())+':'+pad(d.getMinutes()),fT=d=>hm(d)+':'+pad(d.getSeconds());
+const LOC='en-GB',fD=d=>d.toLocaleDateString(LOC,{day:'2-digit',month:'short',year:'numeric'}),fDs=d=>d.toLocaleDateString(LOC,{day:'2-digit',month:'short'}),fDw=d=>d.toLocaleDateString(LOC,{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+const dayN=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const daysAgo=t=>dayN(ymd(new Date()))-dayN(ymd(new Date(t)));
+const relT=t=>{const a=daysAgo(t),d=new Date(t);return a===0?'today '+hm(d):a===1?'yesterday':a+' days ago'};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('ccl.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ccl.'+k,JSON.stringify(v))}catch{}}};
+function num(v){if(v==null)return NaN;let s=String(v).trim().toLowerCase().replace(/,/g,'').replace(/\s/g,'');if(!s)return NaN;let m=1;
+ const x=s.match(/^([\d.]+)(?:[x×*]10\^?([-\d]+))$/);if(x)return parseFloat(x[1])*10**Number(x[2]);
+ if(/[km]$/.test(s)){m=s.endsWith('k')?1e3:1e6;s=s.slice(0,-1)}const n=Number(s);return Number.isFinite(n)?n*m:NaN}
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+function sci(n,dg=2){if(!Number.isFinite(n))return '–';if(n===0)return '0';const a=Math.abs(n);if(a>=1e4){const e=Math.floor(Math.log10(a));return (n/10**e).toFixed(dg)+' × 10'+sup(e)}return String(+n.toFixed(a<10?2:a<100?1:0))}
+const r1=n=>Number.isFinite(n)?String(+n.toFixed(1)):'–',r2=n=>Number.isFinite(n)?String(+n.toFixed(Math.abs(n)<10?2:1)):'–';
+const vol=mL=>!Number.isFinite(mL)?'–':mL<1?r2(mL*1000)+' µL':r2(mL)+' mL';
+const PRE='EOB/EXP/',PJS=Array.from({length:20},(_,i)=>PRE+pad(i+1));
+const isPj=x=>/^EOB\/EXP\/\d{2,3}$/.test(x||''),isBatch=x=>/^EOB\/EXP\/\d+$/.test(x||'');
+const normBatch=v=>{const d=String(v||'').trim().toUpperCase().replace(/^EOB\/EXP\//,'').replace(/\D/g,'');return d?PRE+d.padStart(5,'0'):''};
+const bDigits=b=>String(b||'').replace(/^EOB\/EXP\//,'');
+const pP=p=>/^p/i.test(String(p))?String(p).toUpperCase():'P'+p;
+
+// ---------- state ----------
+let cfg={...DEF},db=null,user=null,mcp=null,dict=null,me=null,canWrite=true,canEdit=false,busy=false,last=null,toastT=0;
+let people=[],names={},live={},hist={},unsubs={},cur=ym(new Date()),loaded=false,fresh=null;
+let cults=[],tasks=[],cryo=[],bDay=[],bUp=[],unB=null,lastB=null,gDone=store.get('gcal',[]);
+let sel={op:'',cu:'',eq:'',prj:'',...store.get('sel2',{})},eqFor=store.get('eqFor',{});
+let shared=store.get('shared',true);if(shared&&Date.now()-store.get('opAt',0)>30*60e3)sel.op='';
+const save=()=>store.set('sel2',sel);
+
+// ---------- entries ----------
+function collect(...maps){const out=[];for(const mp of maps)for(const [uid,arr] of Object.entries(mp||{}))for(const e of arr||[])if(e&&e.id&&e.t)out.push({...e,u:uid});
+ const seen=new Set(),u=out.filter(e=>!seen.has(e.id)&&seen.add(e.id));u.sort((a,b)=>a.t.localeCompare(b.t)||a.id.localeCompare(b.id));
+ const by={},idx={};for(const e of u)if(e.am)by[e.am]=e;u.forEach((e,i)=>{e.no=i+1;idx[e.id]=e.no});
+ for(const e of u){if(e.am)e.amNo=idx[e.am];if(by[e.id]){e.void=true;e.byNo=by[e.id].no}}return u}
+let _K=null;const dirty=()=>{_K=null};
+const K=()=>_K||(_K=collect(live,hist));
+const E=()=>K().filter(e=>ym(new Date(e.t))===cur);
+const opOf=e=>e.op||names[e.u]||'Lab member';
+const opsList=()=>[...new Set([...cfg.ops,...K().map(e=>e.op).filter(Boolean)])];
+const pjList=()=>[...new Set([...PJS,...cfg.pj.filter(isPj).sort()])];
+const clList=()=>[...new Set([...cfg.cl,...cults.map(c=>c.cl),...K().map(e=>e.c)].filter(Boolean))];
+const incs=()=>cfg.eq.filter(x=>/incubator/i.test(x));
+const isHood=x=>/cabinet|hood|bsc/i.test(x||'');
+const recNo=e=>'#'+String(e.no).padStart(5,'0');
+// cultures
+const cuById=id=>cults.find(c=>c.id===id);
+const cuName=c=>c?(c.b||[c.cl,c.pj].filter(Boolean).join(' · ')||'Culture'):'';
+const cuDay=(c,t)=>c&&c.d0?dayN(ymd(t?new Date(t):new Date()))-dayN(c.d0):null;
+const cuEntries=c=>K().filter(e=>e.cu===c.id||(!e.cu&&c.b&&e.b===c.b));
+const lastOf=(c,f)=>{const L=cuEntries(c);for(let i=L.length-1;i>=0;i--)if(!L[i].void&&f(L[i]))return L[i];return null};
+const latestCount=c=>lastOf(c,e=>Number.isFinite(e.vc));
+const curCu=()=>cuById(sel.cu)||null;
+function nextP(c){if(!c)return '';const l=lastOf(c,e=>e.p);const src=l?l.p:c.p0;if(!src)return '';const m=String(src).match(/(\d+)\s*$/);return m?String(src).replace(/(\d+)\s*$/,String(+m[1]+(l||c.p0?1:0))):''}
+function det(e){const t=[],F=Number.isFinite;
+ if(F(e.vc))t.push(`<span class="tag">${sci(e.vc)} cells/mL${F(e.via)?' · '+e.via+' % viable':''}${F(e.vol)?' · '+e.vol+' mL = '+sci(e.vc*e.vol)+' total':''}</span>`);else if(F(e.via))t.push(`<span class="tag">${e.via} % viable</span>`);
+ if(e.meth==='Hemocytometer')t.push('<span class="tag">Hemocytometer</span>');
+ if(e.p)t.push(`<span class="tag">${esc(pP(e.p))}</span>`);
+ if(e.sp)t.push(`<span class="tag">Split ${esc(e.sp)}</span>`);
+ if(e.ves)t.push(`<span class="tag">${F(e.nv)?e.nv+' × ':''}${esc(e.ves)}${F(e.sd)?' at '+sci(e.sd)+' cells':''}</span>`);
+ if(F(e.temp)||F(e.co2))t.push(`<span class="tag">${F(e.temp)?e.temp+' °C':''}${F(e.co2)?' · '+e.co2+' % CO₂':''}${e.pan?' · water pan '+esc(e.pan).toLowerCase():''}</span>`);
+ if(e.res)t.push(`<span class="tag ${/neg/i.test(e.res)?'g':/pos/i.test(e.res)?'b':'w'}">Mycoplasma ${esc(e.res).toLowerCase()}</span>`);
+ if(e.sid)t.push(`<span class="tag">Sample ${esc(e.sid)}</span>`);
+ if(F(e.vials))t.push(`<span class="tag">${e.vials} vials${e.cpv?' × '+sci(e.cpv)+' cells':''}</span>`);
+ if(e.loc)t.push(`<span class="tag">${esc(e.loc)}</span>`);
+ if(F(e.moi))t.push(`<span class="tag">MOI ${e.moi}${F(e.tit)?' · titre '+sci(e.tit)+' TU/mL':''}${F(e.vv)?' · '+vol(e.vv)+' vector':''}</span>`);
+ if(e.enh)t.push(`<span class="tag">${esc(e.enh)}</span>`);
+ if(e.sup)t.push(`<span class="tag">${esc(e.sup)}${e.sf?' to '+esc(e.sf):''}${F(e.sv)?' ('+vol(e.sv)+')':''}</span>`);
+ if(e.lot)t.push(`<span class="tag">Lot ${esc(e.lot)}</span>`);
+ if(e.dest)t.push(`<span class="tag">${esc(e.dest)}</span>`);
+ if(e.r)t.push(`<span class="tag">${esc(e.r)}</span>`);
+ if(e.fl)t.push('<span class="tag b">Deviation</span>');
+ if(e.am)t.push(`<span class="tag c">Correction of ${e.amNo?'#'+String(e.amNo).padStart(5,'0'):'entry'}</span> ${esc(e.why||'')}`);
+ if(e.void)t.push(`<span class="tag">Corrected by #${String(e.byNo).padStart(5,'0')}</span>`);
+ if(e.n)t.push(`<div class="note">${esc(e.n)}</div>`);
+ return t.join('')}
+const ctxTag=e=>e.b||e.cu?`<span class="tag o">${esc(e.b||cuName(cuById(e.cu))||'Culture')}${Number.isFinite(e.day)?' · D'+e.day:''}</span>`:'';
+
+// ---------- routing & clock ----------
+const VIEWS={record:'Record',projects:'Project files',overview:'Lab overview',booking:'Instrument booking',tools:'Tools and calculators',cryo:'Cryo stock',records:'Audit log'};let curView='record';
+function route(){let v=(location.hash||'#record').slice(1);if(v==='bench')v='record';if(!VIEWS[v])v='record';
+ for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);
+ for(const a of document.querySelectorAll('.rail a'))a.toggleAttribute('aria-current',a.dataset.v===v),a.dataset.v===v&&a.setAttribute('aria-current','page');
+ $('pgT').textContent=VIEWS[v];renderView(v)}
+addEventListener('hashchange',route);
+const go=v=>{if(location.hash==='#'+v)route();else location.hash='#'+v};
+const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)};
+function tick(){const d=new Date();setH($('clk'),`<span>${esc(fDw(d))} </span><b>${fT(d)}</b>`);
+ for(const el of document.querySelectorAll('[data-since]'))el.textContent=dur(d-new Date(el.dataset.since));
+ if(shared&&sel.op&&Date.now()-store.get('opAt',Date.now())>30*60e3){sel.op='';save();renderAll()}
+ if(db&&ym(d)!==cur)watch();
+ tickTimers()}
+addEventListener('online',()=>$('conn').classList.remove('off'));addEventListener('offline',()=>$('conn').classList.add('off'));if(!navigator.onLine)$('conn').classList.add('off');
+
+// ---------- data ----------
+function watch(){
+ cur=ym(new Date());for(const u of Object.values(unsubs))u();unsubs={};live={};hist={};dirty();loaded=false;renderAll();
+ if(!people.length){loaded=true;renderAll();return}
+ const lt=setTimeout(()=>{if(!loaded)$('feedEmpty').textContent=$('rE').textContent='The log cannot be reached right now. Entries will appear when the connection returns.'},10000);
+ let pending=people.length;const done=()=>{if(pending>0&&--pending===0){loaded=true;clearTimeout(lt)}};
+ for(const uid of people){
+  unsubs[uid]=db.collection(`log/${uid}/d`).where('m','==',cur).onSnapshot(s=>{live[uid]=s.docs.flatMap(d=>d.data().e||[]);dirty();if(!s.metadata.fromCache)done();renderAll()},()=>{done();renderAll()});
+  db.collection(`log/${uid}/d`).get().then(s=>{hist[uid]=[...(hist[uid]||[]),...s.docs.filter(d=>d.data().m!==cur).flatMap(d=>d.data().e||[])];dirty();renderAll()}).catch(()=>{});
+  db.collection(`log/${uid}/m`).get().then(s=>{hist[uid]=[...(hist[uid]||[]),...s.docs.flatMap(d=>d.data().e||[])];dirty();renderAll()}).catch(()=>{});
+ }
+}
+async function resolveNames(){if(!user)return;const ids=[...new Set([...people,...(me?[me]:[])])];
+ try{const ps=await user.profiles(ids);for(const id of ids)names[id]=ps?.[id]?.name||''}catch{}renderAll()}
+
+// ---------- render dispatch ----------
+function renderView(v){curView=v;({record:renderRecord,projects:renderProjects,overview:renderOverview,booking:renderBooking,tools:renderTimers,cryo:renderCryo,records:renderRecords}[v]||renderRecord)()}
+let rq=0;function renderAll(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;renderHeader();renderView(curView)})}
+function renderHeader(){$('opp').classList.toggle('none',!sel.op);$('oppName').textContent=sel.op||'Not signed in';renderTmini()}
+const optHTML=(list,c,none)=>(none!=null?`<option value="">${esc(none)}</option>`:'')+list.map(v=>`<option${v===c?' selected':''}>${esc(v)}</option>`).join('');
+const chipsHTML=(list,c,key,addLbl)=>list.map(v=>`<button type="button" class="chip" data-k="${key}" data-v="${esc(v)}" aria-pressed="${v===c}">${esc(v)}</button>`).join('')+(addLbl?`<button type="button" class="chip add" data-add="${key}">${addLbl}</button>`:'');
+
+// ---------- record view ----------
+function openSession(op){if(!op)return null;const l=K().filter(e=>(e.a===HS||e.a===HE)&&e.op===op&&!e.void).pop();return l&&l.a===HS&&Date.now()-new Date(l.t)<12*3600e3?l:null}
+function runningHoods(){return opsList().map(op=>openSession(op)).filter(Boolean)}
+function cuStatus(c){const f=lastOf(c,e=>KIND(e.a)==='media'),n=latestCount(c),out=[];if(f)out.push('Fed '+relT(f.t));if(n)out.push(sci(n.vc)+'/mL'+(Number.isFinite(n.via)?', '+n.via+' %':''));return out.join(' · ')||'No activity recorded'}
+function renderRecord(){
+ const pjs=[...new Set(cults.map(c=>c.pj).filter(Boolean))].sort(),fp=$('cuPj').value;setH($('cuPj'),optHTML(pjs,fp,'All projects'));$('cuPj').value=pjs.includes(fp)?fp:'';
+ const q=$('cuQ').value.trim().toLowerCase(),showC=$('cuClosed').checked,p=$('cuPj').value;
+ const list=cults.filter(c=>(showC||c.st!=='closed'||c.id===sel.cu)&&(!p||c.pj===p)&&(!q||[c.b,c.cl,c.pj,c.obj].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.st==='closed')-(b.st==='closed')||(b.at||'').localeCompare(a.at||''));
+ setH($('culist'),`<button type="button" class="cu lab" data-cu="" aria-pressed="${!sel.cu}"><span class="r1"><span class="nm">Lab tasks</span></span><span class="mt">Equipment and general work, no culture</span></button>`+
+  list.map(c=>{const d=cuDay(c);return `<button type="button" class="cu${c.st==='closed'?' closed':''}" data-cu="${esc(c.id)}" aria-pressed="${c.id===sel.cu}"><span class="r1"><span class="nm">${esc(cuName(c))}</span>${c.st==='closed'?'<span class="badge">Closed</span>':d!=null?`<span class="dy">D${d}</span>`:''}</span><span class="mt">${esc([c.cl,c.pj!==c.b?c.pj:'',c.obj].filter(Boolean).join(' · '))}</span><span class="st2">${esc(cuStatus(c))}</span></button>`}).join('')+
+  (list.length?'':'<div class="empty">No cultures yet. Select <b>New culture</b> to register one.</div>'));
+ const c=curCu();
+ if(!c)setH($('chead'),`<div class="ch"><div><span class="cap">Lab tasks</span><div class="ttl" style="font-family:inherit">No culture selected</div><div class="note">Entries are recorded against equipment only. Select a culture to record culture work; it brings its project, batch, cell line and day with it.</div></div><div class="acts"><button class="btn sm" type="button" data-newcu>New culture</button></div></div>`);
+ else{const d=cuDay(c),n=latestCount(c),f=lastOf(c,e=>KIND(e.a)==='media'),pz=lastOf(c,e=>e.p),closed=c.st==='closed';
+  setH($('chead'),`<div class="ch"><div><span class="cap">Culture</span><div class="ttl">${esc(cuName(c))}${closed?`<span class="badge">Closed · ${esc(c.why||'')}</span>`:'<span class="badge ok">Active</span>'}</div></div><div class="acts"><button class="ghost sm" type="button" data-prj="${esc(c.pj)}">Project file</button><button class="ghost sm" type="button" data-growth="${esc(c.id)}">Growth curve</button>${closed?'':`<button class="ghost sm" type="button" data-editcu>Edit details</button><button class="ghost sm dang" type="button" data-closecu>Close culture</button>`}</div></div>
+  <div class="meta"><div><span class="cap">Project</span><b class="mono">${esc(c.pj||'–')}</b></div><div><span class="cap">Cell line</span><b>${esc(c.cl||'–')}</b></div><div><span class="cap">Objective</span><b>${esc(c.obj||'–')}</b></div><div><span class="cap">Day</span><b class="mono">${d!=null?'D'+d:'–'}</b></div><div><span class="cap">Passage</span><b class="mono">${pz?esc(pP(pz.p)):c.p0?esc(pP(c.p0)):'–'}</b></div><div><span class="cap">Started</span><b>${c.d0?esc(fD(new Date(c.d0+'T12:00'))):esc(fD(new Date(c.at)))}</b></div><div><span class="cap">Latest count</span><b class="mono">${n?esc(sci(n.vc)):'–'}</b></div><div><span class="cap">Last fed</span><b>${f?esc(relT(f.t)):'–'}</b></div></div>`)}
+ const eqv=$('sEq').value;setH($('sEq'),optHTML(cfg.eq,sel.eq,'None'));$('sEq').value=cfg.eq.includes(sel.eq)?sel.eq:'';
+ const open=openSession(sel.op),hoodQ=isHood(sel.eq)?sel.eq:(eqFor[HS]||cfg.eq.find(isHood)||'');
+ setH($('tiles'),cfg.ac.map((a,i)=>{const h=a===HS,k=KIND(a),needCu=CK.has(k)&&(!c||c.st==='closed');let label=a,sub='',cls='tile';
+  if(h){cls+=open?' run':' hot';label=open?'End cabinet session':'Start cabinet session';sub=open?`<b data-since="${esc(open.t)}">${dur(Date.now()-new Date(open.t))}</b> · ${esc(open.q||'Cabinet')}`:esc(hoodQ)}
+  else{if(needCu)cls+=' off';const l=c&&!LABONLY(a)?lastOf(c,e=>e.a===a):K().filter(e=>e.a===a&&!e.void&&(!LABONLY(a)||!sel.eq||KIND(a)==='inc'||e.q===sel.eq)).pop(),n=k==='passage'&&c?nextP(c):'';
+   sub=needCu?'Select a culture':[n?'<b>Next '+esc(pP(n))+'</b>':'',l?'Last '+esc(relT(l.t)):(SUB[k]||'')].filter(Boolean).join(' · ')}
+  return `<button type="button" class="${cls}" data-a="${esc(a)}" ${!db||!me||!canWrite?'disabled':''} title="${esc(label)}${i<10?' (key '+(i+1)%10+')':''}"><span class="th"><svg class="ic" aria-hidden="true"><use href="#${ICA(a)}"/></svg>${i<10?`<span class="kb" aria-hidden="true">${(i+1)%10}</span>`:''}</span><span>${esc(label)}</span>${sub?`<small>${sub}</small>`:''}</button>`}).join(''));
+ setH($('phr'),(cfg.ph||DEF.ph).map(x=>`<button type="button" data-ph="${esc(x)}">${esc(x)}</button>`).join(''));
+ const mode=document.querySelector('input[name=ff]:checked')?.value||'cu',today=ymd(new Date());
+ $('ffCu').textContent=c?'This culture':'Lab tasks';
+ const list2=(mode==='today'?K().filter(e=>ymd(new Date(e.t))===today):c?cuEntries(c):K().filter(e=>ymd(new Date(e.t))===today&&!e.cu&&!e.b)).slice().reverse();
+ $('entN').textContent=list2.length?list2.length+(mode==='today'?' today':c?' in total':' today'):'';
+ setH($('feed'),list2.slice(0,300).map(e=>{const d=new Date(e.t);return `<tr class="${e.void?'void':''}${e.fl?' dev':''}${e.id===fresh?' fresh':''}"><td class="tm">${ymd(d)===today?hm(d):esc(fDs(d))+' '+hm(d)}</td><td><b style="font-weight:600">${esc(e.a)}</b>${mode==='today'?' '+ctxTag(e):Number.isFinite(e.day)?` <span class="tag o">D${e.day}</span>`:''}${e.q?`<div class="note">${esc(e.q)}</div>`:''}</td><td>${det(e)}</td><td class="sg"><span class="who">${esc(opOf(e))}</span></td></tr>`}).join(''));
+ $('feedEmpty').style.display=list2.length?'none':'';if(loaded&&!list2.length)$('feedEmpty').textContent=c&&mode==='cu'?'No entries for this culture yet.':'No entries recorded today.';
+ renderSide();
+}
+function renderSide(){
+ const hoods=runningHoods();
+ setH($('sHoods'),hoods.length?hoods.map(o=>`<div class="li"><span>${esc(o.q||'Cabinet')}<br><span class="note">${esc(o.op)}</span></span><b data-since="${esc(o.t)}">${dur(Date.now()-new Date(o.t))}</b></div>`).join(''):'<div class="empty">All cabinets free</div>');
+ setH($('sPresets'),PRESETS.map(([l,m])=>`<button type="button" class="chip" data-tp="${esc(l)}|${m}">${esc(l)} ${m} min</button>`).join(''));
+ renderTimerList($('sTimers'),true);
+ const now=Date.now(),td=ymd(new Date()),bt=bUp.filter(b=>b.d===td&&new Date(b.e)>now);
+ setH($('sBook'),bt.length?bt.map(b=>{const s=new Date(b.s),e=new Date(b.e);return `<div class="li"><span>${esc(b.inst)}<br><span class="note">${esc(b.op)}</span></span><span style="text-align:right">${s<=now?'<span class="st b">In use</span><br>':''}<b>${hm(s)}–${hm(e)}</b></span></div>`}).join(''):'<div class="empty">No further bookings today</div>');
+ setH($('sDue'),dueHTML());
+}
+function dueHTML(){const td=ymd(new Date()),out=[];
+ for(const t of tasks.filter(t=>!t.done&&t.due&&t.due<=td))out.push(`<div class="li"><span>${esc(t.text)}${t.who?'<br><span class="note">'+esc(t.who)+'</span>':''}</span><span class="st ${t.due<td?'b':'w'}">${t.due<td?'Overdue':'Today'}</span></div>`);
+ for(const i of incs())if(!incCheck(i))out.push(`<div class="li"><span>${esc(i)}: not checked today</span><button class="ghost sm" type="button" data-inc="${esc(i)}">Check</button></div>`);
+ for(const m of mycoStatus().filter(m=>m.state!=='ok'))out.push(`<div class="li"><span>Mycoplasma · ${esc(m.cl)}</span><span class="st ${m.state==='bad'?'b':'w'}">${esc(m.label)}</span></div>`);
+ return out.join('')||'<div class="empty">Nothing due. All incubators checked.</div>'}
+function incCheck(i){const td=ymd(new Date());return K().filter(e=>KIND(e.a)==='inc'&&e.q===i&&!e.void&&ymd(new Date(e.t))===td).pop()}
+function mycoStatus(){const iv=+cfg.mycoDays||30;return clList().map(cl=>{const l=K().filter(e=>KIND(e.a)==='myco'&&e.c===cl&&!e.void).pop();
+ if(!l)return{cl,state:'warn',label:'No test recorded'};const ago=daysAgo(l.t);
+ if(/pos/i.test(l.res||''))return{cl,state:'bad',label:'Positive '+fDs(new Date(l.t))};
+ return{cl,state:ago>iv?'warn':'ok',label:(ago>iv?'Due · ':'')+(l.res||'Tested')+' '+fDs(new Date(l.t))}})}
+
+document.addEventListener('click',e=>{
+ const k=e.target.closest('[data-k]');if(k){if(k.dataset.k==='op'){sel.op=k.dataset.v;store.set('opAt',Date.now());save();if($('opD').open)$('opD').close();renderAll()}return}
+ const cu=e.target.closest('[data-cu]');if(cu){sel.cu=cu.dataset.cu;save();renderAll();return}
+ const ad=e.target.closest('[data-add]');if(ad){openAdd(ad.dataset.add);return}
+ const t=e.target.closest('.tile');if(t&&!t.disabled){tap(t.dataset.a);return}
+ const ic=e.target.closest('[data-inc]');if(ic){go('record');tap(cfg.ac.find(a=>KIND(a)==='inc')||'Incubator check',{q:ic.dataset.inc});return}
+ const ph=e.target.closest('[data-ph]');if(ph){const n=$('nt'),v=ph.dataset.ph,c=n.value.trim();n.value=c?c.replace(/[.;,]*$/,'')+'. '+v:v;if(/contamin|leak|alarm|positive|spill/i.test(v))$('dev').checked=true;return}
+ if(e.target.closest('[data-newcu]')||e.target.id==='cuNew'){openCu();return}
+ if(e.target.closest('[data-editcu]')){const c=curCu();if(c)openCu(c);return}
+ if(e.target.closest('[data-closecu]')){const c=curCu();if(c&&needOp()){$('clN').textContent=cuName(c);$('clW').value='';$('clD').showModal()}return}
+ const pj=e.target.closest('[data-prj]');if(pj){sel.prj=pj.dataset.prj;save();go('projects');return}
+ const gr=e.target.closest('[data-growth]');if(gr){openGrowth(gr.dataset.growth);return}
+});
+document.addEventListener('change',e=>{if(e.target.name==='ff')renderRecord()});
+document.addEventListener('keydown',e=>{if(curView!=='record'||e.ctrlKey||e.metaKey||e.altKey||!/^[0-9]$/.test(e.key)||document.querySelector('dialog[open]'))return;if(e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+ const b=$('tiles').children[(+e.key+9)%10];if(b&&!b.disabled){e.preventDefault();b.click()}});
+$('sEq').addEventListener('change',()=>{sel.eq=$('sEq').value;save();renderAll()});
+['cuQ'].forEach(id=>$(id).addEventListener('input',renderRecord));['cuPj','cuClosed'].forEach(id=>$(id).addEventListener('change',renderRecord));
+$('rmOnly').addEventListener('click',()=>{if(!$('nt').value.trim()){$('nt').focus();toast('Enter or dictate a remark first.',true);return}log(RM)});
+$('shared').checked=shared;$('shared').addEventListener('change',()=>{shared=$('shared').checked;store.set('shared',shared)});
+$('opp').addEventListener('click',()=>{setH($('opDl'),chipsHTML(opsList(),sel.op,'op','Add operator'));$('opD').showModal()});
+$('opDx').addEventListener('click',()=>$('opD').close());
+
+// ---------- add list items ----------
+let addKind='op';const ADD={op:['Add operator','Full name','ops'],pj:['Add project code','e.g. EOB/EXP/21','pj'],eq:['Add equipment','e.g. Biosafety cabinet 3','eq'],cl:['Add cell line','e.g. NK-92','cl']};
+function openAdd(k){addKind=k;$('addH').textContent=ADD[k][0];$('addI').value=k==='pj'?PRE:'';$('addI').placeholder=ADD[k][1];$('addN').textContent=k==='pj'?'EOB/EXP/01 to EOB/EXP/20 are already available. Enter the number of any other code.':'Added for everyone in the lab.';if($('opD').open)$('opD').close();$('addD').showModal()}
+$('addF').addEventListener('submit',async ev=>{if(ev.submitter?.value!=='ok')return;ev.preventDefault();let v=$('addI').value.trim().replace(/\s+/g,' ').slice(0,80);if(!v)return;
+ if(addKind==='pj'){const m=v.match(/(\d+)\s*$/);if(!m||+m[1]<1||+m[1]>999){$('addN').textContent='Enter a number, for example 21. It is saved as EOB/EXP/21.';$('addI').focus();return}v=PRE+String(+m[1]).padStart(2,'0')}
+ $('addD').close();const key=ADD[addKind][2];if(!cfg[key].includes(v))cfg={...cfg,[key]:[...cfg[key],v]};
+ if(addKind==='op'){sel.op=v;store.set('opAt',Date.now());save()}
+ if($('cuD').open){fillCu();if(addKind==='cl')$('nCl').value=v;if(addKind==='pj')$('nPj').value=v}
+ renderAll();
+ try{await patchCfg(c=>{const l=[...(c[key]||[])];if(!l.includes(v))l.push(v);c[key]=l})}catch{toast('Added on this device only; it could not be saved for the lab.',true)}});
+async function patchCfg(fn){const s=await db.doc('config/lab').get(),c={...DEF,...(s.exists?s.data():{})};fn(c);await db.doc('config/lab').set({ops:c.ops,pj:c.pj,cl:c.cl,obj:c.obj,ac:c.ac,eq:c.eq,ph:c.ph,mycoDays:c.mycoDays})}
+
+// ---------- cultures ----------
+let cuEdit=null;
+function fillCu(){const v={pj:$('nPj').value,cl:$('nCl').value,o:$('nObj').value};setH($('nPj'),optHTML(pjList(),v.pj,'Select project'));$('nPj').value=v.pj;
+ setH($('nCl'),optHTML(clList(),v.cl,'Select cell line'));$('nCl').value=v.cl;setH($('nObj'),optHTML(cfg.obj,v.o));if(cfg.obj.includes(v.o))$('nObj').value=v.o}
+function openCu(c){if(!db||!me||!canWrite)return;if(!needOp())return;cuEdit=c||null;$('cuMsg').textContent='';fillCu();
+ $('cuH').textContent=c?'Edit culture details':'New culture';$('cuOk').textContent=c?'Sign and save changes':'Create culture';
+ $('nPj').value=c?.pj||(curView==='projects'?sel.prj:'')||'';$('nB').value=bDigits(c?.b);$('nCl').value=c?.cl||'';$('nObj').value=c?.obj||cfg.obj[0];
+ $('nDay').value=c?(c.d0?cuDay(c):''):(DAYOBJ($('nObj').value)?'0':'');$('nP').value=c?.p0||'';$('nSrc').value=c?.src||'';$('cuD').showModal()}
+$('nObj').addEventListener('change',()=>{if(!cuEdit&&!$('nDay').value&&DAYOBJ($('nObj').value))$('nDay').value='0'});
+$('nB').addEventListener('blur',()=>{$('nB').value=bDigits(normBatch($('nB').value))});
+$('cuF').addEventListener('submit',async ev=>{if(ev.submitter?.value!=='ok')return;ev.preventDefault();
+ const pj=$('nPj').value,cl=$('nCl').value,b=normBatch($('nB').value),obj=$('nObj').value,dv=$('nDay').value.trim(),p0=$('nP').value.trim(),src=$('nSrc').value.trim();
+ if(!pj||!cl){$('cuMsg').textContent='Select a project and a cell line.';return}
+ if(dv&&!/^-?\d+$/.test(dv)){$('cuMsg').textContent='Day must be a whole number.';return}
+ if(b&&cults.some(x=>x.b===b&&x.st!=='closed'&&x.id!==cuEdit?.id)){$('cuMsg').textContent=`An active culture with batch ${b} already exists.`;return}
+ let d0='';if(dv){const t=new Date();t.setDate(t.getDate()-Number(dv));d0=ymd(t)}
+ const data={pj,cl,b,obj,d0,p0,src};
+ try{if(cuEdit){const ch=Object.entries(data).filter(([k,v])=>(cuEdit[k]||'')!==v).map(([k,v])=>`${({pj:'Project',cl:'Cell line',b:'Batch',obj:'Objective',d0:'Day 0',p0:'Passage at start',src:'Source'})[k]}: ${cuEdit[k]||'–'} → ${v||'–'}`);
+   $('cuD').close();if(!ch.length)return;await db.doc('cultures/'+cuEdit.id).update(data);await log(CE,{r:ch.join('; ')},{cu:{...cuEdit,...data}})}
+  else{$('cuD').close();const c=await createCulture(data);if(c){sel.cu=c.id;save();go('record')}}
+ }catch{toast('The culture could not be saved. Check the connection and try again.',true)}});
+async function createCulture(data){const doc={...data,st:'active',op:sel.op,by:me,at:new Date().toISOString()};const ref=await db.collection('cultures').add(doc);const c={id:ref.id,...doc};
+ cults=[...cults.filter(x=>x.id!==c.id),c];await log(CR,{r:[data.src,data.p0?'start at '+pP(data.p0):''].filter(Boolean).join('; ')},{cu:c});return c}
+async function closeCulture(c,why,comment){try{await db.doc('cultures/'+c.id).update({st:'closed',why,closedAt:new Date().toISOString(),closedBy:sel.op});
+ if(comment)$('nt').value=comment;await log(CC,{r:why,...(why==='Contaminated'?{fl:1}:{})},{cu:c})}catch{toast('The culture could not be closed. Try again.',true)}}
+$('clF').addEventListener('submit',ev=>{if(ev.submitter?.value!=='ok')return;ev.preventDefault();const c=curCu();$('clD').close();if(c)closeCulture(c,document.querySelector('input[name=clr]:checked').value,$('clW').value.trim())});
+
+// ---------- recording forms with built-in tools ----------
+const fi=(id,l,ph='',o={})=>`<label class="f${o.w?' w':''}"><span>${esc(l)}</span>${o.sel?`<select data-f="${id}">${o.sel}</select>`:o.pre?`<span class="pfx"><span aria-hidden="true">${esc(o.pre)}</span><input data-f="${id}" inputmode="numeric" placeholder="${esc(ph)}" value="${esc(o.v??'')}" autocomplete="off"></span>`:`<input data-f="${id}" ${o.num?'inputmode="decimal"':''} placeholder="${esc(ph)}" value="${esc(o.v??'')}" autocomplete="off">`}</label>`;
+const segF=(id,l,opts,v)=>`<div class="f w"><span>${esc(l)}</span><div class="seg">${opts.map(x=>`<label><input type="radio" name="f_${id}" value="${esc(x)}"${x===v?' checked':''}><span>${esc(x)}</span></label>`).join('')}</div></div>`;
+const tchips=(...t)=>`<div class="f w"><span>Timers</span><div class="chips">${t.map(([l,m])=>`<button type="button" class="chip" data-tp="${esc(l)}|${m}"><svg aria-hidden="true"><use href="#i-timer"/></svg>${esc(l)} ${m} min</button>`).join('')}</div></div>`;
+const vesOpts='<option value="">Select vessel</option>'+VESSELS.map(v=>`<option>${esc(v[0])}</option>`).join('');
+const totOf=e=>e&&Number.isFinite(e.vc)&&Number.isFinite(e.vol)?e.vc*e.vol:NaN;
+const countFields=(pre,c)=>segF('meth','Method',['Automated counter','Hemocytometer'],pre.meth||'Automated counter')+
+ `<div class="sub" data-show="meth=Automated counter">${fi('vc','Viable cells per mL','e.g. 1.2e6 or 1.2M',{v:pre.vc})}${fi('via','Viability (%)','e.g. 94',{num:1,v:pre.via})}</div>`+
+ `<div class="sub" data-show="meth=Hemocytometer">${fi('hl','Live cells per large square','e.g. 52 48 55 50',{w:1})}${fi('hd','Dead cells (total)','e.g. 8',{num:1})}${fi('hdil','Dilution factor','2',{num:1,v:'2'})}</div>`+
+ fi('vol','Suspension volume (mL)','e.g. 40',{num:1,v:pre.vol});
+function countCalc(F,c){let vc,via;if(F.v('meth')==='Hemocytometer'){const L=F.v('hl').split(/[\s,;]+/).map(Number).filter(n=>Number.isFinite(n)&&n>=0);if(L.length){const s=L.reduce((a,b)=>a+b,0),d=F.n('hd')||0;vc=s/L.length*(F.n('hdil')||1)*1e4;via=s+d>0?s/(s+d)*100:NaN}}else{vc=F.n('vc');via=F.n('via')}
+ F.st.vc=vc;F.st.via=via;const v=F.n('vol'),out=[];
+ if(Number.isFinite(vc))out.push(`Viable cells <b>${sci(vc)}/mL</b>${Number.isFinite(via)?` · viability <b>${r1(via)} %</b>`:''}`);
+ if(Number.isFinite(vc)&&v>0){const tot=vc*v;out.push(`Total viable cells <b>${sci(tot)}</b>`);const p=c&&lastOf(c,e=>Number.isFinite(totOf(e)));
+  if(p&&(Date.now()-new Date(p.t))/36e5>=4){const h=(Date.now()-new Date(p.t))/36e5,f=tot/totOf(p),pd=Math.log2(f);out.push(`Since ${Number.isFinite(p.day)?'D'+p.day:fDs(new Date(p.t))} (${r1(h)} h, ${sci(totOf(p))} cells): fold <b>${r2(f)}×</b> · <b>${r2(pd)}</b> population doublings${pd>0&&h>0?` · doubling time <b>${r1(h/pd)} h</b>`:''}`)}}
+ return out.join('<br>')||'Enter the count. The total and growth since the last count are worked out here.'}
+function countGet(F){const x={meth:F.v('meth')};if(Number.isFinite(F.st.vc))x.vc=Math.round(F.st.vc);if(Number.isFinite(F.st.via))x.via=+F.st.via.toFixed(1);const v=F.n('vol');if(Number.isFinite(v))x.vol=v;
+ if(x.meth==='Hemocytometer')x.r=`Squares: ${F.v('hl')}; dead ${F.v('hd')||0}; dilution ${F.v('hdil')||1}`;return x}
+const SHEETS={
+ count:{h:countFields,calc:countCalc,get:countGet},
+ harvest:{h:(pre,c)=>countFields(pre,c)+fi('dest','Destination / use','e.g. Released to assay; cryopreserved',{w:1})+'<label class="chk w"><input type="checkbox" data-f="close" checked>Close this culture after recording the harvest</label>',calc:countCalc,
+  get:F=>{const x=countGet(F);if(F.v('dest'))x.dest=F.v('dest');return x}},
+ passage:{h:(pre,c)=>{const n=nextP(c),L=c&&latestCount(c),fr=L&&ymd(new Date(L.t))===ymd(new Date());
+  return fi('p','Passage number (after split)','e.g. 15',{v:n})+fi('sp','Split ratio (optional)','e.g. 1:3')+fi('sc','Cell concentration (cells/mL)',fr?'':'e.g. 1.2e6',{v:fr?L.vc:''})+fi('ves','Vessel','',{sel:vesOpts})+
+   fi('dens','Seeding density (cells/cm²)','e.g. 2e4')+fi('cps','or cells per vessel','e.g. 5e5')+fi('nv','Number of vessels','1',{num:1,v:'1'})+fi('wv','Working volume per vessel (mL)','',{num:1})+
+   `<div class="f w"><span>Centrifugation</span><div class="inl"><input data-f="g" inputmode="numeric" placeholder="300" value="${esc(store.get('g','300'))}" aria-label="Force in × g"> × g, rotor radius <input data-f="rr" inputmode="decimal" placeholder="15" value="${esc(store.get('rr',''))}" aria-label="Rotor radius in cm"> cm = <b class="mono" data-o="rpm">–</b> rpm</div></div>`+tchips(['Trypsin',5],['Centrifuge',5])},
+  calc:(F)=>{const v=VESSELS.find(x=>x[0]===F.v('ves'));if(v&&F.prevVes!==v[0]){F.prevVes=v[0];if(!F.v('wv'))F.set('wv',parseFloat(v[2]))}
+   const g=F.n('g'),rr=F.n('rr');store.set('g',F.v('g'));store.set('rr',F.v('rr'));const o=F.q('[data-o=rpm]');if(o)o.textContent=g>0&&rr>0?String(Math.round(Math.sqrt(g/(1.118e-5*rr)))):'–';
+   const sc=F.n('sc'),nv=F.n('nv')||1,wv=F.n('wv'),per=Number.isFinite(F.n('cps'))?F.n('cps'):(v&&Number.isFinite(F.n('dens'))?F.n('dens')*v[1]:NaN);F.st.per=per;
+   if(!(sc>0)||!Number.isFinite(per))return 'Enter the cell concentration and a seeding density (with a vessel) or cells per vessel to get volumes.';
+   const s=per/sc;let h=`Per vessel: <b>${sci(per)}</b> cells = <b>${vol(s)}</b> cell suspension`;
+   if(Number.isFinite(wv))h+=s>wv?`<br>The suspension volume exceeds the working volume; concentrate the cells first.`:` + <b>${vol(wv-s)}</b> medium`;
+   if(nv>1)h+=`<br>All ${nv} vessels: <b>${sci(per*nv)}</b> cells, <b>${vol(s*nv)}</b> suspension${Number.isFinite(wv)&&wv>s?` + <b>${vol((wv-s)*nv)}</b> medium`:''}`;return h},
+  get:F=>{const x={};for(const k of ['p','sp','ves'])if(F.v(k))x[k]=F.v(k);for(const k of ['sc','nv','wv'])if(Number.isFinite(F.n(k)))x[k]=F.n(k);if(Number.isFinite(F.st.per))x.sd=Math.round(F.st.per);return x}},
+ media:{h:()=>fi('lot','Medium lot','Lot no.')+fi('vol','Volume added (mL)','e.g. 20',{num:1})+fi('sup','Supplement (optional)','e.g. IL-2')+fi('sf','Final concentration','e.g. 100')+fi('ss','Stock concentration','e.g. 1e5')+fi('su','Unit','e.g. IU/mL',{v:store.get('su','IU/mL')})+'<p class="note w" style="margin:0">Final and stock concentrations must be in the same unit.</p>',
+  calc:F=>{store.set('su',F.v('su'));const v=F.n('vol'),sf=F.n('sf'),ss=F.n('ss');if(v>0&&sf>0&&ss>0){F.st.sv=v*sf/ss;return `Add <b>${vol(F.st.sv)}</b> of ${esc(F.v('sup')||'supplement')} stock (${esc(F.v('ss'))} ${esc(F.v('su'))}) to ${r2(v)} mL for <b>${esc(F.v('sf'))} ${esc(F.v('su'))}</b>`}F.st.sv=NaN;return 'For a supplement, enter the volume, final and stock concentrations to get the volume to add.'},
+  get:F=>{const x={};if(F.v('lot'))x.lot=F.v('lot');if(Number.isFinite(F.n('vol')))x.vol=F.n('vol');if(F.v('sup')){x.sup=F.v('sup');if(F.v('sf'))x.sf=F.v('sf')+' '+F.v('su');if(Number.isFinite(F.st.sv))x.sv=+F.st.sv.toFixed(4)}return x}},
+ transd:{h:(pre,c)=>{const t=totOf(c&&lastOf(c,e=>Number.isFinite(totOf(e))));return fi('tn','Cells to transduce','e.g. 1e6',{v:Number.isFinite(t)?Math.round(t):''})+fi('moi','Target MOI','e.g. 5',{num:1})+fi('tit','Vector titre (TU/mL)','e.g. 1e8')+fi('lot','Vector / lot','e.g. LV-CAR-012')+fi('enh','Enhancer (optional)','e.g. Vectofusin-1',{w:1})+tchips(['Incubate',30])},
+  calc:F=>{const n=F.n('tn'),m=F.n('moi'),t=F.n('tit');if(n>0&&m>0&&t>0){F.st.vv=n*m/t;return `Add <b>${vol(F.st.vv)}</b> vector (${sci(n*m)} TU) to ${sci(n)} cells`}F.st.vv=NaN;return 'Enter cells, MOI and titre to get the vector volume.'},
+  get:F=>{const x={};for(const k of ['tn','moi','tit'])if(Number.isFinite(F.n(k)))x[k]=F.n(k);for(const k of ['lot','enh'])if(F.v(k))x[k]=F.v(k);if(Number.isFinite(F.st.vv))x.vv=+F.st.vv.toFixed(5);return x}},
+ freeze:{h:(pre,c)=>{const t=totOf(c&&lastOf(c,e=>Number.isFinite(totOf(e))));return fi('ft','Total viable cells available','e.g. 3e7',{v:Number.isFinite(t)?Math.round(t):''})+fi('cpv','Cells per vial','e.g. 5e6')+fi('vials','Number of vials','',{num:1})+fi('fmv','Freezing medium per vial (mL)','1',{num:1,v:'1'})+fi('loc','Storage location','e.g. Dewar 1 · Rack B · Box 3 · A1–A6',{w:1})},
+  calc:F=>{const ft=F.n('ft'),cpv=F.n('cpv'),fmv=F.n('fmv')||1;let n=NaN;if(ft>0&&cpv>0){n=Math.floor(ft/cpv);F.q('[data-f=vials]').placeholder='Up to '+n}const v=F.n('vials')||n;F.st.vials=v;
+   return Number.isFinite(v)&&v>0?`${Number.isFinite(n)?`Up to <b>${n}</b> vials at ${sci(cpv)} cells per vial. `:''}Freezing medium needed: <b>${r2(v*fmv)} mL</b> for ${v} vials${ft>0&&cpv>0?`; cells used <b>${sci(v*cpv)}</b>`:''}`:'Enter the cells available and cells per vial to get the number of vials.'},
+  get:F=>{const x={};if(Number.isFinite(F.st.vials)&&F.st.vials>0)x.vials=F.st.vials;if(Number.isFinite(F.n('cpv')))x.cpv=F.n('cpv');if(F.v('loc'))x.loc=F.v('loc');if(Number.isFinite(F.n('fmv')))x.fmv=F.n('fmv');return x}},
+ thaw:{h:(pre,c)=>{const av=cryo.filter(x=>x.left>0).sort((a,b)=>(a.cl||'').localeCompare(b.cl||''));
+  return fi('stock','Vial from cryo stock','',{w:1,sel:'<option value="">Not from the recorded stock</option>'+av.map(x=>`<option value="${esc(x.id)}"${x.id===pre.stock?' selected':''}>${esc([x.cl,x.b,x.p?pP(x.p):''].filter(Boolean).join(' · '))} · ${esc(x.loc||'no location')} · ${x.left} left · frozen ${esc(fD(new Date(x.t)))}</option>`).join('')})+
+   `<label class="chk w"><input type="checkbox" data-f="newc"${c?'':' checked'}>Register a new culture from this vial</label><div class="sub" data-show="newc">${fi('nb','Batch (experiment no.)','00012',{pre:PRE})}${fi('npj','Project','',{sel:optHTML(pjList(),'','Select project')})}${fi('ncl','Cell line','',{sel:optHTML(clList(),'','Select cell line')})}${fi('nobj','Objective','',{sel:optHTML(cfg.obj,'')})}${fi('nday','Day today','0',{num:1,v:'0'})}</div>`+tchips(['Thaw',2])},
+  calc:F=>{const x=cryo.find(v=>v.id===F.v('stock'));if(x&&F.prevStock!==x.id){F.prevStock=x.id;if(x.pj&&pjList().includes(x.pj))F.set('npj',x.pj);if(x.cl&&clList().includes(x.cl))F.set('ncl',x.cl);if(x.b)F.set('nb',bDigits(x.b))}
+   return x?`Vial: ${esc(x.cl||'')} ${esc(x.b||'')} · ${esc(x.loc||'')} · ${x.left} of ${x.vials} left. One vial will be taken out of stock.`:'Select the vial to take it out of the stock count.'},
+  get:F=>{const x={},v=cryo.find(s=>s.id===F.v('stock'));if(v){x.ref=v.id;if(v.loc)x.loc=v.loc;x.c=v.cl;if(v.p)x.p=v.p}F.st.newc=F.c('newc')?{b:normBatch(F.v('nb')),pj:F.v('npj'),cl:F.v('ncl')||v?.cl||'',obj:F.v('nobj'),day:F.v('nday')}:null;return x}},
+ inc:{h:pre=>fi('q','Incubator','',{sel:optHTML(incs(),pre.q||(incs().includes(sel.eq)?sel.eq:incs()[0]))})+fi('temp','Temperature (°C)','37.0',{num:1})+fi('co2','CO₂ (%)','5.0',{num:1})+segF('pan','Water pan',['OK','Topped up','Low'],'OK'),
+  calc:F=>{const t=F.n('temp'),c=F.n('co2'),bad=(Number.isFinite(t)&&Math.abs(t-37)>0.5)||(Number.isFinite(c)&&Math.abs(c-5)>0.5);F.st.bad=bad;F.out.classList.toggle('w',bad);
+   return bad?'Outside acceptance limits (37.0 ± 0.5 °C, 5.0 ± 0.5 % CO₂). The entry will be flagged as a deviation.':'Acceptance limits: 37.0 ± 0.5 °C and 5.0 ± 0.5 % CO₂.'},
+  get:F=>{const x={q:F.v('q'),pan:F.v('pan'),c:'',p:''};for(const k of ['temp','co2'])if(Number.isFinite(F.n(k)))x[k]=F.n(k);if(F.st.bad){x.fl=1;x.r='Outside acceptance limits'}return x}},
+ myco:{h:()=>segF('res','Result',['Negative','Positive','Pending'],'')+fi('method','Method','e.g. PCR; MycoAlert')+fi('sid','Sample ID',''),
+  calc:F=>{const p=F.v('res')==='Positive';F.out.classList.toggle('w',p);return p?'A positive result is flagged as a deviation.':'Select the result.'},
+  get:F=>{const x={};if(F.v('res'))x.res=F.v('res');if(F.v('method'))x.r=F.v('method');if(F.v('sid'))x.sid=F.v('sid');if(x.res==='Positive')x.fl=1;return x}},
+};
+let pend=null;
+function mkF(){const B=$('shBody');return{st:{},out:$('shOut'),q:s=>B.querySelector(s),v:id=>{const r=B.querySelector(`input[name=f_${id}]:checked`);if(r)return r.value;const el=B.querySelector(`[data-f="${id}"]`);return el?el.value.trim():''},n(id){return num(this.v(id))},c:id=>!!B.querySelector(`[data-f="${id}"]`)?.checked,set:(id,v)=>{const el=B.querySelector(`[data-f="${id}"]`);if(el)el.value=v}}}
+function shRefresh(){if(!pend)return;for(const s of $('shBody').querySelectorAll('[data-show]')){const [k,v]=s.dataset.show.split('=');s.hidden=v!=null?pend.F.v(k)!==v:!pend.F.c(k)}setH($('shOut'),SHEETS[pend.k].calc(pend.F,pend.c))}
+function tap(a,pre={}){if(!db||!me||!canWrite)return;if(!needOp())return;const k=KIND(a),c=LABONLY(a)?null:curCu();
+ if(a===HS){const o=openSession(sel.op);if(o)log(HE,{q:o.q});else log(a);return}
+ if(CK.has(k)&&(!c||c.st==='closed')){toast(c?'This culture is closed. Select an active culture.':'Select a culture first, or register one with New culture.',true);const l=$('culist');l.classList.remove('need');void l.offsetWidth;l.classList.add('need');return}
+ if(!SHEETS[k]){log(a);return}
+ pend={a,k,c,t:new Date(),F:mkF()};$('shT').textContent=a;$('shTime').textContent=fD(pend.t)+' '+fT(pend.t);$('shOp').textContent=sel.op;
+ $('shCtx').textContent=c?[cuName(c),c.pj!==c.b?c.pj:'',c.cl,cuDay(c)!=null?'Day '+cuDay(c):''].filter(Boolean).join(' · '):'Lab task';
+ $('shOut').className='out';setH($('shBody'),SHEETS[k].h(pre,c));shRefresh();$('sh').showModal();$('shBody').querySelector('input:not([type=radio]):not([type=checkbox]),select')?.focus()}
+$('shBody').addEventListener('input',shRefresh);$('shBody').addEventListener('change',shRefresh);
+$('sh').addEventListener('close',()=>{pend=null});
+$('shF').addEventListener('submit',async ev=>{const v=ev.submitter?.value;if(v==='cancel'||!pend){pend=null;return}ev.preventDefault();const p=pend;
+ let x={};if(v==='ok'){shRefresh();x=SHEETS[p.k].get(p.F)}else if(p.k==='inc')x={c:'',p:'',q:p.F.v('q')};
+ const nc=v==='ok'&&p.k==='thaw'?p.F.st.newc:null,closeAfter=v==='ok'&&p.k==='harvest'&&p.F.c('close');pend=null;$('sh').close();
+ if(nc){if(!nc.pj||!nc.cl){toast('To register a culture from the vial, select its project and cell line.',true);return}
+  let d0='';if(/^-?\d+$/.test(nc.day||'')){const t=new Date();t.setDate(t.getDate()-Number(nc.day));d0=ymd(t)}
+  const vial=cryo.find(s=>s.id===x.ref);
+  try{const c=await createCulture({pj:nc.pj,cl:nc.cl,b:nc.b,obj:nc.obj||cfg.obj[0],d0,p0:vial?.p||'',src:vial?`Thawed from cryo stock frozen ${fD(new Date(vial.t))}${vial.loc?', '+vial.loc:''}`:'Thawed vial'});sel.cu=c.id;save();await log(p.a,x,{t:p.t,kind:p.k,cu:c})}catch{toast('The culture could not be registered.',true)}return}
+ const ok=await log(p.a,x,{t:p.t,kind:p.k,cu:LABONLY(p.a)?null:p.c});
+ if(ok&&closeAfter&&p.c)await closeCulture(p.c,'Harvested','')});
+
+// ---------- logging ----------
+function needOp(){if(sel.op)return true;toast('Select the operator first.',true);$('opp').click();return false}
+function toast(t,err,undo,alarm){$('toastP').innerHTML=t;$('toast').className='toast on'+(err?' err':'')+(alarm?' alarm':'');$('undo').hidden=!undo;$('tClose').hidden=!alarm;clearTimeout(toastT);if(!alarm)toastT=setTimeout(()=>{$('toast').classList.remove('on');last=null},undo?15000:5000)}
+$('tClose').addEventListener('click',()=>{$('toast').classList.remove('on');stopAlarm()});
+async function log(a,x={},o={}){
+ if(busy||!db||!me||!canWrite)return false;if(!needOp())return false;busy=true;
+ const now=o.t||new Date(),day=ymd(now),c=o.cu!==undefined?o.cu:(LABONLY(a)?null:curCu());
+ let q=x.q??sel.eq??'';if(a===HS&&!isHood(q))q=eqFor[HS]||cfg.eq.find(isHood)||q;
+ const e={id:now.getTime().toString(36)+Math.random().toString(36).slice(2,6),t:now.toISOString(),a,op:sel.op,n:$('nt').value.trim()};
+ if(c){Object.assign(e,{cu:c.id,obj:c.obj,pj:c.pj,b:c.b,c:c.cl});const d=cuDay(c,now);if(d!=null)e.day=d}
+ Object.assign(e,x);e.q=a===RM||[CR,CC,CE].includes(a)?'':q;
+ if($('dev').checked)e.fl=1;
+ if(KIND(a)==='passage'&&!e.p&&c){const n=nextP(c);if(n)e.p=n}
+ if(o.am){e.am=o.am;e.why=o.why}
+ for(const k of Object.keys(e))if(e[k]===''||e[k]==null)delete e[k];
+ toast(`Saving… <b>${fT(now)}</b> · ${esc(a)}`);let ok=false;
+ try{
+  if(!people.includes(me))await db.doc(`log/${me}`).set({joined:now.toISOString()});
+  const ref=db.doc(`log/${me}/d/${day}`),s=await ref.get(),arr=s.exists?[...(s.data().e||[])]:[];arr.push(e);await ref.set({m:ym(now),e:arr});ok=true;
+  last={id:e.id,day,at:Date.now(),kind:o.kind,ref:e.ref};fresh=e.id;if(e.q)eqFor[a]=e.q;store.set('eqFor',eqFor);store.set('opAt',Date.now());
+  $('nt').value='';$('dev').checked=false;$('partial').textContent='';
+  if(o.kind==='freeze'&&Number.isFinite(e.vials)&&e.vials>0){try{await db.collection('cryo').add({cl:e.c||'',p:e.p||'',b:e.b||'',pj:e.pj||'',cu:e.cu||'',vials:e.vials,left:e.vials,cpv:e.cpv||null,loc:e.loc||'',t:e.t,op:e.op,by:me,eid:e.id});last.cryoAdd=true}catch{toast('Recorded, but the vials could not be added to cryo stock.',true)}}
+  if(o.kind==='thaw'&&e.ref){try{const r=db.doc('cryo/'+e.ref),cs=await r.get();if(cs.exists)await r.update({left:Math.max(0,(cs.data().left||0)-1)})}catch{toast('Recorded, but cryo stock could not be updated.',true)}}
+  if(ym(now)!==cur)watch();
+  toast(`Recorded <b>${fD(now)} ${fT(now)}</b> · ${esc(a)}${c?' · '+esc(cuName(c)):''}${e.day!=null?' · D'+e.day:''}${e.p&&KIND(a)==='passage'?' · '+esc(pP(e.p)):''} · signed ${esc(sel.op)}`,false,!['Culture registered','Culture closed','Culture details changed'].includes(a));
+ }catch(err){
+  if(err?.code==='invalid_argument'){canWrite=false;toast('Not saved. This account can view the logbook but not write to it. Ask the owner for Contributor access.',true)}
+  else if(err?.code==='quota_exceeded')toast('Not saved: storage is full. Export old records and contact the owner.',true);
+  else toast('Not saved: connection problem. Try again.',true)}
+ busy=false;renderAll();return ok}
+$('undo').addEventListener('click',async()=>{if(!last||Date.now()-last.at>15000||busy)return;busy=true;const l=last;last=null;
+ try{const ref=db.doc(`log/${me}/d/${l.day}`),s=await ref.get();await ref.set({m:l.day.slice(0,7),e:(s.exists?s.data().e||[]:[]).filter(x=>x.id!==l.id)});
+  if(l.kind==='thaw'&&l.ref){const r=db.doc('cryo/'+l.ref),cs=await r.get();if(cs.exists)await r.update({left:(cs.data().left||0)+1})}
+  if(l.cryoAdd){const c=cryo.find(c=>c.eid===l.id);if(c)await db.doc('cryo/'+c.id).delete()}
+  toast('Entry undone.')}catch{toast('Could not undo. Use Correct in the audit log instead.',true)}busy=false});
+
+// ---------- dictation ----------
+$('mic').addEventListener('click',()=>{if(!dict)return;if(dict.active()){dict.stop().catch(()=>{});return}
+ dict.start().catch(err=>{const m={not_granted:'Microphone access was not allowed. You can type the remark instead.',unavailable:'Voice input is not available here.',rate_limited:'Voice input is busy. Try again shortly.'}[err?.code];if(m)toast(m,true);if(err?.code==='unavailable')$('mic').hidden=true})});
+
+// ---------- growth dialog ----------
+let gCur=null;
+function openGrowth(id){const c=cuById(id);if(!c)return;gCur=c;const L=cuEntries(c),pts=L.filter(e=>Number.isFinite(totOf(e))&&!e.void);
+ const f=pts.length>1?totOf(pts[pts.length-1])/totOf(pts[0]):null;
+ $('bdT').textContent=cuName(c);$('bdS').textContent=[c.pj,c.cl,c.obj,cuDay(c)!=null?'Day '+cuDay(c)+' today':'',f?'Fold expansion '+r2(f)+'×':'',L.length+' entries'].filter(Boolean).join(' · ');
+ setH($('bdR'),L.slice().reverse().map(e=>`<tr><td class="tm">${esc(fDs(new Date(e.t)))} ${hm(new Date(e.t))}</td><td class="tm">${Number.isFinite(e.day)?'D'+e.day:''}</td><td>${esc(e.a)}</td><td>${det(e)}</td><td><span class="who">${esc(opOf(e))}</span></td></tr>`).join(''));
+ $('bD').showModal();drawChart()}
+function drawChart(){const s=$('bdC'),c=gCur;if(!c||!$('bD').open)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const pts=cuEntries(c).filter(e=>Number.isFinite(e.vc)&&!e.void).map(e=>({x:Number.isFinite(e.day)?e.day:(new Date(e.t)-new Date(c.at))/864e5,y:Number.isFinite(e.vol)?e.vc*e.vol:e.vc,tot:Number.isFinite(e.vol)}));
+ if(!pts.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="13">Record cell counts with a volume to see the growth curve.</text>`;return}
+ const allTot=pts.every(p=>p.tot),L=64,R=14,T=18,B=26,x0=Math.min(...pts.map(p=>p.x)),x1=Math.max(x0+1,...pts.map(p=>p.x)),y1=Math.max(...pts.map(p=>p.y))*1.1;
+ const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>T+(1-v/y1)*(H-T-B);let g='';
+ for(let i=0;i<=4;i++){const v=y1*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".65" font-family="IBM Plex Mono,monospace">${esc(sci(v,1))}</text>`}
+ const step=Math.max(1,Math.ceil((x1-x0)/(W<520?5:10)));for(let d=Math.ceil(x0);d<=x1;d+=step)g+=`<text x="${X(d)}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".65" font-family="IBM Plex Mono,monospace">D${d}</text>`;
+ g+=`<polyline fill="none" stroke="var(--pri)" stroke-width="2" points="${pts.map(p=>X(p.x)+','+Y(p.y)).join(' ')}"/>`+pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3.5" fill="var(--paper)" stroke="var(--pri)" stroke-width="2"><title>D${r1(p.x)}: ${esc(sci(p.y))}</title></circle>`).join('');
+ g+=`<text x="${L}" y="11" font-size="11" fill="currentColor" opacity=".7">${allTot?'Total viable cells':'Viable cells (per mL where no volume was recorded)'}</text>`;s.innerHTML=g}
+new ResizeObserver(drawChart).observe($('bdC'));
+$('bdX').addEventListener('click',()=>$('bD').close());
+
+// ---------- projects ----------
+const pjOf=e=>{if(e.pj)return e.pj;const c=e.cu?cuById(e.cu):e.b?cults.find(c=>c.b===e.b):null;return c?.pj||''};
+const pjEntries=P=>K().filter(e=>pjOf(e)===P);
+function pjStats(){const m={};for(const e of K()){const pj=pjOf(e);if(!pj)continue;const s=m[pj]||(m[pj]={n:0,last:null,dev:0});s.n++;s.last=e.t;if(e.fl&&!e.void)s.dev++}return m}
+function renderProjects(){const st=pjStats(),all=[...new Set([...pjList(),...Object.keys(st),...cults.map(c=>c.pj).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ if(!sel.prj||!all.includes(sel.prj))sel.prj=all.find(p=>st[p])||all[0];
+ const q=$('pjQ').value.trim().toLowerCase();
+ setH($('pjList'),all.filter(p=>!q||p.toLowerCase().includes(q)).map(p=>{const s=st[p],nc=cults.filter(c=>c.pj===p).length;return `<button type="button" data-pj="${esc(p)}" aria-pressed="${p===sel.prj}" class="${s||nc?'':'idle'}"><span class="code">${esc(p)}</span><span class="n">${s?s.n+' entries':nc?nc+' cultures':'No records'}</span></button>`}).join(''));
+ const P=sel.prj,list=pjEntries(P),cu=cults.filter(c=>c.pj===P),s=st[P];
+ $('pjT').textContent=P;$('pjSub').textContent=s?`${fD(new Date(list[0].t))} – ${fD(new Date(list[list.length-1].t))}${isPj(P)?'':' · code from earlier records'}`:'No records yet';
+ const ops=new Set(list.map(opOf));
+ setH($('pjK'),[[cu.filter(c=>c.st!=='closed').length,'Active cultures'],[cu.length,'Cultures in total'],[list.length,'Entries'],[new Set(list.map(e=>ymd(new Date(e.t)))).size,'Working days'],[ops.size,'Operators'],[s?.dev||0,'Deviations',s?.dev>0]].map(([n,l,a])=>`<div class="kpi${a?' alert':''}"><b>${n}</b><span>${l}</span></div>`).join(''));
+ setH($('pjCu'),cu.sort((a,b)=>(a.st==='closed')-(b.st==='closed')||(b.at||'').localeCompare(a.at||'')).map(c=>{const L=cuEntries(c),n=latestCount(c),pts=L.filter(e=>Number.isFinite(totOf(e))&&!e.void),f=pts.length>1?totOf(pts[pts.length-1])/totOf(pts[0]):null,d=cuDay(c);
+  return `<tr class="click" data-growth="${esc(c.id)}"><td class="tm"><b>${esc(cuName(c))}</b></td><td>${esc(c.cl||'')}</td><td>${esc(c.obj||'')}</td><td class="tm">${esc(fD(new Date(c.d0?c.d0+'T12:00':c.at)))}</td><td>${c.st==='closed'?`<span class="badge">Closed · ${esc(c.why||'')}</span>`:`<span class="badge ok">Active${d!=null?' · D'+d:''}</span>`}</td><td class="tm">${n?esc(sci(n.vc))+'/mL':'–'}</td><td class="tm">${f?r2(f)+'×':'–'}</td><td class="tm">${L.length}</td></tr>`}).join(''));
+ $('pjCuE').style.display=cu.length?'none':'';
+ const fc=$('pjFc').value,fa=$('pjFa').value,cuOpts=[...new Set(list.map(e=>e.b||cuName(cuById(e.cu))).filter(Boolean))];
+ setH($('pjFc'),optHTML(cuOpts,fc,'All cultures'));$('pjFc').value=cuOpts.includes(fc)?fc:'';const acs=[...new Set(list.map(e=>e.a))];setH($('pjFa'),optHTML(acs,fa,'All activities'));$('pjFa').value=acs.includes(fa)?fa:'';
+ const tq=$('pjFq').value.trim().toLowerCase(),fdv=$('pjFd').checked,C=$('pjFc').value,A=$('pjFa').value;
+ const tl=list.filter(e=>(!C||(e.b||cuName(cuById(e.cu)))===C)&&(!A||e.a===A)&&(!fdv||e.fl)&&(!tq||JSON.stringify(e).toLowerCase().includes(tq))).reverse();
+ $('pjTlN').textContent=tl.length?tl.length+' entries':'';let lastD='',h='';
+ for(const e of tl.slice(0,1500)){const d=new Date(e.t),k=ymd(d);if(k!==lastD){lastD=k;h+=`<tr class="dh"><td colspan="6">${esc(fDw(d))}</td></tr>`}
+  h+=`<tr class="${e.void?'void':''}${e.fl?' dev':''}"><td class="tm">${fT(d)}</td><td class="tm">${Number.isFinite(e.day)?'D'+e.day:''}</td><td class="tm">${esc(e.b||cuName(cuById(e.cu))||'')}</td><td>${esc(e.a)}${e.q?`<div class="note">${esc(e.q)}</div>`:''}</td><td>${det(e)}</td><td class="sg"><span class="who">${esc(opOf(e))}</span></td></tr>`}
+ setH($('pjTl'),h);$('pjTlE').style.display=tl.length?'none':'';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pj]');if(b){sel.prj=b.dataset.pj;save();renderProjects()}});
+$('pjQ').addEventListener('input',renderProjects);$('pjFq').addEventListener('input',renderProjects);['pjFc','pjFa','pjFd'].forEach(id=>$(id).addEventListener('change',renderProjects));
+$('pjCsv').addEventListener('click',()=>exportCSV(pjEntries(sel.prj),`project-${sel.prj.replace(/\//g,'-')}.csv`));
+$('pjNewCu').addEventListener('click',()=>openCu());
+
+// ---------- overview ----------
+function renderOverview(){
+ const td=ymd(new Date()),today=K().filter(e=>ymd(new Date(e.t))===td),act=cults.filter(c=>c.st!=='closed'),devs=E().filter(e=>e.fl&&!e.void),now=Date.now();
+ const inUse=bUp.filter(b=>new Date(b.s)<=now&&new Date(b.e)>now).length,unchecked=incs().filter(i=>!incCheck(i)).length,myBad=mycoStatus().filter(m=>m.state!=='ok').length;
+ setH($('kpis'),[[today.length,'Entries today'],[act.length,'Active cultures'],[runningHoods().length,'Cabinets in use'],[inUse,'Instruments in use'],[unchecked,'Incubators not checked today',unchecked>0],[myBad,'Mycoplasma due or positive',myBad>0],[devs.length,'Deviations this month',devs.length>0]].map(([n,l,a])=>`<div class="kpi${a?' alert':''}"><b>${n}</b><span>${l}</span></div>`).join(''));
+ setH($('ovCu'),act.map(c=>{const l=lastOf(c,()=>true),n=latestCount(c),d=cuDay(c);return `<tr class="click" data-cu="${esc(c.id)}" data-goto="record"><td class="tm"><b>${esc(cuName(c))}</b></td><td class="tm">${esc(c.pj||'')}</td><td>${esc(c.cl||'')}</td><td>${esc(c.obj||'')}</td><td class="tm">${d!=null?'D'+d:'–'}</td><td>${l?esc(l.a)+`<div class="note">${esc(relT(l.t))} · ${esc(opOf(l))}</div>`:'–'}</td><td class="tm">${n?esc(sci(n.vc))+'/mL'+(Number.isFinite(n.via)?' · '+n.via+' %':''):'–'}</td></tr>`}).join(''));
+ $('ovCuE').style.display=act.length?'none':'';
+ setH($('ovInc'),incs().map(i=>{const c=incCheck(i),off=c&&c.fl;return `<div class="li"><span>${esc(i)}${c?`<br><span class="note">${hm(new Date(c.t))} · ${esc(opOf(c))}</span>`:''}</span>${c?`<span class="st ${off?'w':'ok'}">${Number.isFinite(c.temp)?c.temp+' °C':''}${Number.isFinite(c.co2)?' · '+c.co2+' %':''}${!Number.isFinite(c.temp)&&!Number.isFinite(c.co2)?'Checked':''}</span>`:`<button class="ghost sm" type="button" data-inc="${esc(i)}">Check</button>`}</div>`}).join('')||'<div class="empty">No incubators in the equipment list.</div>');
+ $('mycoInt').textContent='Test interval '+(+cfg.mycoDays||30)+' days';
+ setH($('ovMyco'),mycoStatus().map(m=>`<div class="li"><span>${esc(m.cl)}</span><span class="st ${m.state==='ok'?'ok':m.state==='bad'?'b':'w'}">${esc(m.label)}</span></div>`).join('')||'<div class="empty">Add cell lines to track mycoplasma testing.</div>');
+ const wv=$('tkW').value;setH($('tkW'),optHTML(opsList(),wv,'Anyone'));$('tkW').value=wv;if(!$('tkD').value)$('tkD').value=td;
+ const open=tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),done=tasks.filter(t=>t.done).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||'')).slice(0,5);
+ setH($('ovTasks'),open.map(t=>`<div class="li"><label class="chk" style="margin:0;color:var(--ink)"><input type="checkbox" data-task="${esc(t.id)}">${esc(t.text)}${t.who?' · <span class="note">'+esc(t.who)+'</span>':''}</label><span class="st ${t.due&&t.due<td?'b':t.due===td?'w':'ok'}">${t.due?esc(fDs(new Date(t.due+'T12:00'))):'No date'}</span></div>`).join('')+done.map(t=>`<div class="li note"><span>Done: <s>${esc(t.text)}</s> · ${esc(t.doneBy||'')}</span>${canEdit?`<button class="ghost sm" type="button" data-tdel="${esc(t.id)}">Remove</button>`:''}</div>`).join('')||'<div class="empty">No reminders.</div>');
+ setH($('ovDev'),devs.slice().reverse().map(e=>`<div class="li"><span>${esc(e.a)}${e.b||e.q?' · '+esc(e.b||e.q):''}<br><span class="note">${esc(e.n||e.r||'')}</span></span><span style="text-align:right"><b>${esc(fDs(new Date(e.t)))}</b><br><span class="note">${esc(opOf(e))}</span></span></div>`).join('')||'<div class="empty">No deviations recorded this month.</div>');
+ const cnt={};for(const e of E())cnt[opOf(e)]=(cnt[opOf(e)]||0)+1;const mx=Math.max(1,...Object.values(cnt));
+ setH($('ovOps'),Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([o,n])=>`<div style="display:grid;grid-template-columns:130px minmax(0,1fr) 36px;gap:8px;align-items:center;padding:3px 0;font-size:13px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o)}</span><span style="height:8px;border-radius:2px;background:var(--pri);width:${n/mx*100}%"></span><b class="mono" style="text-align:right;font-weight:500">${n}</b></div>`).join('')||'<div class="empty">No entries this month.</div>');
+}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-goto]');if(r)go(r.dataset.goto)});
+$('tkAdd').addEventListener('click',async()=>{const text=$('tkT').value.trim();if(!text||!db)return;try{await db.collection('tasks').add({text:text.slice(0,200),due:$('tkD').value||'',who:$('tkW').value,done:false,by:me,at:new Date().toISOString()});$('tkT').value=''}catch{toast('The reminder could not be added.',true)}});
+document.addEventListener('change',async e=>{const t=e.target.closest('[data-task]');if(!t)return;try{await db.doc('tasks/'+t.dataset.task).update({done:true,doneBy:sel.op||names[me]||'',doneAt:new Date().toISOString()})}catch{toast('The reminder could not be updated.',true)}});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-tdel]');if(t){try{await db.doc('tasks/'+t.dataset.tdel).delete()}catch{}}});
+
+// ---------- booking ----------
+const H0=6,H1=22;$('bDate').value=ymd(new Date());
+setH($('durs'),[30,60,90,120,180,240,480].map(m=>`<button type="button" class="chip" data-dur="${m}">${m<60?m+' min':(m/60)+' h'}</button>`).join(''));
+$('durs').addEventListener('click',e=>{const b=e.target.closest('[data-dur]');if(!b)return;const [h,m]=$('bS').value.split(':').map(Number);const t=Math.min(23*60+59,h*60+m+Number(b.dataset.dur));$('bE').value=pad(Math.floor(t/60))+':'+pad(t%60);renderTimeline()});
+const at=(d,t)=>new Date(`${d}T${t}`),frac=dt=>((dt.getHours()+dt.getMinutes()/60)-H0)/(H1-H0)*100;
+function renderBooking(){const iv=$('bInst').value;setH($('bInst'),optHTML(cfg.eq,iv));if(cfg.eq.includes(iv))$('bInst').value=iv;
+ const ol=opsList(),ov=$('bOp').value;setH($('bOp'),optHTML(ol,'','Select operator'));$('bOp').value=ol.includes(ov)?ov:(ol.includes(sel.op)?sel.op:'');
+ const pl=pjList(),pv=$('bPj').value,cp=curCu()?.pj;setH($('bPj'),optHTML(pl,'','No project'));$('bPj').value=pl.includes(pv)?pv:(pl.includes(cp)?cp:'');
+ renderTimeline();renderUps()}
+function renderTimeline(){const d=$('bDate').value,isToday=d===ymd(new Date()),now=new Date();
+ let h=`<div class="tlh"><div></div><div>${Array.from({length:H1-H0},(_,i)=>i%2?'':`<span style="left:${i/(H1-H0)*100}%">${pad(H0+i)}:00</span>`).join('')}</div></div>`;
+ const pv=$('bS').value&&$('bE').value?{inst:$('bInst').value,s:at(d,$('bS').value),e:at(d,$('bE').value)}:null;
+ for(const inst of cfg.eq){h+=`<div class="tlr"><b title="${esc(inst)}">${esc(inst)}</b><div class="trk" data-inst="${esc(inst)}">`+bDay.filter(b=>b.inst===inst).map(b=>{const s=new Date(b.s),e=new Date(b.e),l=Math.max(0,frac(s)),r=Math.min(100,frac(e));if(r<=0||l>=100)return'';
+   return `<div class="blk${b.by===me?' mine':''}" style="left:${l}%;width:${Math.max(1.5,r-l)}%" title="${esc(hm(s)+'–'+hm(e)+' · '+b.op+(b.pj?' · '+b.pj:'')+(b.why?' · '+b.why:''))}">${esc(hm(s)+'–'+hm(e)+' '+b.op)}</div>`}).join('')
+  +(pv&&pv.inst===inst&&pv.e>pv.s?`<div class="blk pv" style="left:${Math.max(0,frac(pv.s))}%;width:${Math.max(1.5,Math.min(100,frac(pv.e))-Math.max(0,frac(pv.s)))}%">New</div>`:'')
+  +(isToday&&frac(now)>0&&frac(now)<100?`<div class="now" style="left:${frac(now)}%"></div>`:'')+'</div></div>'}
+ setH($('tl'),h)}
+$('tl').addEventListener('click',e=>{const t=e.target.closest('.trk');if(!t||e.target.closest('.blk:not(.pv)'))return;const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+ let m=Math.round((H0*60+x*(H1-H0)*60)/30)*30;m=Math.min(m,(H1-1)*60);$('bInst').value=t.dataset.inst;$('bS').value=pad(Math.floor(m/60))+':'+pad(m%60);const m2=m+60;$('bE').value=pad(Math.floor(m2/60))+':'+pad(m2%60);
+ $('bOk').hidden=true;bmsg('');renderTimeline();$('bForm').scrollIntoView({behavior:'smooth',block:'start'})});
+['bInst','bS','bE'].forEach(id=>$(id).addEventListener('change',renderTimeline));
+function watchDay(){if(!db){renderTimeline();return}unB&&unB();bDay=[];renderTimeline();unB=db.collection('bookings').where('d','==',$('bDate').value).onSnapshot(s=>{bDay=s.docs.map(x=>({id:x.id,...x.data()}));renderTimeline()},()=>{})}
+const shiftDay=n=>{const d=new Date($('bDate').value+'T12:00');d.setDate(d.getDate()+n);$('bDate').value=ymd(d);watchDay()};
+$('bPrev').addEventListener('click',()=>shiftDay(-1));$('bNext').addEventListener('click',()=>shiftDay(1));$('bDate').addEventListener('change',watchDay);
+function bmsg(t,err){$('bMsg').textContent=t;$('bMsg').classList.toggle('err',!!err)}
+$('bGo').addEventListener('click',async()=>{if(!db||!me){bmsg('Sign in to Claude to book.',true);return}
+ const d=$('bDate').value,inst=$('bInst').value,op=$('bOp').value,s=at(d,$('bS').value),e=at(d,$('bE').value);
+ if(!inst||!op){bmsg(!op?'Select the operator.':'Select an instrument.',true);return}if(!(e>s)){bmsg('The end time must be after the start time.',true);return}
+ $('bGo').disabled=true;bmsg('Checking availability…');
+ try{const snap=await db.collection('bookings').where('d','==',d).get(),clash=snap.docs.map(x=>x.data()).find(b=>b.inst===inst&&new Date(b.s)<e&&new Date(b.e)>s);
+  if(clash)bmsg(`${inst} is already booked ${hm(new Date(clash.s))}–${hm(new Date(clash.e))} by ${clash.op}. Choose another time.`,true);
+  else{const b={inst,s:s.toISOString(),e:e.toISOString(),d,op,pj:$('bPj').value,why:$('bWhy').value.trim().slice(0,200),by:me,at:new Date().toISOString()};
+   const ref=await db.collection('bookings').add(b);lastB={id:ref.id,...b};bmsg('');$('bWhy').value='';$('bOkP').textContent=`Booked: ${inst}, ${fD(s)} ${hm(s)}–${hm(e)}, ${op}. Add to calendar:`;setH($('bCal'),calHTML(lastB));$('bOk').hidden=false}
+ }catch(err){bmsg(err?.code==='invalid_argument'?'This account can view bookings but not create them. Ask the owner for Contributor access.':'Not booked: connection problem. Try again.',true)}
+ $('bGo').disabled=false});
+const utc=iso=>iso.replace(/[-:]/g,'').replace(/\.\d+/,'');
+const title=b=>`${b.inst} – ${b.op}${b.pj?' ('+b.pj+')':''}`;
+const body=b=>[b.why,b.pj?'Project: '+b.pj:'','Operator: '+b.op,'Booked in the cell culture logbook'].filter(Boolean).join('\n');
+const gUrl=b=>'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title(b))+'&dates='+utc(b.s)+'/'+utc(b.e)+'&details='+encodeURIComponent(body(b))+'&location='+encodeURIComponent(b.inst);
+const oUrl=b=>'https://outlook.office.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject='+encodeURIComponent(title(b))+'&startdt='+encodeURIComponent(b.s)+'&enddt='+encodeURIComponent(b.e)+'&location='+encodeURIComponent(b.inst)+'&body='+encodeURIComponent(body(b));
+function calHTML(b){const g=gDone.includes(b.id);return `${mcp?`<button class="ghost sm" type="button" data-g="${esc(b.id)}"${g?' disabled':''}>${g?'Added to Google Calendar':'Add to Google Calendar'}</button>`:''}<a class="ghost sm" href="${esc(gUrl(b))}" target="_blank" rel="noopener">Google link</a><a class="ghost sm" href="${esc(oUrl(b))}" target="_blank" rel="noopener">Outlook / Teams</a><button class="ghost sm" type="button" data-ics="${esc(b.id)}">.ics file</button>`}
+function renderUps(){const now=Date.now(),list=bUp.filter(b=>new Date(b.e)>now).slice(0,60);
+ setH($('ups'),list.map(b=>{const s=new Date(b.s),e=new Date(b.e);return `<tr><td class="tm">${esc(fDs(s))} ${hm(s)}–${hm(e)}</td><td>${esc(b.inst)}</td><td>${esc(b.op)}${b.pj?' <span class="tag o">'+esc(b.pj)+'</span>':''}</td><td>${esc(b.why||'')}</td><td><div class="cal">${calHTML(b)}${b.by===me||canEdit?`<button class="ghost sm dang" type="button" data-cancel="${esc(b.id)}">Cancel</button>`:''}</div></td></tr>`}).join(''));
+ $('upsE').style.display=list.length?'none':''}
+const findB=id=>[...bUp,...bDay,...(lastB?[lastB]:[])].find(x=>x.id===id);
+document.addEventListener('click',async e=>{
+ const g=e.target.closest('[data-g]');if(g){const b=findB(g.dataset.g);if(!b||!mcp||gDone.includes(b.id))return;g.disabled=true;g.textContent='Adding…';const ls=iso=>{const d=new Date(iso);return ymd(d)+'T'+hm(d)+':00'};
+  try{await mcp.callTool('Google Calendar','create_event',{summary:title(b),startTime:ls(b.s),endTime:ls(b.e),location:b.inst,description:body(b)});gDone.push(b.id);store.set('gcal',gDone);renderUps();if(lastB)setH($('bCal'),calHTML(lastB))}
+  catch(err){g.disabled=false;g.textContent='Add to Google Calendar';toast(['server_not_connected','server_not_found','not_granted'].includes(err?.code)?'Google Calendar is not connected for your account. Use the Google link instead.':'The event could not be added to Google Calendar. Use the Google link instead.',true)}return}
+ const ic=e.target.closest('[data-ics]');if(ic){const b=findB(ic.dataset.ics);if(!b)return;const X=s=>String(s).replace(/[\\,;]/g,'\\$&').replace(/\n/g,'\\n');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Cell culture logbook//EN','BEGIN:VEVENT','UID:'+b.id+'@cell-culture-logbook','DTSTAMP:'+utc(new Date().toISOString()),'DTSTART:'+utc(b.s),'DTEND:'+utc(b.e),'SUMMARY:'+X(title(b)),'LOCATION:'+X(b.inst),'DESCRIPTION:'+X(body(b)),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:'instrument-booking.ics',data:ics});return}}catch{}toast('This viewer cannot save files. Use the Google or Outlook link.',true);return}
+ const x=e.target.closest('[data-cancel]');if(x){if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='Confirm cancel';setTimeout(()=>{x.dataset.sure='';x.textContent='Cancel'},4000);return}
+  try{await db.doc('bookings/'+x.dataset.cancel).delete();toast('Booking cancelled. Remove it from your calendar as well if you added it.')}catch{toast('The booking could not be cancelled.',true)}}});
+
+// ---------- timers ----------
+let timers=store.get('timers',[]),actx=null,alarmOn=false,alarmT=0;
+document.addEventListener('pointerdown',()=>{try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch{}},{capture:true});
+function beep(){try{if(!actx)return;const t=actx.currentTime;for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+i*.35);g.gain.exponentialRampToValueAtTime(.3,t+i*.35+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.35+.25);o.connect(g).connect(actx.destination);o.start(t+i*.35);o.stop(t+i*.35+.3)}}catch{}}
+function stopAlarm(){alarmOn=false;clearInterval(alarmT)}
+function startTimer(label,min){const ms=Math.round(min*60e3);if(!(ms>0))return;timers.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),label:label||'Timer',end:Date.now()+ms,ms});store.set('timers',timers);renderTimers();renderSide();renderTmini();if(!$('sh').open)toast(`Timer started: <b>${esc(label)} ${r2(min)} min</b>`)}
+function tickTimers(){let ch=false;for(const t of timers){if(!t.done&&!t.paused&&Date.now()>=t.end){t.done=true;ch=true;toast(`Timer finished: <b>${esc(t.label)}</b>`,false,false,true);beep();if(!alarmOn){alarmOn=true;alarmT=setInterval(()=>{if(alarmOn)beep()},4000)}}}
+ if(ch){store.set('timers',timers);renderTimers();renderSide()}if(timers.length){renderTmini();for(const el of document.querySelectorAll('[data-tleft]')){const t=timers.find(x=>x.id===el.dataset.tleft);if(t)el.textContent=tleft(t)}}}
+const tleft=t=>{if(t.done)return 'Done';const ms=t.paused?t.left:t.end-Date.now(),s=Math.max(0,Math.ceil(ms/1000));return (s>=3600?Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60):Math.floor(s/60))+':'+pad(s%60)};
+function renderTmini(){setH($('tmini'),timers.map(t=>`<a class="tpill${t.done?' done':''}" href="#tools">${esc(t.label)} <span data-tleft="${esc(t.id)}">${tleft(t)}</span></a>`).join(''))}
+function renderTimerList(el,compact){setH(el,timers.map(t=>`<div class="${compact?'li':'tr'}${t.done?' done':''}"><span>${esc(t.label)}${compact?'':`<br><span class="note">${r2(t.ms/60e3)} min</span>`}</span><b data-tleft="${esc(t.id)}">${tleft(t)}</b>${compact?`<button class="ghost sm" type="button" data-tx="${esc(t.id)}">${t.done?'Dismiss':'Cancel'}</button>`:`<span class="cal">${t.done?'':`<button class="ghost sm" type="button" data-tpause="${esc(t.id)}">${t.paused?'Resume':'Pause'}</button>`}<button class="ghost sm" type="button" data-tx="${esc(t.id)}">${t.done?'Dismiss':'Cancel'}</button></span>`}</div>`).join('')||(compact?'':'<div class="empty">No timers running.</div>'))}
+function renderTimers(){setH($('tPresets'),PRESETS.map(([l,m])=>`<button type="button" class="chip" data-tp="${esc(l)}|${m}">${esc(l)} ${m} min</button>`).join(''));renderTimerList($('tList'),false)}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-tp]');if(p){const [l,m]=p.dataset.tp.split('|');startTimer(l,+m);if($('sh').open){p.setAttribute('aria-pressed','true')}return}
+ const x=e.target.closest('[data-tx]');if(x){timers=timers.filter(t=>t.id!==x.dataset.tx);store.set('timers',timers);if(!timers.some(t=>t.done)){stopAlarm();$('toast').classList.remove('on')}renderTimers();renderSide();renderTmini();return}
+ const pz=e.target.closest('[data-tpause]');if(pz){const t=timers.find(t=>t.id===pz.dataset.tpause);if(t){if(t.paused){t.end=Date.now()+t.left;t.paused=false}else{t.left=t.end-Date.now();t.paused=true}store.set('timers',timers);renderTimers()}}});
+$('tcGo').addEventListener('click',()=>{const m=num($('tcM').value);if(!(m>0)){$('tcM').focus();return}startTimer($('tcL').value.trim()||'Timer',m);$('tcL').value=$('tcM').value=''});
+
+// ---------- tools library ----------
+const V=id=>num($(id).value);let hRes=null;
+function calcH(){const live=$('hLive').value.split(/[\s,;]+/).map(Number).filter(n=>Number.isFinite(n)&&n>=0);const dead=V('hDead')||0,dil=V('hDil')||1,v=V('hVol');
+ if(!live.length){hRes=null;setH($('hOut'),'Cells/mL = mean live cells per square × dilution × 10⁴');return}
+ const s=live.reduce((a,b)=>a+b,0),avg=s/live.length,c=avg*dil*1e4,via=s+dead>0?s/(s+dead)*100:NaN;hRes={vc:Math.round(c),via:+via.toFixed(1),vol:Number.isFinite(v)?v:''};
+ setH($('hOut'),`<b>${sci(c)}</b> viable cells/mL · <b>${r1(via)} %</b> viable${Number.isFinite(v)?` · <b>${sci(c*v)}</b> in ${v} mL`:''}<br><span class="note">Mean ${r2(avg)} per square over ${live.length} squares</span><div class="act" style="margin-top:6px"><button class="ghost sm" type="button" id="hLog">Record as cell count</button><button class="ghost sm" type="button" id="hSeed">Use for seeding</button></div>`)}
+function calcS(){const c=V('sC'),v=VESSELS.find(x=>x[0]===$('sV').value),d=V('sD'),n0=V('sN'),k=V('sK')||1,w=V('sW');const per=Number.isFinite(n0)?n0:(Number.isFinite(d)&&v?d*v[1]:NaN);
+ if(!Number.isFinite(c)||!Number.isFinite(per)){setH($('sOut'),'Enter a concentration and a density (with a vessel) or cells per vessel.');return}
+ const s=per/c;let h=`Per vessel: <b>${sci(per)}</b> cells = <b>${vol(s)}</b> suspension`;if(Number.isFinite(w))h+=s>w?'<br>The suspension volume exceeds the working volume; concentrate the cells first.':` + <b>${vol(w-s)}</b> medium`;
+ if(k>1)h+=`<br>All ${k} vessels: <b>${sci(per*k)}</b> cells, <b>${vol(s*k)}</b> suspension${Number.isFinite(w)&&w>s?` + ${vol((w-s)*k)} medium`:''}`;setH($('sOut'),h)}
+function calcD(){const v={C1:V('dC1'),V1:V('dV1'),C2:V('dC2'),V2:V('dV2')},miss=Object.keys(v).filter(k=>!Number.isFinite(v[k]));if(miss.length!==1){setH($('dOut'),'Fill in three values and leave one blank.');return}const m=miss[0];let r;
+ if(m==='C1')r=v.C2*v.V2/v.V1;if(m==='V1')r=v.C2*v.V2/v.C1;if(m==='C2')r=v.C1*v.V1/v.V2;if(m==='V2')r=v.C1*v.V1/v.C2;setH($('dOut'),`${m} = <b>${sci(r)}</b>${m==='V1'?` · add <b>${sci(v.V2-r)}</b> diluent`:''}`)}
+function calcG(){const a=V('gN0'),b=V('gN1'),t=V('gT');if(!(a>0&&b>0)){setH($('gOut'),'Fold = end ÷ start; population doublings = log₂(fold); doubling time = time ÷ doublings.');return}const f=b/a,pd=Math.log2(f);setH($('gOut'),`Fold expansion <b>${r2(f)}×</b> · <b>${r2(pd)}</b> population doublings${t>0&&pd>0?` · doubling time <b>${r1(t/pd)} h</b>`:''}`)}
+function calcM(){const n=V('mN'),m=V('mM'),t=V('mT');if(!(n>0&&m>0&&t>0)){setH($('mOut'),'Vector volume = cells × MOI ÷ titre.');return}setH($('mOut'),`Add <b>${vol(n*m/t)}</b> vector (${sci(n*m)} TU)`)}
+let rcfLast='P';function calcR(){const r=V('rR'),p=V('rP'),g=V('rG');if(!(r>0)){setH($('rOut'),'RCF = 1.118 × 10⁻⁵ × radius (cm) × rpm². Enter the radius and one other value.');return}
+ if(rcfLast==='P'&&p>0)setH($('rOut'),`${Math.round(p)} rpm = <b>${Math.round(1.118e-5*r*p*p)} × g</b>`);else if(g>0)setH($('rOut'),`${Math.round(g)} × g = <b>${Math.round(Math.sqrt(g/(1.118e-5*r)))} rpm</b>`);else setH($('rOut'),'Enter rpm or × g.')}
+let pRows=store.get('media',[["FBS","10","100"],["Penicillin–streptomycin","1","100"],["L-glutamine","1","100"],["IL-2 (IU/mL)","",""]]);
+function drawP(){setH($('pRows'),pRows.map((r,i)=>`<tr><td><input data-pr="${i}|0" value="${esc(r[0])}" aria-label="Supplement"></td><td><input data-pr="${i}|1" value="${esc(r[1])}" inputmode="decimal" aria-label="Final" style="width:70px"></td><td><input data-pr="${i}|2" value="${esc(r[2])}" inputmode="decimal" aria-label="Stock" style="width:80px"></td><td class="r mono" id="pr${i}" style="white-space:nowrap"></td></tr>`).join(''));calcP()}
+function calcP(){const V0=V('pV');let s=0;pRows.forEach((r,i)=>{const f=num(r[1]),st=num(r[2]),v=f>0&&st>0&&V0>0?V0*f/st:NaN;if(Number.isFinite(v))s+=v;const el=$('pr'+i);if(el)el.textContent=Number.isFinite(v)?vol(v):'–'});setH($('pOut'),V0>0?`Base medium: <b>${r2(V0-s)} mL</b> · supplements ${r2(s)} mL`:'Enter the final volume.')}
+$('pRows').addEventListener('input',e=>{const t=e.target.closest('[data-pr]');if(!t)return;const [i,j]=t.dataset.pr.split('|').map(Number);pRows[i][j]=t.value;store.set('media',pRows);calcP()});
+$('pAdd').addEventListener('click',()=>{pRows.push(['','','']);store.set('media',pRows);drawP()});$('pV').addEventListener('input',calcP);
+setH($('sV'),vesOpts);setH($('vTab'),VESSELS.map(v=>`<tr><td>${esc(v[0])}</td><td class="r mono">${v[1]}</td><td class="r mono">${v[2]}</td></tr>`).join(''));
+$('sV').addEventListener('change',()=>{const v=VESSELS.find(x=>x[0]===$('sV').value);if(v)$('sW').value=parseFloat(v[2]);calcS()});
+for(const [ids,fn] of [[['hLive','hDead','hDil','hVol'],calcH],[['sC','sD','sN','sK','sW'],calcS],[['dC1','dV1','dC2','dV2'],calcD],[['gN0','gN1','gT'],calcG],[['mN','mM','mT'],calcM],[['rR','rP','rG'],calcR]])for(const id of ids)$(id).addEventListener('input',()=>{if(id==='rP')rcfLast='P';if(id==='rG')rcfLast='G';fn()});
+document.addEventListener('click',e=>{if(e.target.id==='hLog'&&hRes){const r={...hRes};go('record');setTimeout(()=>tap(cfg.ac.find(a=>KIND(a)==='count')||'Cell count',r),60)}
+ if(e.target.id==='hSeed'&&hRes){$('sC').value=hRes.vc;calcS();$('sC').scrollIntoView({behavior:'smooth',block:'center'})}});
+drawP();
+
+// ---------- cryo ----------
+function renderCryo(){const cl=$('cfCl').value,cls=[...new Set([...clList(),...cryo.map(c=>c.cl).filter(Boolean)])];setH($('cfCl'),optHTML(cls,cl,'All cell lines'));$('cfCl').value=cls.includes(cl)?cl:'';
+ const q=$('cfQ').value.trim().toLowerCase(),showE=$('cfEmpty').checked,f=$('cfCl').value;
+ const list=cryo.filter(c=>(showE||c.left>0)&&(!f||c.cl===f)&&(!q||[c.cl,c.p,c.b,c.loc,c.pj,c.op].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.cl||'').localeCompare(b.cl||'')||b.t.localeCompare(a.t));
+ setH($('cRows'),list.map(c=>`<tr><td class="tm">${esc(fD(new Date(c.t)))}</td><td><b style="font-weight:600">${esc(c.cl||'–')}</b></td><td class="tm">${esc([c.b,c.p?pP(c.p):''].filter(Boolean).join(' · '))}</td><td class="r mono"><b style="color:${c.left===0?'var(--bad)':c.left<=2?'var(--warn)':'inherit'}">${c.left}</b> / ${c.vials}</td><td class="tm">${c.cpv?esc(sci(c.cpv)):''}</td><td>${esc(c.loc||'')}</td><td class="tm">${esc(c.pj||'')}</td><td>${esc(c.op||'')}</td><td><span class="cal">${c.left>0?`<button class="ghost sm" type="button" data-thaw="${esc(c.id)}">Thaw vial</button>`:''}<button class="ghost sm" type="button" data-cadj="${esc(c.id)}">Adjust</button></span></td></tr>`).join(''));
+ $('cE').style.display=list.length?'none':''}
+['cfCl','cfEmpty'].forEach(id=>$(id).addEventListener('change',renderCryo));$('cfQ').addEventListener('input',renderCryo);
+let adjId=null;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-thaw]');if(t){go('record');tap(cfg.ac.find(a=>KIND(a)==='thaw')||'Thaw',{stock:t.dataset.thaw});return}
+ const j=e.target.closest('[data-cadj]');if(j){const c=cryo.find(c=>c.id===j.dataset.cadj);if(!c||!needOp())return;adjId=c.id;$('caN').value=c.left;$('caL').value=c.loc||'';$('caW').value='';$('cAdj').showModal()}});
+$('cAdjF').addEventListener('submit',async ev=>{if(ev.submitter?.value!=='ok')return;ev.preventDefault();const c=cryo.find(c=>c.id===adjId),n=Math.max(0,Math.round(num($('caN').value))),loc=$('caL').value.trim(),why=$('caW').value.trim();if(!c||!Number.isFinite(n)||!why)return;$('cAdj').close();
+ try{await db.doc('cryo/'+c.id).update({left:n,vials:Math.max(c.vials,n),loc});$('nt').value=why;log(CA,{c:c.cl,pj:c.pj,b:c.b,loc,r:`${c.left} → ${n} vials${loc!==(c.loc||'')?'; moved from '+(c.loc||'–'):''}`,ref:c.id},{cu:null})}catch{toast('The stock could not be adjusted.',true)}});
+
+// ---------- audit log ----------
+$('mo').value=cur;$('mo').addEventListener('change',renderRecords);
+const REC=()=>K().filter(e=>ym(new Date(e.t))===($('mo').value||cur));
+function opts(el,first,list){const v=el.value;setH(el,optHTML(list,'',first));el.value=list.includes(v)?v:''}
+function renderRecords(){const all=REC();
+ opts($('fop'),'All operators',[...new Set(all.map(opOf))]);opts($('fpj'),'All projects',[...new Set(all.map(e=>e.pj).filter(Boolean))].sort());
+ opts($('fa'),'All activities',[...new Set(all.map(e=>e.a))]);opts($('fcl'),'All cell lines',[...new Set(all.map(e=>e.c).filter(Boolean))].sort());
+ const f={op:$('fop').value,pj:$('fpj').value,a:$('fa').value,cl:$('fcl').value,q:$('fq').value.trim().toLowerCase(),dev:$('fdev').checked};
+ const list=all.filter(e=>(!f.op||opOf(e)===f.op)&&(!f.pj||e.pj===f.pj)&&(!f.a||e.a===f.a)&&(!f.cl||e.c===f.cl)&&(!f.dev||e.fl)&&(!f.q||JSON.stringify(e).toLowerCase().includes(f.q))).reverse();
+ setH($('rows'),list.slice(0,800).map(e=>{const d=new Date(e.t),acct=names[e.u];return `<tr class="${e.void?'void':''}${e.fl?' dev':''}${e.id===fresh?' fresh':''}"><td class="n">${recNo(e)}</td><td class="tm">${esc(fD(d))}</td><td class="tm">${esc(fT(d))}</td><td>${esc(e.a)}</td><td class="tm">${esc(e.b||cuName(cuById(e.cu))||'')}${Number.isFinite(e.day)?' · D'+e.day:''}${e.c?`<div class="note" style="font-family:'IBM Plex Sans',sans-serif">${esc(e.c)}</div>`:''}</td><td class="tm">${esc(e.pj||'')}</td><td>${esc(e.q||'')}</td><td>${det(e)}${e.u===me&&!e.void&&!e.am&&canWrite?` <button class="ghost sm" type="button" data-cor="${esc(e.id)}" data-no="${recNo(e)}">Correct</button>`:''}</td><td class="sg"><span class="who">${esc(opOf(e))}</span>${acct&&e.op&&acct!==e.op?`<div class="note">via ${esc(acct)}</div>`:''}</td></tr>`}).join(''));
+ $('rE').style.display=list.length?'none':'';if(loaded)$('rE').textContent=all.length?'No entries match these filters.':'No entries in this month.'}
+['fop','fpj','fa','fcl','fdev'].forEach(id=>$(id).addEventListener('change',renderRecords));$('fq').addEventListener('input',renderRecords);
+let corId=null;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cor]');if(!b)return;if(!needOp())return;corId=b.dataset.cor;$('corNo').textContent=b.dataset.no;$('corWhat').value='';$('corD').showModal()});
+$('corF').addEventListener('submit',ev=>{if(ev.submitter?.value!=='ok')return;ev.preventDefault();const why=$('corWhat').value.trim();if(!why)return;$('corD').close();const o=K().find(x=>x.id===corId);
+ if(o)log(o.a,{q:o.q||'',c:o.c||'',pj:o.pj||'',b:o.b||'',...(Number.isFinite(o.day)?{day:o.day}:{})},{am:o.id,why,cu:cuById(o.cu)||null})});
+function csv(list){const rows=[['Record no.','Date','Time','ISO timestamp','Activity','Performed by','Project','Culture / batch','Cell line','Objective','Day','Equipment','Passage','Viable cells/mL','Viability %','Volume mL','Count method','Vessel','Vessels','Cells per vessel','Split','Temp °C','CO2 %','Water pan','Mycoplasma','Sample ID','Vials','Cells/vial','Location','MOI','Titre TU/mL','Vector volume mL','Supplement','Supplement final','Supplement volume mL','Lot','Destination','Reading / method','Remarks','Deviation','Correction of','Correction','Corrected by','Saved by account']];
+ for(const e of list){const d=new Date(e.t);rows.push([recNo(e),fD(d),fT(d),e.t,e.a,opOf(e),e.pj,e.b||cuName(cuById(e.cu)),e.c,e.obj,e.day,e.q,e.p,e.vc,e.via,e.vol,e.meth,e.ves,e.nv,e.sd,e.sp,e.temp,e.co2,e.pan,e.res,e.sid,e.vials,e.cpv,e.loc,e.moi,e.tit,e.vv,e.sup,e.sf,e.sv,e.lot,e.dest,e.r,e.n,e.fl?'Yes':'',e.amNo?'#'+String(e.amNo).padStart(5,'0'):'',e.why,e.byNo?'#'+String(e.byNo).padStart(5,'0'):'',names[e.u]||''])}
+ return rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
+async function exportCSV(list,filename){const text=csv(list);try{const dl=await claude.use('downloads');if(dl){await dl.save({filename,data:text});return}}catch{}$('csvT').value=text;$('csvD').showModal()}
+$('exp').addEventListener('click',()=>exportCSV(REC(),`cell-culture-log-${$('mo').value||cur}.csv`));
+$('csvC').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('csvT').value);$('csvC').textContent='Copied'}catch{$('csvT').select()}});$('csvX').addEventListener('click',()=>$('csvD').close());
+const LK=['ops','pj','cl','obj','ac','eq','ph'];
+$('cfgB').addEventListener('click',()=>{for(const k of LK)$('c_'+k).value=(cfg[k]||[]).join('\n');$('c_myco').value=cfg.mycoDays;$('cfgMsg').textContent='';$('cfg').showModal()});
+$('cfgF').addEventListener('submit',async ev=>{if(ev.submitter?.value!=='save')return;ev.preventDefault();const next={};
+ for(const k of LK)next[k]=[...new Set($('c_'+k).value.split('\n').map(s=>s.trim().slice(0,80)).filter(Boolean))].slice(0,100);next.mycoDays=Math.max(1,Math.round(num($('c_myco').value))||30);
+ if(!next.ac.length||!next.obj.length){$('cfgMsg').textContent='Keep at least one objective and one activity.';return}
+ try{await db.doc('config/lab').set(next);$('cfg').close()}catch{$('cfgMsg').textContent='Not saved.'}});
+
+// ---------- start ----------
+route();setInterval(tick,1000);tick();
+(async()=>{
+ try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')])}catch{}
+ if(!db){$('feedEmpty').textContent=$('rE').textContent='Sign in to Claude to use the logbook.';return}
+ try{me=user?await user.id():null}catch{}
+ if((user?await user.can('data.write').catch(()=>null):null)===false){canWrite=false;toast('View only. Ask the owner for Contributor access to record entries.',true)}
+ canEdit=!!(user&&await user.canEdit().catch(()=>false));$('cfgB').hidden=!canEdit;
+ claude.use('dictation').then(d=>{if(!d)return;dict=d;$('mic').hidden=false;d.onPartial(({text})=>{$('partial').textContent=text});
+  d.onFinal(({text})=>{const t=$('nt');t.value=t.value?t.value+text:text.trimStart();$('partial').textContent=''});
+  d.onState(({state})=>{const on=state!=='idle';$('mic').classList.toggle('on',on);$('mic').setAttribute('aria-label',on?'Stop dictation':'Dictate remark');if(!on)$('partial').textContent=''})}).catch(()=>{});
+ claude.use('mcp').then(m=>{mcp=m;renderAll()}).catch(()=>{});
+ db.doc('config/lab').onSnapshot(s=>{if(s.exists){const d=s.data(),L=k=>Array.isArray(d[k])?d[k]:DEF[k];cfg={ops:L('ops'),pj:L('pj'),cl:L('cl'),ph:L('ph'),obj:d.obj?.length?d.obj:DEF.obj,ac:d.ac?.length?d.ac:DEF.ac,eq:d.eq?.length?d.eq:DEF.eq,mycoDays:+d.mycoDays||30};dirty();renderAll()}},()=>{});
+ let first=true;db.collection('log').onSnapshot(s=>{const ids=s.docs.map(d=>d.id).sort(),ch=ids.join()!==people.join();people=ids;if(ch||first){first=false;watch();resolveNames()}},()=>{});
+ const sod=new Date();sod.setHours(0,0,0,0);
+ db.collection('bookings').where('s','>=',sod.toISOString()).orderBy('s').limit(300).onSnapshot(s=>{bUp=s.docs.map(x=>({id:x.id,...x.data()}));renderAll()},()=>{});
+ db.collection('cultures').limit(2000).onSnapshot(s=>{cults=s.docs.map(x=>({id:x.id,...x.data()}));renderAll()},()=>{});
+ db.collection('tasks').limit(500).onSnapshot(s=>{tasks=s.docs.map(x=>({id:x.id,...x.data()}));renderAll()},()=>{});
+ db.collection('cryo').limit(1000).onSnapshot(s=>{cryo=s.docs.map(x=>({id:x.id,...x.data()})).filter(c=>c.t);renderAll()},()=>{});
+ watchDay();if(me)resolveNames();renderAll();
+})();
+}
+</script>
+</body>
+</html>
