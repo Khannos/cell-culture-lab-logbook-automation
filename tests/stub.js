@@ -1,16 +1,16 @@
 const {chromium}=require('playwright');
-const seed={"config/lab":{ops:["Operator A","Operator B","Operator C","Operator D"],pj:["EOBP02"],cl:["Sw620","MCF827","H441","NK"],
+const seed={"config/lab":{ops:["Operator A","Operator B","Operator C","Operator D"],pj:["OLD-02"],cl:["Sw620","Custom-1","H441","NK"],
  eq:["Biosafety cabinet 1","Biosafety cabinet 2","CO₂ incubator A","CO₂ incubator B","Cell counter","Centrifuge","Microscope","Flow cytometer"],
  ac:["Hood use – start","Passage / split","Media change","Thaw","Freeze / cryostock","Cell count","Transfection","Incubator check","Cleaning / UV","Mycoplasma test","Other"],
- obj:["Cell culture maintenance","NK batch expansion","Transduction","Cryopreservation / banking","QC / assay","Other"]},
+ obj:["Cell culture maintenance","Cell expansion","Transduction","Cryopreservation / banking","QC / assay","Other"]},
  "log/u_old":{joined:"2026-12-01T00:00:00Z"}};
 const now=new Date(),ago=(d,h)=>{const t=new Date(now);t.setDate(t.getDate()-d);t.setHours(h,0,0,0);return t.toISOString()};
 const ymL=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 seed['log/u_old/m/'+ymL(now)]={e:[
- {id:'a1',t:ago(0,8),a:'Hood use – start',op:'Operator A',q:'Biosafety cabinet 1',pj:'EOBP02'},
- {id:'a2',t:ago(0,8),a:'Media change',op:'Operator A',q:'Biosafety cabinet 1',pj:'EOBP02',c:'Sw620'},
- {id:'a3',t:ago(5,10),a:'Cell count',op:'Operator B',obj:'NK batch expansion',b:'EOB/EXP/00012',day:0,vc:5e5,via:95,vol:20},
- {id:'a4',t:ago(2,10),a:'Cell count',op:'Operator B',obj:'NK batch expansion',b:'EOB/EXP/00012',day:3,vc:1.1e6,via:93,vol:40},
+ {id:'a1',t:ago(0,8),a:'Hood use – start',op:'Operator A',q:'Biosafety cabinet 1',pj:'OLD-02'},
+ {id:'a2',t:ago(0,8),a:'Media change',op:'Operator A',q:'Biosafety cabinet 1',pj:'OLD-02',c:'Sw620'},
+ {id:'a3',t:ago(5,10),a:'Cell count',op:'Operator B',obj:'Cell expansion',b:'LAB/EXP/00012',day:0,vc:5e5,via:95,vol:20},
+ {id:'a4',t:ago(2,10),a:'Cell count',op:'Operator B',obj:'Cell expansion',b:'LAB/EXP/00012',day:3,vc:1.1e6,via:93,vol:40},
 ]};
 const stub=`(()=>{const data=JSON.parse(localStorage.getItem('__db')||'null')||${JSON.stringify(seed)},subs=[];
 const persist=()=>localStorage.setItem('__db',JSON.stringify(data));persist();

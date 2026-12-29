@@ -2,6 +2,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('assert/strict'),make=require('../server.cjs');
 fs.mkdirSync(path.join(__dirname,'shots'),{recursive:true});
 (async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'logbook-ui-'));fs.copyFileSync(path.join(__dirname,'../operators.example.json'),path.join(dir,'operators.json'));
+fs.writeFileSync(path.join(dir,'settings.json'),JSON.stringify({code:'acme/x-',cl:['HeLa'],obj:['Private objective']}));
 const port=8791,lab=make(dir,port);await new Promise(r=>lab.server.listen(port,'127.0.0.1',r));
 const b=await chromium.launch(),errs=[];const shot=(p,n)=>p.screenshot({path:path.join(__dirname,'shots',n+'.png')});
 const open=async(vp)=>{const c=await b.newContext({viewport:vp||{width:1366,height:800}}),p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>{errs.push('browser dialog: '+d.message());d.dismiss()});await p.route('https://fonts.googleapis.com/**',r=>r.fulfill({body:''}));return p};
@@ -15,7 +16,7 @@ await p.goto(url+'#admin').catch(()=>{});await p.click('[data-invite="Operator B
 const code=await p.inputValue('[aria-label="Activation code"]');await p.click('.accessDialog .btn');console.log('2 activation code issued');
 await shot(p,'server-admin');
 await p.click('.rail a[data-v=record]');await p.click('#lineDirectory summary');await p.click('[data-quick-line="NCI-H441"], [data-quick-line^="NCI"]');await p.click('#choiceButtons [data-pick="0"]');await pin(p,A);
-assert.match(await p.textContent('#chead'),/EOB\/EXP\/00001/);console.log('3 culture registered');
+assert.match(await p.textContent('#chead'),/ACME\/X-00001/);console.log('3 culture registered');
 await p.click('.rail a[data-v=flasks]');await p.click('[data-put="Shelf 1 / 1"]');await pin(p,A);await p.click('[data-put="Shelf 1 / 2"]');await pin(p,A);
 assert.equal(await p.$$eval('.positions .occupied',x=>x.length),2);await shot(p,'server-flasks');await p.click('[data-take]');await pin(p,A);
 assert.equal(await p.$$eval('.positions .occupied',x=>x.length),1);console.log('4 flasks in and out');

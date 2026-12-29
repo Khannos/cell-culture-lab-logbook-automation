@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 (preliminary), 29 Dec 2026
+
+- **For any lab:** set your own code prefix for projects and batches in **Admin → Lab settings** (default `LAB/EXP/`). Default lists, examples and screenshots are generic.
+- **Private settings file** for the lab server: `settings.json` beside the database pre-fills the prefix, cell lines, objectives and equipment.
+
 ## 0.3.1 (preliminary), 29 Dec 2026
 
 - **Security review** of the lab server. Fixed: intern roles are recognised however they are typed; only the person who booked, or the administrator, can change a booking; entries accept only plain values; the page runs only its own scripts and contacts no other site.
@@ -28,7 +33,7 @@
 
 First public preview.
 
-- **Cultures:** register a culture once (project `EOB/EXP/01–20`, batch `EOB/EXP/xxxxx`, cell line, objective, Day 0). Entries inherit its details, and the Day counts itself.
+- **Cultures:** register a culture once (project `LAB/EXP/01–20`, batch `LAB/EXP/xxxxx`, cell line, objective, Day 0). Entries inherit its details, and the Day counts itself.
 - **Recording:** one tap per activity, stamped with date, time and operator. Remarks can be typed or dictated, standard remarks added with one tap, and entries flagged as deviations.
 - **Calculators in the forms:** cell count (automated counter or hemocytometer; total, fold, population doublings, doubling time), passage and seeding volumes, × g ↔ rpm, supplement dilution, transduction vector volume, vials to freeze.
 - **Project files:** the full timeline of a project, its cultures, growth curves and CSV export.

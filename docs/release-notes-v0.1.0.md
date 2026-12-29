@@ -3,7 +3,7 @@ First public preview of the cell culture logbook. It's an electronic lab logbook
 **Try it:** https://khannos.github.io/cell-culture-lab-logbook-automation/ (standalone preview; data stays in your browser). Select **Load example data** to see it with two example cultures.
 
 ### What's in it
-- Register each culture once under a project (`EOB/EXP/01–20`) and batch (`EOB/EXP/xxxxx`). Entries inherit its details, and the Day counts itself.
+- Register each culture once under a project (`LAB/EXP/01–20`) and batch (`LAB/EXP/xxxxx`). Entries inherit its details, and the Day counts itself.
 - One-tap recording with typed or dictated remarks, standard remarks and deviation flags.
 - Calculators inside the forms: cell count (counter or hemocytometer, fold, doublings, doubling time), passage and seeding volumes, × g ↔ rpm, supplement dilution, transduction vector volume, vials to freeze.
 - Project files with the full timeline, growth curves and CSV export.

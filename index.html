@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cell culture logbook</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%230f2d31%22/%3E%3Cpath d=%22M9 4h6M10 4v5.5L5.5 18a1.4 1.4 0 0 0 1.2 2h10.6a1.4 1.4 0 0 0 1.2-2L14 9.5V4%22 fill=%22none%22 stroke=%22%239fe0d6%22 stroke-width=%221.8%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
-<meta name="claude:search" content="Cell culture electronic logbook for a lab team. Cultures are registered once under a project code (EOB/EXP/01–20) and batch number (EOB/EXP/xxxxx). Each activity is recorded with a timestamp and operator signature. Forms have the calculators built in: cell counts with hemocytometer, growth and doubling time; seeding; MOI; supplement dilution; vials to freeze. Project files hold every timepoint for a project in one timeline. Includes a built-in library of about 60 common cell lines and primary cells with origin, growth mode, recommended medium, atmosphere and ATCC numbers. Also covers instrument booking with Google Calendar and Outlook, lab timers, cryo stock, a lab overview, and an audit log with CSV export.">
+<meta name="claude:search" content="Cell culture electronic logbook for a lab team. Cultures are registered once under a project code and batch number. Each activity is recorded with a timestamp and operator signature. Forms have the calculators built in: cell counts with hemocytometer, growth and doubling time; seeding; MOI; supplement dilution; vials to freeze. Project files hold every timepoint for a project in one timeline. Includes a built-in library of about 60 common cell lines and primary cells with origin, growth mode, recommended medium, atmosphere and ATCC numbers. Also covers instrument booking with Google Calendar and Outlook, lab timers, cryo stock, a lab overview, and an audit log with CSV export.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -559,7 +559,7 @@ td,th{padding:11px 10px}
   <div class="card"><h2>Incubator checks today</h2><div id="ovInc"></div></div>
   <div class="card"><h2>Mycoplasma status <span class="s" id="mycoInt"></span></h2><div id="ovMyco"></div></div>
   <div class="card"><h2>Reminders</h2>
-   <div class="g3" style="align-items:end"><label style="grid-column:1/-1"><span class="lbl">Task</span><input id="tkT" placeholder="e.g. Feed EOB/EXP/00012, order FBS"></label>
+   <div class="g3" style="align-items:end"><label style="grid-column:1/-1"><span class="lbl">Task</span><input id="tkT" placeholder="e.g. Feed batch 00012, order FBS"></label>
     <label><span class="lbl">Due</span><input type="date" id="tkD"></label><label><span class="lbl">Assigned to</span><select id="tkW"></select></label><button class="btn" id="tkAdd" type="button">Add</button></div>
    <div id="ovTasks" style="margin-top:8px"></div></div>
   <div class="card"><h2>Deviations this month</h2><div id="ovDev"></div></div>
@@ -577,7 +577,7 @@ td,th{padding:11px 10px}
    <label><span class="lbl">End</span><input type="time" id="bE" step="900" value="10:00"></label>
    <label><span class="lbl">Operator</span><select id="bOp"></select></label>
    <label><span class="lbl">Project</span><select id="bPj"></select></label>
-   <label style="grid-column:span 2"><span class="lbl">Purpose</span><input id="bWhy" placeholder="e.g. NK phenotyping, day 7"></label>
+   <label style="grid-column:span 2"><span class="lbl">Purpose</span><input id="bWhy" placeholder="e.g. Phenotyping, day 7"></label>
    <button class="btn" id="bGo" type="button">Book</button>
   </div>
   <div class="durs" id="durs" style="margin-top:8px"></div>
@@ -659,7 +659,7 @@ td,th{padding:11px 10px}
 <dialog id="cuD" class="form"><form method="dialog" id="cuF"><h2 id="cuH">New culture</h2>
  <div class="fg">
   <label class="f"><span>Project</span><span class="ia"><select id="nPj" required></select><button type="button" data-add="pj" aria-label="Add project code">+</button></span></label>
-  <label class="f"><span>Batch (experiment no.)</span><span class="pfx"><span aria-hidden="true">EOB/EXP/</span><input id="nB" inputmode="numeric" placeholder="00012" maxlength="24" aria-label="Batch: experiment number after EOB/EXP/"></span></label>
+  <label class="f"><span>Batch (experiment no.)</span><span class="pfx"><span aria-hidden="true" id="nBpre"></span><input id="nB" inputmode="numeric" placeholder="00012" maxlength="24" aria-label="Batch: experiment number"></span></label>
   <label class="f"><span>Cell line</span><span class="ia"><select id="nCl" required></select><button type="button" data-add="cl" aria-label="Add cell line">+</button></span></label>
   <p class="note w" id="nClHint" style="margin:-4px 0 0"></p>
   <label class="f"><span>Objective</span><select id="nObj"></select></label>
@@ -688,6 +688,7 @@ td,th{padding:11px 10px}
  <label class="f w"><span>Reason</span><input id="caW" required placeholder="e.g. Recount; moved to Box 4"></label></div><p class="note">The change is recorded as a signed entry.</p>
  <div class="act"><button class="btn" value="ok">Sign and save</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div></form></dialog>
 <dialog id="cfg" class="wide"><form method="dialog" id="cfgF"><h2>Lab settings</h2><p class="note">One item per line.</p>
+ <label><span class="lbl">Code prefix. Projects become prefix + 01–20, batches prefix + 00001. Set it before registering cultures.</span><input id="c_code" maxlength="20" placeholder="LAB/EXP/" autocomplete="off"></label>
  <div class="g3"><label><span class="lbl">Extra project codes (01–20 are built in)</span><textarea id="c_pj" rows="6"></textarea></label><label><span class="lbl">Cell lines</span><textarea id="c_cl" rows="6"></textarea></label>
  <label><span class="lbl">Objectives</span><textarea id="c_obj" rows="6"></textarea></label><label><span class="lbl">Activities</span><textarea id="c_ac" rows="6"></textarea></label>
  <label><span class="lbl">Standard remarks</span><textarea id="c_ph" rows="6"></textarea></label><label><span class="lbl">Mycoplasma test interval (days)</span><input id="c_myco" inputmode="numeric"></label></div>
@@ -759,7 +760,7 @@ window.__cclMakeLocal=()=>{
 <script>
 (async function runLogbook(){
 const access=window.labAccess;if(document.documentElement.classList.contains('locked')&&!access){$('loginRoot').hidden=false;$('loginError').textContent='Login service unavailable. Reload this page.';return}if(access){document.documentElement.classList.add("locked");await access.ready}
-const RT=window.claude||(window.__cclLocal=true,window.__cclMakeLocal()),LOCAL=!access&&!!window.__cclLocal,VER='0.3.1',REPO='https://github.com/Khannos/cell-culture-lab-logbook-automation';
+const RT=window.claude||(window.__cclLocal=true,window.__cclMakeLocal()),LOCAL=!access&&!!window.__cclLocal,VER='0.4.0',REPO='https://github.com/Khannos/cell-culture-lab-logbook-automation';
 // ---------- constants & helpers ----------
 const HS='Hood use – start',HE='Hood use – end',RM='Remark',CA='Cryo stock adjusted',CR='Culture registered',CC='Culture closed',CE='Culture details changed';
 // Operator names never live in this file. On the lab server they come from the signed-in session; elsewhere they are added in Admin.
@@ -767,7 +768,7 @@ const roster=access?access.users.map(u=>u.name):[];
 const roleDefaults=access?access.users.filter(u=>u.role).map(u=>({kind:'ops',name:u.name,role:u.role,code:'',aliases:[]})):[];
 const DEF={ops:roster,rosterLoaded:true,directory:roleDefaults,layouts:[],pj:[],cl:[],mycoDays:30,
  ph:["Morphology normal","Confluence 70–80 %","Over-confluent","Medium acidic (yellow)","Floating cells observed","Aggregates observed","Low viability","Suspected contamination"],
- obj:["Cell culture maintenance","NK batch expansion","Transduction","Cryopreservation / banking","QC / assay","Other"],
+ obj:["Cell culture maintenance","Cell expansion","Transduction","Cryopreservation / banking","QC / assay","Other"],
  ac:[HS,"Seeding","Passage / split","Media change / feed","Cell count","Transduction","Harvest","Thaw","Freeze / cryostock","Incubator check","Mycoplasma test","Cleaning / UV","Other"],
  eq:["Biosafety cabinet 1","Biosafety cabinet 2","CO₂ incubator A","CO₂ incubator B","Cell counter","Centrifuge","Microscope","Flow cytometer","Water bath","Liquid nitrogen dewar"]};
 const VESSELS=[["T25 flask",25,"5–7"],["T75 flask",75,"15–20"],["T175 flask",175,"30–50"],["T225 flask",225,"45–70"],["35 mm dish",9,"2"],["60 mm dish",21,"4–5"],["100 mm dish",55,"10"],["150 mm dish",145,"25–30"],["6-well plate (per well)",9.5,"2"],["12-well plate (per well)",3.8,"1"],["24-well plate (per well)",1.9,"0.5"],["48-well plate (per well)",0.95,"0.3"],["96-well plate (per well)",0.32,"0.1–0.2"],["G-Rex 6M well",10,"40"],["G-Rex 100M",100,"1000"]];
@@ -793,10 +794,11 @@ const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶�
 function sci(n,dg=2){if(!Number.isFinite(n))return '–';if(n===0)return '0';const a=Math.abs(n);if(a>=1e4){const e=Math.floor(Math.log10(a));return (n/10**e).toFixed(dg)+' × 10'+sup(e)}return String(+n.toFixed(a<10?2:a<100?1:0))}
 const r1=n=>Number.isFinite(n)?String(+n.toFixed(1)):'–',r2=n=>Number.isFinite(n)?String(+n.toFixed(Math.abs(n)<10?2:1)):'–';
 const vol=mL=>!Number.isFinite(mL)?'–':mL<1?r2(mL*1000)+' µL':r2(mL)+' mL';
-const PRE='EOB/EXP/',PJS=Array.from({length:20},(_,i)=>PRE+pad(i+1));
-const isPj=x=>/^EOB\/EXP\/\d{2,3}$/.test(x||''),isBatch=x=>/^EOB\/EXP\/\d+$/.test(x||'');
-const normBatch=v=>{const d=String(v||'').trim().toUpperCase().replace(/^EOB\/EXP\//,'').replace(/\D/g,'');return d?PRE+d.padStart(5,'0'):''};
-const bDigits=b=>String(b||'').replace(/^EOB\/EXP\//,'');
+// Each lab sets its own code prefix in Lab settings: <prefix>01–20 for projects, <prefix>00001 for batches.
+const PRE=()=>cfg.code||'LAB/EXP/',cleanCode=v=>String(v||'').trim().toUpperCase().replace(/[^A-Z0-9/_-]/g,'').slice(0,20);
+const bDigits=b=>{b=String(b||'').trim();return b.toUpperCase().startsWith(PRE())?b.slice(PRE().length):b};
+const isPj=x=>!!x&&bDigits(x)!==x&&/^\d{2,3}$/.test(bDigits(x));
+const normBatch=v=>{const d=bDigits(v).replace(/\D/g,'');return d?PRE()+d.padStart(5,'0'):''};
 const pP=p=>/^p/i.test(String(p))?String(p).toUpperCase():'P'+p;
 
 // ---------- state ----------
@@ -916,7 +918,7 @@ $('masterForm').onsubmit=async ev=>{
  }catch{error(reason||'Could not save. Check your connection and editor access.')}
  finally{$('masterSubmit').disabled=false}
 };
-const pjList=()=>[...new Set([...PJS,...cfg.pj.filter(isPj).sort()])];
+const pjList=()=>[...new Set([...Array.from({length:20},(_,i)=>PRE()+pad(i+1)),...cfg.pj.filter(isPj).sort()])];
 const clList=()=>[...new Set([...cfg.cl,...cults.map(c=>c.cl),...K().map(e=>e.c)].filter(Boolean))];
 const incs=()=>cfg.eq.filter(x=>/incubator/i.test(x));
 const isHood=x=>/cabinet|hood|bsc/i.test(x||'');
@@ -1181,14 +1183,14 @@ $('opp').addEventListener('click',()=>{if(!access)setH($('opDl'),chipsHTML(opsLi
 $('opDx').addEventListener('click',()=>$('opD').close());
 
 // ---------- add list items ----------
-let addKind='op';const ADD={op:['Add operator','Full name','ops'],pj:['Add project code','e.g. EOB/EXP/21','pj'],eq:['Add equipment','e.g. Biosafety cabinet 3','eq'],cl:['Add cell line','e.g. NK-92','cl']};
-function openAdd(k){addKind=k;$('addH').textContent=ADD[k][0];$('addI').value=k==='pj'?PRE:'';$('addI').placeholder=ADD[k][1];$('addN').textContent=k==='pj'?'EOB/EXP/01 to EOB/EXP/20 are already available. Enter the number of any other code.':'Added for everyone in the lab.';if($('opD').open)$('opD').close();$('addD').showModal()}
+let addKind='op';const ADD={op:['Add operator','Full name','ops'],pj:['Add project code','e.g. 21','pj'],eq:['Add equipment','e.g. Biosafety cabinet 3','eq'],cl:['Add cell line','e.g. NK-92','cl']};
+function openAdd(k){addKind=k;$('addH').textContent=ADD[k][0];$('addI').value=k==='pj'?PRE():'';$('addI').placeholder=ADD[k][1];$('addN').textContent=k==='pj'?PRE()+'01 to '+PRE()+'20 are already available. Enter the number of any other code.':'Added for everyone in the lab.';if($('opD').open)$('opD').close();$('addD').showModal()}
 $('addF').addEventListener('submit',async ev=>{if(ev.submitter?.value!=='ok')return;ev.preventDefault();let v=$('addI').value.trim().replace(/\s+/g,' ').slice(0,80);if(!v)return;
  if(addKind==='op'){
   if(!canEdit)return;
   if(reservedName(cfg,'ops',v)){$('addN').textContent='That operator name is already in use or belongs to an earlier record.';return}
  }
- if(addKind==='pj'){const m=v.match(/(\d+)\s*$/);if(!m||+m[1]<1||+m[1]>999){$('addN').textContent='Enter a number, for example 21. It is saved as EOB/EXP/21.';$('addI').focus();return}v=PRE+String(+m[1]).padStart(2,'0')}
+ if(addKind==='pj'){const m=v.match(/(\d+)\s*$/);if(!m||+m[1]<1||+m[1]>999){$('addN').textContent='Enter a number, for example 21. It is saved as '+PRE()+'21.';$('addI').focus();return}v=PRE()+String(+m[1]).padStart(2,'0')}
  $('addD').close();const key=ADD[addKind][2];if(!cfg[key].includes(v))cfg={...cfg,[key]:[...cfg[key],v]};
  if(addKind==='op'&&!access){sel.op=v;store.set('opAt',Date.now());save()}
  if($('cuD').open){fillCu();if(addKind==='cl')$('nCl').value=v;if(addKind==='pj')$('nPj').value=v}
@@ -1207,7 +1209,7 @@ async function patchCfg(fn){const s=await db.doc('config/lab').get(),c={...DEF,.
 let cuEdit=null;
 function clOptHTML(extra){const lab=[...clList()];if(extra&&!lab.includes(extra))lab.push(extra);const rest=CL0.filter(r=>!lab.some(l=>sameLine(l,r.n))).map(r=>r.n);
  return '<option value="">Select cell line</option>'+(lab.length?`<optgroup label="Lab list">${lab.map(v=>`<option>${esc(v)}</option>`).join('')}</optgroup>`:'')+`<optgroup label="Cell line library">${rest.map(v=>`<option>${esc(v)}</option>`).join('')}</optgroup>`}
-function fillCu(extra){const v={pj:$('nPj').value,cl:$('nCl').value,o:$('nObj').value};setH($('nPj'),optHTML(pjList(),v.pj,'Select project'));$('nPj').value=v.pj;
+function fillCu(extra){$('nBpre').textContent=PRE();const v={pj:$('nPj').value,cl:$('nCl').value,o:$('nObj').value};setH($('nPj'),optHTML(pjList(),v.pj,'Select project'));$('nPj').value=v.pj;
  setH($('nCl'),clOptHTML(extra));$('nCl').value=v.cl;setH($('nObj'),optHTML(cfg.obj,v.o));if(cfg.obj.includes(v.o))$('nObj').value=v.o}
 function openCu(c){if(!db||!me||!canWrite)return;if(!needOp())return;cuEdit=c||null;$('cuMsg').textContent='';fillCu();
  $('cuH').textContent=c?'Edit culture details':'New culture';$('cuOk').textContent=c?'Sign and save changes':'Create culture';
@@ -1282,7 +1284,7 @@ const SHEETS={
   get:F=>{const x={};if(Number.isFinite(F.st.vials)&&F.st.vials>0)x.vials=F.st.vials;if(Number.isFinite(F.n('cpv')))x.cpv=F.n('cpv');if(F.v('loc'))x.loc=F.v('loc');if(Number.isFinite(F.n('fmv')))x.fmv=F.n('fmv');return x}},
  thaw:{h:(pre,c)=>{const av=cryo.filter(x=>x.left>0).sort((a,b)=>(a.cl||'').localeCompare(b.cl||''));
   return fi('stock','Vial from cryo stock','',{w:1,sel:'<option value="">Not from the recorded stock</option>'+av.map(x=>`<option value="${esc(x.id)}"${x.id===pre.stock?' selected':''}>${esc([x.cl,x.b,x.p?pP(x.p):''].filter(Boolean).join(' · '))} · ${esc(x.loc||'no location')} · ${x.left} left · frozen ${esc(fD(new Date(x.t)))}</option>`).join('')})+
-   `<label class="chk w"><input type="checkbox" data-f="newc"${c?'':' checked'}>Register a new culture from this vial</label><div class="sub" data-show="newc">${fi('nb','Batch (experiment no.)','00012',{pre:PRE})}${fi('npj','Project','',{sel:optHTML(pjList(),'','Select project')})}${fi('ncl','Cell line','',{sel:clOptHTML()})}${fi('nobj','Objective','',{sel:optHTML(cfg.obj,'')})}${fi('nday','Day today','0',{num:1,v:'0'})}</div>`+tchips(['Thaw',2])},
+   `<label class="chk w"><input type="checkbox" data-f="newc"${c?'':' checked'}>Register a new culture from this vial</label><div class="sub" data-show="newc">${fi('nb','Batch (experiment no.)','00012',{pre:PRE()})}${fi('npj','Project','',{sel:optHTML(pjList(),'','Select project')})}${fi('ncl','Cell line','',{sel:clOptHTML()})}${fi('nobj','Objective','',{sel:optHTML(cfg.obj,'')})}${fi('nday','Day today','0',{num:1,v:'0'})}</div>`+tchips(['Thaw',2])},
   calc:F=>{const x=cryo.find(v=>v.id===F.v('stock'));if(x&&F.prevStock!==x.id){F.prevStock=x.id;if(x.pj&&pjList().includes(x.pj))F.set('npj',x.pj);if(x.cl)F.set('ncl',x.cl);if(x.b)F.set('nb',bDigits(x.b))}
    return x?`Vial: ${esc(x.cl||'')} ${esc(x.b||'')} · ${esc(x.loc||'')} · ${x.left} of ${x.vials} left. One vial will be taken out of stock.`:'Select the vial to take it out of the stock count.'},
   get:F=>{const x={},v=cryo.find(s=>s.id===F.v('stock'));if(v){x.ref=v.id;if(v.loc)x.loc=v.loc;x.c=v.cl;if(v.p)x.p=v.p}F.st.newc=F.c('newc')?{b:normBatch(F.v('nb')),pj:F.v('npj'),cl:F.v('ncl')||v?.cl||'',obj:F.v('nobj'),day:F.v('nday')}:null;return x}},
@@ -1597,9 +1599,9 @@ async function exportCSV(list,filename){const text=csv(list);try{const dl=await 
 $('exp').addEventListener('click',()=>exportCSV(REC(),`cell-culture-log-${$('mo').value||cur}.csv`));
 $('csvC').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('csvT').value);$('csvC').textContent='Copied'}catch{$('csvT').select()}});$('csvX').addEventListener('click',()=>$('csvD').close());
 const LK=['pj','cl','obj','ac','ph'];
-$('cfgB').addEventListener('click',()=>{for(const k of LK)$('c_'+k).value=(cfg[k]||[]).join('\n');$('c_myco').value=cfg.mycoDays;$('cfgMsg').textContent='';$('cfg').showModal()});
+$('cfgB').addEventListener('click',()=>{for(const k of LK)$('c_'+k).value=(cfg[k]||[]).join('\n');$('c_myco').value=cfg.mycoDays;$('c_code').value=PRE();$('cfgMsg').textContent='';$('cfg').showModal()});
 $('cfgF').addEventListener('submit',async ev=>{if(ev.submitter?.value!=='save')return;ev.preventDefault();const next={};
- for(const k of LK)next[k]=[...new Set($('c_'+k).value.split('\n').map(s=>s.trim().slice(0,80)).filter(Boolean))].slice(0,100);next.mycoDays=Math.max(1,Math.round(num($('c_myco').value))||30);
+ for(const k of LK)next[k]=[...new Set($('c_'+k).value.split('\n').map(s=>s.trim().slice(0,80)).filter(Boolean))].slice(0,100);next.mycoDays=Math.max(1,Math.round(num($('c_myco').value))||30);next.code=cleanCode($('c_code').value);
  if(!next.ac.length||!next.obj.length){$('cfgMsg').textContent='Keep at least one objective and one activity.';return}
  try{await patchCfg(c=>Object.assign(c,next));$('cfg').close()}catch{$('cfgMsg').textContent='Not saved.'}});
 
@@ -1745,9 +1747,9 @@ $('abEx').addEventListener('click',()=>{$('aboutD').close();loadExample()});$('l
 async function loadExample(){if(!LOCAL||!isEmptyLocal())return;const OPS=['Operator A','Operator B','Operator C'],now=new Date();
  const at=(d,h,m=0)=>{const t=new Date(now);t.setDate(t.getDate()-d);t.setHours(h,m,0,0);return t},ago=min=>new Date(now-min*60e3),days={};let n=0;
  const add=(t,e)=>{const k=ymd(t);(days[k]||(days[k]=[])).push({id:t.getTime().toString(36)+'x'+(n++).toString(36),t:t.toISOString(),...e})};
- await db.doc('config/lab').set({ops:[...roster,...OPS],directory:roleDefaults,rosterLoaded:true,pj:[],cl:['NK','Sw620','H441'],obj:DEF.obj,ac:DEF.ac,eq:DEF.eq,ph:DEF.ph,mycoDays:30});
- const c1={b:'EOB/EXP/00012',pj:'EOB/EXP/07',cl:'NK',obj:'NK batch expansion',d0:ymd(at(7,9)),p0:'',src:'Example: donor PBMC, isolated on Day 0',st:'active',op:OPS[0],by:'local',at:at(7,9).toISOString()};
- const c2={b:'EOB/EXP/00031',pj:'EOB/EXP/03',cl:'Sw620',obj:'Cell culture maintenance',d0:'',p0:'12',src:'Example: working bank vial',st:'active',op:OPS[1],by:'local',at:at(6,10).toISOString()};
+ await db.doc('config/lab').set({ops:[...roster,...OPS],directory:roleDefaults,rosterLoaded:true,pj:[],cl:['Jurkat','HeLa','HEK293'],obj:DEF.obj,ac:DEF.ac,eq:DEF.eq,ph:DEF.ph,mycoDays:30});
+ const c1={b:PRE()+'00012',pj:PRE()+'07',cl:'Jurkat',obj:'Cell expansion',d0:ymd(at(7,9)),p0:'',src:'Example: working bank vial, thawed on Day 0',st:'active',op:OPS[0],by:'local',at:at(7,9).toISOString()};
+ const c2={b:PRE()+'00031',pj:PRE()+'03',cl:'HeLa',obj:'Cell culture maintenance',d0:'',p0:'12',src:'Example: working bank vial',st:'active',op:OPS[1],by:'local',at:at(6,10).toISOString()};
  const ref1=await db.collection('cultures').add(c1),ref2=await db.collection('cultures').add(c2);
  const C1={cu:ref1.id,b:c1.b,pj:c1.pj,c:c1.cl,obj:c1.obj},C2={cu:ref2.id,b:c2.b,pj:c2.pj,c:c2.cl,obj:c2.obj},BSC='Biosafety cabinet 1';
  add(at(7,9),{a:CR,op:OPS[0],...C1,day:0,r:c1.src});
@@ -1760,15 +1762,15 @@ async function loadExample(){if(!LOCAL||!isEmptyLocal())return;const OPS=['Opera
  add(at(3,10),{a:'Passage / split',op:OPS[1],...C2,q:BSC,p:'14',sp:'1:3',ves:'T75 flask',nv:3,sd:1.5e6});
  add(at(3,10,40),{a:'Freeze / cryostock',op:OPS[1],...C2,p:'14',vials:6,cpv:2e6,loc:'Dewar 1 · Rack A · Box 2 · A1–A6',fmv:1});
  add(at(2,9),{a:'Media change / feed',op:OPS[0],...C1,day:5,q:BSC,lot:'M-2291',vol:20,sup:'IL-2',sf:'100 IU/mL',sv:0.02});
- add(at(10,15),{a:'Mycoplasma test',op:OPS[2],c:'NK',res:'Negative',r:'PCR',sid:'MY-0412'});
+ add(at(10,15),{a:'Mycoplasma test',op:OPS[2],c:'Jurkat',res:'Negative',r:'PCR',sid:'MY-0412'});
  add(ago(95),{a:'Incubator check',op:OPS[0],q:'CO₂ incubator A',temp:37.1,co2:5.0,pan:'OK'});
  add(ago(90),{a:'Incubator check',op:OPS[0],q:'CO₂ incubator B',temp:37.0,co2:5.1,pan:'Topped up'});
  add(ago(40),{a:'Cell count',op:OPS[2],...C1,day:7,q:'Cell counter',meth:'Automated counter',vc:2e6,via:91,vol:60,n:'Clusters forming'});
- await db.collection('cryo').add({cl:'Sw620',p:'14',b:c2.b,pj:c2.pj,cu:ref2.id,vials:6,left:6,cpv:2e6,loc:'Dewar 1 · Rack A · Box 2 · A1–A6',t:at(3,10,40).toISOString(),op:OPS[1],by:'local'});
+ await db.collection('cryo').add({cl:'HeLa',p:'14',b:c2.b,pj:c2.pj,cu:ref2.id,vials:6,left:6,cpv:2e6,loc:'Dewar 1 · Rack A · Box 2 · A1–A6',t:at(3,10,40).toISOString(),op:OPS[1],by:'local'});
  await db.collection('tasks').add({text:'Order FBS (example reminder)',due:ymd(now),who:OPS[1],done:false,by:'local',at:now.toISOString()});
  await db.doc('log/local').set({joined:at(10,8).toISOString()});
  for(const [k,e] of Object.entries(days))await db.doc(`log/local/d/${k}`).set({m:k.slice(0,7),e});
- sel.op=OPS[0];sel.cu=ref1.id;store.set('opAt',Date.now());save();$('lmEx').hidden=true;go('record');toast('Example data loaded: two cultures in projects EOB/EXP/07 and EOB/EXP/03. Erase it from Help when you are done.')}
+ sel.op=OPS[0];sel.cu=ref1.id;store.set('opAt',Date.now());save();$('lmEx').hidden=true;go('record');toast('Example data loaded: two cultures. Erase it from Help when you are done.')}
 
 // ---------- start ----------
 
@@ -1999,7 +2001,7 @@ initWorkspaces();route();setInterval(tick,1000);tick();
   d.onFinal(({text})=>{const t=$('nt');t.value=t.value?t.value+text:text.trimStart();$('partial').textContent=''});
   d.onState(({state})=>{const on=state!=='idle';$('mic').classList.toggle('on',on);$('mic').setAttribute('aria-label',on?'Stop dictation':'Dictate remark');if(!on)$('partial').textContent=''})}).catch(()=>{});
  RT.use('mcp').then(m=>{mcp=m;renderAll()}).catch(()=>{});
- db.doc('config/lab').onSnapshot(s=>{if(s.exists){const d=withRoster(s.data()),L=k=>Array.isArray(d[k])?d[k]:DEF[k];cfg={layouts:L('layouts'),directory:Array.isArray(d.directory)?d.directory:[],ops:L('ops'),pj:L('pj'),cl:L('cl'),ph:L('ph'),obj:d.obj?.length?d.obj:DEF.obj,ac:d.ac?.length?d.ac:DEF.ac,eq:d.eq?.length?d.eq:DEF.eq,mycoDays:+d.mycoDays||30};
+ db.doc('config/lab').onSnapshot(s=>{if(s.exists){const d=withRoster(s.data()),L=k=>Array.isArray(d[k])?d[k]:DEF[k];cfg={layouts:L('layouts'),directory:Array.isArray(d.directory)?d.directory:[],ops:L('ops'),pj:L('pj'),cl:L('cl'),ph:L('ph'),obj:d.obj?.length?d.obj:DEF.obj,ac:d.ac?.length?d.ac:DEF.ac,eq:d.eq?.length?d.eq:DEF.eq,mycoDays:+d.mycoDays||30,code:cleanCode(d.code)};
  sel.op=currentName('ops',sel.op);sel.eq=currentName('eq',sel.eq);save();
  for(const a of Object.keys(eqFor))eqFor[a]=currentName('eq',eqFor[a]);
  store.set('eqFor',eqFor);

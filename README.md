@@ -8,7 +8,7 @@ The app is a single page, `index.html`, and runs in three modes:
 - **Lab server (PIN sign-in):** `server.cjs` serves the page on one lab computer with personal PINs, server time, a signed database and independent verification. See [Lab server](#lab-server).
 - **Standalone preview:** opened anywhere else, for example at **https://khannos.github.io/cell-culture-lab-logbook-automation/**, it keeps data only in that browser on that device. It offers backup and restore (JSON), example data to try it out, and voice input where the browser supports it.
 
-> **Preliminary version (0.3.1).** This is not a validated computerised system (for example under 21 CFR Part 11 or EU GMP Annex 11). Keep using your approved records wherever those are required.
+> **Preliminary version (0.4.0).** This is not a validated computerised system (for example under 21 CFR Part 11 or EU GMP Annex 11). Keep using your approved records wherever those are required.
 
 ![Dashboard with one-tap instrument sessions](docs/screenshot-dashboard.png)
 
@@ -26,7 +26,7 @@ The app is a single page, `index.html`, and runs in three modes:
 - **Lab logbook:** the paper logbook's columns: date, activity, in time, out time, operator, verification, remarks.
 - **Flasks:** which flask is in which incubator, shelf and position, who put it there and when. Taking out, returning, discarding and discontinuing a batch are all logged.
 - **Admin:** operators with designation and employee ID, instruments with asset ID, incubator layouts.
-- **Record:** register a culture once (project `EOB/EXP/01–20`, batch `EOB/EXP/xxxxx`, cell line, objective, Day 0). After that, one tap records an activity against it, and the Day is worked out automatically.
+- **Record:** register a culture once (project `LAB/EXP/01–20`, batch `LAB/EXP/xxxxx`, cell line, objective, Day 0). After that, one tap records an activity against it, and the Day is worked out automatically.
 - **Calculators in the forms:** cell count (counter or hemocytometer; fold, doublings, doubling time since the last count), passage/seeding volumes, × g ↔ rpm, supplement dilution, transduction vector volume from MOI and titre, vials to freeze.
 - **Cell line library:** 59 common cell lines and primary cell types with origin, growth mode, recommended medium, atmosphere and ATCC number, linked to the lab's own cultures, cryo stock and mycoplasma tests. Reference data only; confirm with the supplier's datasheet.
 - **Project files:** every timepoint of a project in one timeline, its cultures with growth curves, and a CSV export.
@@ -57,6 +57,7 @@ In the standalone preview, use **Load example data** to see it with two example 
 Needs [Node.js](https://nodejs.org) 22.13 or newer and nothing else.
 
 1. Copy `operators.example.json` to `operators.json` in the data folder (`%LOCALAPPDATA%\LabLogbook` on Windows, or the folder in `LOGBOOK_DATA`). Enter the real operators there and name the administrator. **Never put this file in the repository.**
+   Optional: `settings.json` in the same folder pre-fills lab settings, for example `{"code": "LAB/EXP/", "cl": ["HeLa"], "eq": ["CO₂ incubator A"]}`. Settings saved in the app take priority.
 2. Run `node server.cjs` and open http://127.0.0.1:8765.
 3. The administrator activates their account with the one-time code in `First-login.txt` in the data folder, then issues a code to each operator from **Admin**.
 

@@ -12,7 +12,7 @@ await p.click('.tile[data-a="Media change"]');await W(200);await T('no op:',asyn
 await p.click('#opDl [data-v="Operator B"]');await W(200);
 await p.click('.tile[data-a="Media change"]');await W(200);await T('no culture:',()=>p.textContent('#toastP'));
 // new culture
-await p.click('#cuNew');await W(200);await p.selectOption('#nPj','EOB/EXP/07');await p.fill('#nB','12');await p.selectOption('#nCl','NK');await p.selectOption('#nObj','NK batch expansion');await p.fill('#nDay','5');await p.fill('#nSrc','Donor 0412 PBMC');
+await p.click('#cuNew');await W(200);await p.selectOption('#nPj','LAB/EXP/07');await p.fill('#nB','12');await p.selectOption('#nCl','NK');await p.selectOption('#nObj','Cell expansion');await p.fill('#nDay','5');await p.fill('#nSrc','Donor 0412 PBMC');
 await p.click('#cuOk');await W(600);
 await T('head:',()=>p.$eval('#chead',e=>e.innerText.replace(/\s+/g,' ')));
 await T('cu feed:',()=>p.$$eval('#feed tr',r=>r.map(x=>x.innerText.replace(/\s+/g,' '))));
@@ -54,7 +54,7 @@ await T('closed head:',()=>p.$eval('#chead .ttl',e=>e.innerText));
 await p.screenshot({path:'shots/v5rec.png'});
 await p.check('input[name=ff][value=today]');await W(200);await T('today n:',()=>p.$$eval('#feed tr',r=>r.length));
 // projects
-await p.click('.rail a[data-v=projects]');await W(300);await p.click('#pjList [data-pj="EOB/EXP/07"]');await W(300);
+await p.click('.rail a[data-v=projects]');await W(300);await p.click('#pjList [data-pj="LAB/EXP/07"]');await W(300);
 await T('pj kpis:',()=>p.$$eval('#pjK .kpi',k=>k.map(x=>x.innerText.replace(/\s+/g,' '))));
 await T('pj cultures:',()=>p.$$eval('#pjCu tr',r=>r.map(x=>x.innerText.replace(/\s+/g,' '))));
 await T('pj tl:',()=>p.$$eval('#pjTl tr',r=>r.slice(0,6).map(x=>x.innerText.replace(/\s+/g,' '))));
@@ -69,7 +69,7 @@ await T('ov cu:',()=>p.$$eval('#ovCu tr',r=>r.map(x=>x.innerText.replace(/\s+/g,
 await p.click('#ovCu tr');await W(300);await T('ov->record:',async()=>location=await p.evaluate(()=>location.hash+' '+document.querySelector('#chead .ttl').innerText));
 // booking
 await p.click('.rail a[data-v=booking]');await W(200);await T('booking pj default:',()=>p.inputValue('#bPj'));
-await p.selectOption('#bInst','Flow cytometer');await p.fill('#bS','10:00');await p.click('[data-dur="120"]');await p.fill('#bWhy','NK phenotyping');await p.click('#bGo');await W(500);await T('booked:',()=>p.textContent('#bOkP'));
+await p.selectOption('#bInst','Flow cytometer');await p.fill('#bS','10:00');await p.click('[data-dur="120"]');await p.fill('#bWhy','Phenotyping');await p.click('#bGo');await W(500);await T('booked:',()=>p.textContent('#bOkP'));
 await p.click('#bCal [data-g]');await W(300);await T('mcp:',async()=>JSON.stringify(await p.evaluate(()=>window.__mcp)));
 await p.fill('#bS','11:00');await p.fill('#bE','12:30');await p.click('#bGo');await W(500);await T('clash:',()=>p.textContent('#bMsg'));await p.screenshot({path:'shots/v5book.png'});
 // tools

@@ -6,6 +6,7 @@ tests/shots/
 .DS_Store
 # Private lab data: never commit
 operators.json
+settings.json
 First-login.txt
 LabLogbook/
 backups/

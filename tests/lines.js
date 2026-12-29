@@ -25,7 +25,7 @@ await p.click('#lnList button:has-text("K-562")');await p.click('[data-lnadd]');
 await T('k562 in lab:',async()=>await p.$eval('#lnDet .ttl',e=>e.innerText)+' | cfg '+JSON.parse(await p.evaluate(()=>localStorage.getItem('__db')))['config/lab'].cl.join(','));
 await p.click('[data-lncu]');await p.waitForTimeout(200);
 await T('new culture cl + hint:',async()=>await p.inputValue('#nCl')+' | '+await p.textContent('#nClHint'));
-await p.selectOption('#nPj','EOB/EXP/04');await p.fill('#nB','77');await p.click('#cuOk');await p.waitForTimeout(600);
+await p.selectOption('#nPj','LAB/EXP/04');await p.fill('#nB','77');await p.click('#cuOk');await p.waitForTimeout(600);
 await T('culture head:',()=>p.$eval('#chead .meta',e=>e.innerText.replace(/\s+/g,' ')));
 await p.click('.tile[data-a="Media change"]');await p.waitForTimeout(200);await T('media hint:',()=>p.$eval('#shBody .note',e=>e.textContent));await p.click('#shF button[value=cancel]');
 await p.click('#chead [data-line]');await p.waitForTimeout(300);await T('header link ->',async()=>await p.evaluate(()=>location.hash)+' '+await p.$eval('#lnDet .ttl',e=>e.innerText)+' | '+await p.$eval('#lnDet .kpis',e=>e.innerText.replace(/\s+/g,' ')));

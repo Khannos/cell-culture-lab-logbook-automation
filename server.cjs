@@ -46,6 +46,9 @@ function makeService(folder,port=8765){
   for(const old of fs.readdirSync(dir).filter(f=>/^lab-\d{4}-\d\d-\d\d\.sqlite$/.test(f)).sort().slice(0,-30))fs.unlinkSync(path.join(dir,old));
   return file
  }
+ // Optional private starting settings (code prefix, cell lines, equipment...). Anything saved in the app wins.
+ const preset=path.join(folder,'settings.json');
+ if(fs.existsSync(preset))run('INSERT OR REPLACE INTO docs VALUES(?,?)','config/lab',JSON.stringify({...JSON.parse(fs.readFileSync(preset,'utf8').replace(/^\uFEFF/,'')),...JSON.parse(get('SELECT body FROM docs WHERE key=?','config/lab')?.body||'{}')}));
  const sessions=new Map();
  const list=()=>sql.prepare('SELECT id,name,role,admin,hash IS NOT NULL AS ready FROM users ORDER BY rowid').all();
  const records=()=>sql.prepare('SELECT body FROM entries ORDER BY seq').all().map(r=>JSON.parse(r.body));
