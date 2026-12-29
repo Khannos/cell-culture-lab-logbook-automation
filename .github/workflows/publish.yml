@@ -1,0 +1,53 @@
+# Runs on every push to main:
+#  - copies main to the gh-pages branch, which GitHub Pages serves as the web version;
+#  - creates the GitHub release for the version in VERSION, from docs/release-notes-v<version>.md,
+#    if that release does not exist yet. Versions 0.x are marked as pre-releases.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  site:
+    name: Update web version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Copy main to gh-pages
+        run: git push --force origin HEAD:refs/heads/gh-pages
+
+  release:
+    name: Create release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Create the release for VERSION if it does not exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="v$(tr -d '[:space:]' < VERSION)"
+          if gh release view "$v" >/dev/null 2>&1; then
+            echo "Release $v already exists; nothing to do."
+            exit 0
+          fi
+          notes="docs/release-notes-$v.md"
+          if [ ! -f "$notes" ]; then
+            echo "::error::$notes is missing. Add release notes for $v."
+            exit 1
+          fi
+          title="$v"
+          flags=""
+          case "$v" in v0.*) title="$v · Preliminary release"; flags="--prerelease";; esac
+          { cat "$notes"; printf '\n### File fingerprints (SHA-256)\n\nA copy that does not match these was changed.\n\n```\n'; sha256sum index.html auth.js server.cjs; echo '```'; } > "$RUNNER_TEMP/notes.md"
+          gh release create "$v" --target "$GITHUB_SHA" --title "$title" --notes-file "$RUNNER_TEMP/notes.md" $flags

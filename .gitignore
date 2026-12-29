@@ -1,0 +1,18 @@
+node_modules/
+tests/shots/
+.env
+.env.*
+*.log
+.DS_Store
+# Private lab data: never commit
+operators.json
+settings.json
+First-login.txt
+LabLogbook/
+backups/
+backup.key
+backup.tmp
+*.enc
+*.sqlite*
+*.csv
+*logbook-backup*.json

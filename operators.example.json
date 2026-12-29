@@ -1,0 +1,9 @@
+{
+  "administrator": "Operator A",
+  "operators": [
+    { "name": "Operator A", "role": "Manager" },
+    { "name": "Operator B", "role": "Senior research fellow" },
+    { "name": "Operator C", "role": "Employee" },
+    { "name": "Operator D", "role": "Intern" }
+  ]
+}
