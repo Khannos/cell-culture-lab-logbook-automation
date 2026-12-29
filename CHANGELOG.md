@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 (preliminary), 29 Dec 2026
+
+- **Security review** of the lab server. Fixed: intern roles are recognised however they are typed; only the person who booked, or the administrator, can change a booking; entries accept only plain values; the page runs only its own scripts and contacts no other site.
+- **Reset PIN** in Admin, for a forgotten PIN or to block someone who has left.
+- CSV exports can no longer run as formulas in a spreadsheet.
+
 ## 0.3.0 (preliminary), 29 Dec 2026
 
 - **Dashboard:** instrument cards with one-tap start and end, live duration, checks due and today's activity.

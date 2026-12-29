@@ -10,7 +10,7 @@ const pin=async(p,v)=>{await p.fill('.accessDialog input',v);await p.click('.acc
 const enroll=async(p,name,code,v)=>{await p.goto(url);await p.selectOption('#loginName',{label:name});await p.fill('#loginCode',code);await p.fill('#loginPin',v);await p.fill('#loginRepeat',v);await p.click('#loginContinue');await p.waitForSelector('#signOut:visible');await p.waitForTimeout(400)};
 try{
 const p=await open();await p.clock.install();
-await enroll(p,'Operator A',fs.readFileSync(path.join(dir,'First-login.txt'),'utf8').trim(),A);await shot(p,'server-dashboard');console.log('1 administrator activated');
+await enroll(p,'Operator A',fs.readFileSync(path.join(dir,'First-login.txt'),'utf8').trim(),A);await shot(p,'server-dashboard');await p.evaluate(()=>{const s=document.createElement('script');s.textContent='window.__injected=1';document.body.append(s);document.body.insertAdjacentHTML('beforeend','<img src=x onerror="window.__injected=1">')});await p.waitForTimeout(200);assert.equal(await p.evaluate(()=>window.__injected),undefined);console.log('1 administrator activated; injected scripts blocked');
 await p.goto(url+'#admin').catch(()=>{});await p.click('[data-invite="Operator B"]');await p.fill('.accessDialog input',A);await p.click('.accessDialog .btn');await p.waitForSelector('[aria-label="Activation code"]');
 const code=await p.inputValue('[aria-label="Activation code"]');await p.click('.accessDialog .btn');console.log('2 activation code issued');
 await shot(p,'server-admin');

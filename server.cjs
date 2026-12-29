@@ -5,6 +5,7 @@ const {randomBytes,randomUUID,scryptSync,timingSafeEqual,createHash}=require('no
 const issue=()=>randomBytes(24).toString('base64url');
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const derive=(pin,salt)=>scryptSync(pin,salt,32,{N:131072,r:8,p:1,maxmem:256*1024*1024});
+const isIntern=role=>/\bintern\b/i.test(role);
 function requireThat(ok,msg='Access denied.'){if(!ok)throw new Error(msg)}
 function makeService(folder,port=8765){
  fs.mkdirSync(folder,{recursive:true,mode:0o700});
@@ -23,7 +24,7 @@ function makeService(folder,port=8765){
   requireThat(fs.existsSync(setup),'First start: copy operators.example.json to '+setup+', enter your operators, then start again.');
   const {administrator,operators}=JSON.parse(fs.readFileSync(setup,'utf8').replace(/^\uFEFF/,''));
   requireThat(Array.isArray(operators)&&operators.every(o=>typeof o.name==='string'&&o.name.trim()),'operators.json: every operator needs a name.');
-  requireThat(operators.some(o=>o.name===administrator&&o.role!=='Intern'),'operators.json: the administrator must be a listed operator and not an intern.');
+  requireThat(operators.some(o=>o.name===administrator&&!isIntern(o.role)),'operators.json: the administrator must be a listed operator and not an intern.');
   const code=issue();
   fs.writeFileSync(folderCode,code+'\n',{mode:0o600});
   sql.exec('BEGIN');
@@ -49,7 +50,7 @@ function makeService(folder,port=8765){
  const list=()=>sql.prepare('SELECT id,name,role,admin,hash IS NOT NULL AS ready FROM users ORDER BY rowid').all();
  const records=()=>sql.prepare('SELECT body FROM entries ORDER BY seq').all().map(r=>JSON.parse(r.body));
  const byId=id=>get('SELECT * FROM users WHERE id=?',id);
- const profile=u=>({id:u.id,name:u.name,admin:!!u.admin,role:u.role,verify:u.role!=='Intern'});
+ const profile=u=>({id:u.id,name:u.name,admin:!!u.admin,role:u.role,verify:!isIntern(u.role)});
  function check(u,pass,enroll=false){
   requireThat(u&&u.locked<=Date.now(),'Account unavailable. Wait 15 minutes after five failed attempts.');
   const match=typeof pass==='string'&&pass.length<=128&&(enroll?
@@ -82,6 +83,7 @@ function makeService(folder,port=8765){
  }
  function sign(u,input){
   const e={...input};requireThat(typeof e.a==='string'&&e.a.trim().length&&e.a.length<=160);
+  requireThat(Object.values(e).every(v=>v==null||['number','boolean'].includes(typeof v)||typeof v==='string'&&v.length<=4000),'Invalid entry.');
   for(const key of ['void','byNo','amNo','no','u','by','verified','verifiedBy','signature','admin','reviewer','actor','t','id','op','employeeId'])delete e[key];
   const all=records(),find=id=>all.find(x=>x.id===id),valid=id=>find(id)&&!all.some(x=>x.am===id);
   const lab=JSON.parse(get('SELECT body FROM docs WHERE key=?','config/lab')?.body||'{}');
@@ -93,7 +95,7 @@ function makeService(folder,port=8765){
    const related=all.filter(x=>x.bookRef===target.id);
    const end=all.find(x=>(x.sessionId===target.id&&['Hood use – end','Instrument use – end'].includes(x.a)||x.work==='end'&&x.sessionId===target.id||x.previous===target.id&&['out','discard'].includes(x.move))&&valid(x.id));
    if(e.bookAction==='verify'){
-    requireThat(u.role!=='Intern','Interns cannot verify entries.');
+    requireThat(!isIntern(u.role),'Interns cannot verify entries.');
     requireThat(target.actor!==u.id&&end?.actor!==u.id,'You cannot verify your own work.');
     requireThat(!['Hood use – start','Instrument use – start'].includes(target.a)&&target.work!=='start'&&target.move!=='in'||end,'Finish the activity before verification.');
     requireThat((end?.id||'')===(e.reviewEnd||'')&&(related.at(-1)?.id||'')===(e.reviewVersion||''),'The activity changed. Review it again.');
@@ -168,9 +170,11 @@ function makeService(folder,port=8765){
   if(action==='change'){check(u,b.old);changePin(u,b.pin);return {}}
   if(action==='invite'){
    requireThat(u.admin);check(u,b.pin);const target=byId(b.id);
-   requireThat(target&&!target.admin&&!target.hash,'Only unenrolled operators can receive an activation code.');
-   const code=issue();run('UPDATE users SET invite=?,expires=?,locked=0,failures=0 WHERE id=?',digest(code),Date.now()+86400000,target.id);
-   audit(u.id,'Activation issued',target.id);return {code}
+   requireThat(target&&!target.admin,'The administrator account cannot be reset here.');
+   // Clearing the PIN and sessions also blocks a leaver: simply do not pass on the code.
+   const code=issue();run('UPDATE users SET salt=NULL,hash=NULL,invite=?,expires=?,locked=0,failures=0 WHERE id=?',digest(code),Date.now()+86400000,target.id);
+   for(const [k,x] of sessions)if(x.id===target.id)sessions.delete(k);
+   audit(u.id,target.hash?'PIN reset':'Activation issued',target.id);return {code}
   }
   if(action==='write'){
    const {key,value}=b;requireThat(typeof key==='string');
@@ -181,7 +185,7 @@ function makeService(folder,port=8765){
     const changes=list().map(old=>{
      const rec=value.directory.find(x=>x.kind==='ops'&&(x.name===old.name||x.aliases?.includes(old.name)));
      const name=rec?.name||old.name,role=rec?.role??old.role;
-     requireThat(remaining.delete(name)&&(!old.admin||name===old.name&&role!=='Intern'),'Keep existing accounts and the administrator identity.');
+     requireThat(remaining.delete(name)&&(!old.admin||name===old.name&&!isIntern(role)),'Keep existing accounts and the administrator identity.');
      return {old,name,role}
     });
     sql.exec('BEGIN');
@@ -200,7 +204,10 @@ function makeService(folder,port=8765){
     }catch(err){sql.exec('ROLLBACK');throw err}
    }else{
     requireThat(/^(bookings|tasks)\/[a-zA-Z0-9_-]+$/.test(key));
-    if(value===null){requireThat(/^(tasks|bookings)\//.test(key));run('DELETE FROM docs WHERE key=?',key)}
+    requireThat(value===null||typeof value==='object'&&!Array.isArray(value));
+    const by=JSON.parse(get('SELECT body FROM docs WHERE key=?',key)?.body||'{}').by;
+    requireThat(key.startsWith('tasks/')||!by||by===u.id||u.admin,'Only the person who booked or the administrator can change this booking.');
+    if(value===null){run('DELETE FROM docs WHERE key=?',key)}
     else{
      const old=JSON.parse(get('SELECT body FROM docs WHERE key=?',key)?.body||'{}');
      if('op' in value)value.op=old.op||u.name;
@@ -221,7 +228,12 @@ function makeService(folder,port=8765){
   if(req.method==='GET'&&['/','/index.html','/auth.js'].includes(req.url)){
    const js=req.url==='/auth.js';
    res.setHeader('Content-Type',js?'text/javascript; charset=utf-8':'text/html; charset=utf-8');
-   return res.end(js?fs.readFileSync(path.join(__dirname,'auth.js')):source().replace('<html lang="en">','<html lang="en" class="locked">').replace('<!-- AUTH -->','<script src="/auth.js"></script>'))
+   if(js)return res.end(fs.readFileSync(path.join(__dirname,'auth.js')));
+   const page=source().replace('<html lang="en">','<html lang="en" class="locked">').replace('<!-- AUTH -->','<script src="/auth.js"></script>');
+   // Only the page's own scripts may run, and nothing can be loaded from or sent to another site.
+   const own=[...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>"'sha256-"+createHash('sha256').update(m[1]).digest('base64')+"'").join(' ');
+   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self' "+own+"; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
+   return res.end(page)
   }
   res.setHeader('Content-Type','application/json');
   try{

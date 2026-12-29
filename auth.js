@@ -105,9 +105,9 @@ window.labAccess=(()=>{
  };
  state.write=(key,value)=>key==='config/lab'?promptPin('Authorize directory change',state.user.name,pinField,({pin})=>request('write',{key,value,pin}),'Save changes'):request('write',{key,value});
  state.invite=async name=>{
-  const u=state.users.find(x=>x.name===name);if(!u||u.ready)return;
+  const u=state.users.find(x=>x.name===name);if(!u||u.admin)return;
   try{
-   const {code}=await promptPin('Issue activation code',name+' · Replaces any unused code.',pinField,({pin})=>request('invite',{id:u.id,pin}),'Issue code');
+   const {code}=await promptPin(u.ready?'Reset PIN':'Issue activation code',name+(u.ready?' · The old PIN stops working now. To block someone who has left, do not pass on the new code.':' · Replaces any unused code.'),pinField,({pin})=>request('invite',{id:u.id,pin}),'Issue code');
    const d=document.createElement('dialog');d.className='accessDialog';
    d.innerHTML='<h2></h2><p>Give this one-time code privately to the named operator. It expires in 24 hours.</p><input readonly aria-label="Activation code"><button class="btn">Done</button>';
    d.querySelector('h2').textContent=name;d.querySelector('input').value=code;

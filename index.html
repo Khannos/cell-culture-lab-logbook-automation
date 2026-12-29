@@ -759,7 +759,7 @@ window.__cclMakeLocal=()=>{
 <script>
 (async function runLogbook(){
 const access=window.labAccess;if(document.documentElement.classList.contains('locked')&&!access){$('loginRoot').hidden=false;$('loginError').textContent='Login service unavailable. Reload this page.';return}if(access){document.documentElement.classList.add("locked");await access.ready}
-const RT=window.claude||(window.__cclLocal=true,window.__cclMakeLocal()),LOCAL=!access&&!!window.__cclLocal,VER='0.3.0',REPO='https://github.com/Khannos/cell-culture-lab-logbook-automation';
+const RT=window.claude||(window.__cclLocal=true,window.__cclMakeLocal()),LOCAL=!access&&!!window.__cclLocal,VER='0.3.1',REPO='https://github.com/Khannos/cell-culture-lab-logbook-automation';
 // ---------- constants & helpers ----------
 const HS='Hood use – start',HE='Hood use – end',RM='Remark',CA='Cryo stock adjusted',CR='Culture registered',CC='Culture closed',CE='Culture details changed';
 // Operator names never live in this file. On the lab server they come from the signed-in session; elsewhere they are added in Admin.
@@ -848,7 +848,7 @@ function renderAdmin(){
  setH($('masterRows'),rows.map(name=>{
   const r=profile(cfg,masterKind,name),code=r?.code,account=op&&access?.users.find(u=>u.name===name);
   const badge=account?(' · '+(account.admin?'Administrator':account.role==='Intern'?'Recording only':'Can verify')+' · '+(account.ready?'Active':'Pending activation')):'';
-  const invite=account&&!account.ready?buttonData('invite',name,'Issue code') : '';
+  const invite=account&&!account.admin?buttonData('invite',name,account.ready?'Reset PIN':'Issue code'):'';
   return '<div class="drow"><div><b>'+esc(name)+'</b><small>'+(code?esc(code):op?'No employee ID':'No asset ID')+(r?.role?' · '+esc(r.role):'')+(r?.aliases.length?' · Previously '+esc(r.aliases.join(', ')):'')+badge+'</small></div>'+invite+'<button class="ghost" data-master-edit="'+esc(name)+'" aria-label="Edit '+esc(name)+'">Edit</button></div>'
  }).join('')||'<p class="dmuted">'+(query?'No matches. Try another name or ID.':op?'Add your first operator to start recording sessions.':'Add an instrument to display it on the dashboard.')+'</p>')
 }
@@ -1592,7 +1592,7 @@ $('corF').addEventListener('submit',ev=>{if(ev.submitter?.value!=='ok')return;ev
  if(o)log(o.a,{q:o.q||'',c:o.c||'',pj:o.pj||'',b:o.b||'',...(Number.isFinite(o.day)?{day:o.day}:{})},{am:o.id,why,cu:cuById(o.cu)||null})});
 function csv(list){const rows=[['Record no.','Date','Time','ISO timestamp','Activity','Performed by','Project','Culture / batch','Cell line','Objective','Day','Equipment','Passage','Viable cells/mL','Viability %','Volume mL','Count method','Vessel','Vessels','Cells per vessel','Split','Temp °C','CO2 %','Water pan','Mycoplasma','Sample ID','Vials','Cells/vial','Location','MOI','Titre TU/mL','Vector volume mL','Supplement','Supplement final','Supplement volume mL','Lot','Destination','Reading / method','Remarks','Deviation','Correction of','Correction','Corrected by','Saved by account','Employee ID','Asset ID','Entry ID','Start entry ID','Duration (ms)','Flask ID','Position','Movement','Reason','Previous event','Logbook reference','Review action','Reviewed end event']];
  for(const e of list){const d=new Date(e.t);rows.push([recNo(e),fD(d),fT(d),e.t,e.a,opOf(e),e.pj,e.b||cuName(cuById(e.cu)),e.c,e.obj,e.day,e.q,e.p,e.vc,e.via,e.vol,e.meth,e.ves,e.nv,e.sd,e.sp,e.temp,e.co2,e.pan,e.res,e.sid,e.vials,e.cpv,e.loc,e.moi,e.tit,e.vv,e.sup,e.sf,e.sv,e.lot,e.dest,e.r,e.n,e.fl?'Yes':'',e.amNo?'#'+String(e.amNo).padStart(5,'0'):'',e.why,e.byNo?'#'+String(e.byNo).padStart(5,'0'):'',names[e.u]||'',e.employeeId,e.assetId,e.id,e.sessionId,e.durationMs,e.flask,e.slot,e.move,e.reason,e.previous,e.bookRef,e.bookAction,e.reviewEnd])}
- return rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
+ return rows.map(r=>r.map(v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v)&&!Number.isFinite(+v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
 async function exportCSV(list,filename){const text=csv(list);try{const dl=await RT.use('downloads');if(dl){await dl.save({filename,data:text});return}}catch{}$('csvT').value=text;$('csvD').showModal()}
 $('exp').addEventListener('click',()=>exportCSV(REC(),`cell-culture-log-${$('mo').value||cur}.csv`));
 $('csvC').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('csvT').value);$('csvC').textContent='Copied'}catch{$('csvT').select()}});$('csvX').addEventListener('click',()=>$('csvD').close());

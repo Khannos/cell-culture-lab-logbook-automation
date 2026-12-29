@@ -8,7 +8,7 @@ The app is a single page, `index.html`, and runs in three modes:
 - **Lab server (PIN sign-in):** `server.cjs` serves the page on one lab computer with personal PINs, server time, a signed database and independent verification. See [Lab server](#lab-server).
 - **Standalone preview:** opened anywhere else, for example at **https://khannos.github.io/cell-culture-lab-logbook-automation/**, it keeps data only in that browser on that device. It offers backup and restore (JSON), example data to try it out, and voice input where the browser supports it.
 
-> **Preliminary version (0.3.0).** This is not a validated computerised system (for example under 21 CFR Part 11 or EU GMP Annex 11). Keep using your approved records wherever those are required.
+> **Preliminary version (0.3.1).** This is not a validated computerised system (for example under 21 CFR Part 11 or EU GMP Annex 11). Keep using your approved records wherever those are required.
 
 ![Dashboard with one-tap instrument sessions](docs/screenshot-dashboard.png)
 
@@ -64,6 +64,8 @@ Needs [Node.js](https://nodejs.org) 22.13 or newer and nothing else.
 - Anyone except an intern can verify a completed activity, but never their own.
 - The app locks after five idle minutes. Lab timers keep running and still sound.
 - The database is copied to `backups` in the data folder hourly, one file per day for 30 days. Copy that folder to another drive as well: it does not protect against losing the computer.
+- Anyone who can use the same Windows account can open the database file directly. Keep that account private and the disk encrypted.
+- Voice input uses the browser's speech service, which may process audio online.
 - The server accepts connections from its own computer only.
 
 Verification is available only on the lab server. In Claude and in the standalone preview, the operator name is a selection, not an authenticated signature.

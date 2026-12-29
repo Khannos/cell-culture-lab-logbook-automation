@@ -41,7 +41,18 @@ test('PIN enrollment, signatures and independent review',()=>{
  assert.equal(api('sync',{},it).user.verify,false);
  api('logout',{},ot);assert.throws(()=>api('sync',{},ot));
  assert.equal(api('login',{id:intern.id,pin:q}).user.verify,false);
+ const ot2=api('login',{id:other.id,pin:r}).token;
  assert.deepEqual(api('touch',{},api('login',{id:intern.id,pin:q}).token),{});
+ assert.throws(()=>sign(ot2,r,{a:'X',n:{x:1}}),/Invalid entry/);
+ api('write',{key:'bookings/k1',value:{inst:'i'}},t);
+ assert.throws(()=>api('write',{key:'bookings/k1',value:{inst:'j'}},ot2),/booking/);
+ assert.throws(()=>api('write',{key:'bookings/k1',value:null},ot2),/booking/);
+ const fresh=api('invite',{pin:p,id:other.id},t).code;
+ assert.throws(()=>api('sync',{},ot2));assert.throws(()=>api('login',{id:other.id,pin:r}));
+ api('enroll',{id:other.id,code:fresh,pin:q});
+ assert.throws(()=>api('invite',{pin:p,id:admin.id},t));
+ api('write',{key:'config/lab',value:{ops:users.map(x=>x.name),directory:[{name:intern.name,kind:'ops',role:'research intern'}]},pin:p},t);
+ assert.equal(api('login',{id:intern.id,pin:q}).user.verify,false);
  const copy=new (require('node:sqlite').DatabaseSync)(backup(),{readOnly:true});assert.equal(copy.prepare('SELECT count(*) AS n FROM entries').get().n,count());copy.close();
  }finally{sql.close();fs.rmSync(dir,{recursive:true,force:true})}
 });
