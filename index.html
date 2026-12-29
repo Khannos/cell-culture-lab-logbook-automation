@@ -218,8 +218,209 @@ dialog h2{font-size:16px}
  .top{padding:8px 12px}.top .app-n,.clk span{display:none}main{padding:12px 10px 96px}.toast{bottom:76px}.opb{min-width:0}}
 @media(max-width:600px){.fg,.g3{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.feedw{max-height:none}.eqs select{width:150px}
 .stack thead{display:none}.stack tr{display:grid;padding-block:6px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:2px 8px;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:11px;text-transform:uppercase}.stack td:empty{display:none}.stack tr.dh td{padding-inline-start:8px}.stack tr.dh td::before{content:none}}
+
+.rail{overflow-y:auto;scrollbar-width:thin}
+@media(min-width:761px) and (max-height:730px){.rail a{padding:6px 0}.rail .ver{display:none}.rail{scrollbar-width:none}}
+@media(max-width:980px){.top .app-n{display:none}.top{gap:8px}.opb{min-width:122px}}
+@media(max-width:520px){.top .clk{display:none}.ds>div{padding:0 6%}}
+#v-dashboard{max-width:1550px;margin:auto}
+.ds{display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(110deg,#10383e,#11675f);border-radius:15px;color:white;padding:20px 0;margin:5px 0 22px}
+.ds>div{padding:0 8%;display:flex;align-items:center;gap:15px}
+.ds>div+div{border-left:1px solid #ffffff38}
+.ds b{font-size:30px;line-height:1.2;display:block}
+.ds span{color:#d2eeea;font-size:13px}
+.ds svg,.di{width:44px;height:44px;padding:10px;background:#ffffff17;color:#a3f3de;border-radius:12px}
+.dlayout{display:grid;grid-template-columns:1fr minmax(275px,26%);gap:22px}
+.dhead,.dtop,.drow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dhead{margin-bottom:13px;flex-wrap:wrap}
+.dhead h2{font-size:19px;margin:0}
+.dhead a,#v-dashboard a{color:var(--pri);font-weight:600;text-decoration:none}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}
+.dcard,.dpanel{background:var(--paper);border:1px solid var(--rule);border-radius:13px;padding:16px;box-shadow:0 2px 4px #17354106;overflow-wrap:anywhere}
+.dcard{display:flex;flex-direction:column;gap:12px}
+.di{color:var(--pri);background:var(--priSoft)}
+.dcard strong{font-size:16px;flex:1}
+.dtag{background:var(--okSoft);color:var(--ok);font-size:12px;font-weight:600;border-radius:20px;padding:4px 10px}
+.dtag:before{content:'●';font-size:9px;margin-right:6px}
+.dactive{border-color:var(--pri)}
+.dactive .dtag{background:var(--warnSoft);color:var(--warn)}
+.dcard button{min-height:44px;border-radius:8px;font-size:14px}
+.dcard button:disabled{opacity:.55;cursor:default}
+.dactive button{background:var(--warnSoft);color:var(--warn);border-color:transparent}
+.dpanel{margin-bottom:14px}
+.dpanel h2{font-size:16px}
+.drow{padding:12px 0;border-top:1px solid var(--rule);font-size:13px}
+.drow small,.dmuted{display:block;color:var(--mute);font-size:13px}
+.drow time,[data-since]{font:13px var(--mono)}
+.dfilter{display:flex;background:var(--rule);border-radius:9px;padding:3px}
+.dfilter button{background:none;border:0;padding:7px 13px;border-radius:7px;cursor:pointer;font-weight:600;font-size:13px}
+.dfilter [aria-pressed=true]{background:var(--paper);color:var(--pri)}
+@media(max-width:1050px){.dlayout{grid-template-columns:1fr}.dside{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;align-items:start}}
+@media(max-width:650px){.ds svg{display:none}.ds span{font-size:12px}.ds b{font-size:24px}.ds{padding:14px 0}.dgrid{grid-template-columns:repeat(2,1fr);gap:8px}.dcard{padding:10px}.di{width:32px;height:32px;padding:6px}.dcard strong{font-size:14px}.dtag{padding:3px 6px}.dtop{flex-wrap:wrap}}
+@media(max-width:360px){.dgrid{grid-template-columns:1fr}}
+
+.master{max-width:1120px;margin:8px auto}
+.master .dhead{margin:0 0 16px}
+.master .drow{padding:14px 4px;font-size:15px}
+.master .drow small{margin-top:3px}
+.master .drow button{min-height:40px;padding-inline:20px}
+.master-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:20px 0}
+.master-tools input{flex:1 1 190px;min-height:42px}
+.master-tools .btn{min-height:42px}
+.master .dfilter button{min-height:38px}
+#masterForm label{display:block;margin:14px 0;font-weight:600}
+#masterForm input{margin-top:5px;min-height:42px;font-weight:400}
+#masterError{color:var(--bad)}
+@media(min-width:761px) and (max-height:785px){.rail a{padding:4px 0}.rail .logo{display:none}}
+
+/* Shared workspaces */
+:root{--h:40px}
+.view{max-width:1550px;margin:auto}
+.card,.kpi,.view>.bar,dialog{border-radius:14px;box-shadow:0 2px 5px #0d373909}
+.card,.view>.bar{padding:17px}
+.view>.bar{border:1px solid var(--rule);background:var(--paper);gap:10px}
+.card h2,dialog h2{font-size:16px;letter-spacing:-.2px;line-height:1.35;margin-bottom:14px}
+.card h2 .s{letter-spacing:normal}
+.card h2:has(.s){row-gap:4px}
+input,select,textarea,.btn,.ghost,.tile,.cu,.pjl button{border-radius:9px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.tile{min-height:88px;gap:7px;padding:11px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(min(137px,100%),1fr));gap:10px}
+.tile .ic{width:21px;height:21px}
+.cu,.pjl button{padding:11px 12px;min-height:44px}
+.pjl button[aria-pressed=true]{box-shadow:inset 3px 0 var(--pri)}
+.pjl{gap:5px;scrollbar-width:thin}
+.pjl button>span{text-align:left;overflow-wrap:anywhere}
+.pjw{grid-template-columns:300px minmax(0,1fr)}
+.kpis .kpi{display:flex;flex-direction:column;gap:6px;padding:14px}
+.kpis.in .kpi{padding:11px;background:var(--sel);border-radius:10px}
+.kpi b,.kpis.in .kpi b{color:var(--pri);font:600 23px/1.15 "IBM Plex Sans",system-ui,sans-serif}
+.kpis .kpi.alert{background:var(--warnSoft)}.kpis .kpi.alert b{color:var(--warn)}
+.kpis .kpi span{font-size:13px}
+.kpis.in{grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr))}
+.empty{padding:23px 12px;background:var(--bg);border-radius:10px;margin-top:10px}
+.scroll,.feedw{border-radius:9px;scrollbar-width:thin}
+th{background:var(--chip);letter-spacing:.045em}
+tbody tr:hover{background:var(--sel)}
+td,th{padding:11px 10px}
+.li{padding:11px 0}
+.bar,.bk,.g2,.g3{gap:10px}
+.chip{min-height:34px}
+#bForm .bk{grid-template-columns:repeat(4,minmax(0,1fr))}
+#bForm .bk label:first-child{grid-column:span 2}
+#bGo{min-height:42px}
+#v-tools .timers{grid-column:1/-1}
+#v-tools .card:not(.timers) h2{border-bottom:1px solid var(--rule);padding-bottom:12px}
+#v-tools .card{height:100%}
+#v-tools .tools{align-items:stretch}
+#v-tools .tools .card input{min-width:0}
+#v-tools .timers .tr{padding:10px 0}
+.worknav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0 15px}
+.worknav button,.worknav a{line-height:1.25;font-family:inherit;font-size:13px;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:7px;min-height:39px;padding:7px 12px;border:1px solid var(--rule);border-radius:10px;cursor:pointer;background:var(--paper);color:var(--pri)}
+.worknav svg{height:17px;width:17px}
+.worknav button:hover,.worknav a:hover{background:var(--priSoft);border-color:var(--pri)}
+.worknav input,.worknav select{flex:1 1 190px;max-width:360px;margin-left:auto}
+.view :is(.card,.bar,.worknav,#lnDet,#chead){scroll-margin-top:105px}
+.listhead{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px;margin:10px 0;color:var(--mute);font-size:13px}
+.linkbtn{background:none;border:0;color:var(--pri);font-weight:600;cursor:pointer;padding:6px 3px}
+.linkbtn:hover{text-decoration:underline}
+#sectionGuide{display:grid;gap:8px;margin:12px 0}
+#sectionGuide a{display:block;text-decoration:none;border-radius:9px;background:var(--chip);padding:11px 13px;color:var(--pri)}
+#sectionGuide a:hover{background:var(--priSoft)}
+#sectionGuide small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+#pjList,#lnList{max-height:calc(100vh - 355px);min-height:190px}
+#v-records .bar>select{min-width:135px}
+#v-records .bar>input[type=search]{flex-basis:240px}
+#v-records .bar .chk{padding:8px}
+#v-records .scroll{max-height:70vh;overflow:auto}
+#v-records thead th{position:sticky;top:0;z-index:1}
+#v-overview #kpis{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+#v-lines .bar2{grid-template-columns:1fr!important}
+#v-lines #lnDet .ttl{overflow-wrap:anywhere}
+#v-lines #lnDet .kpis{margin-top:12px!important}
+@media(max-width:1050px){#bForm .bk{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:14px}}
+@media(max-width:899px){.pjw{grid-template-columns:1fr}#pjList{min-height:0;max-height:none}#lnList{min-height:0;max-height:clamp(125px,28vh,225px);grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));align-content:start}#pjList button{max-width:230px}#v-lines .bar2{grid-template-columns:minmax(0,1fr) 125px!important}}
+@media(max-width:760px){.rail{scrollbar-width:none}.view>.bar{padding:12px}.worknav{gap:6px}.worknav button,.worknav a{padding:7px 10px}.worknav input,.worknav select{max-width:none}.kpis.in{grid-template-columns:repeat(3,1fr)}.card{padding:12px}.kpis .kpi{padding:10px}.kpis .kpi span{font-size:12px}.card h2{font-size:16px}.eqs{max-width:100%}.eqs select{width:auto;flex:1}.tiles{gap:7px}.tile{font-size:13px}.view .ds{margin-bottom:14px}.view .ds>div{gap:8px}.view .ds b{font-size:24px}.view .ds span{font-size:12px}}
+@media(max-width:480px){#bForm .bk{grid-template-columns:minmax(0,1fr)}#bForm .bk label{grid-column:1!important}.kpis.in{grid-template-columns:repeat(2,1fr)}.worknav svg{display:none}.worknav button,.worknav a{font-size:12px}.view>.bar>*{max-width:100%}.view>.bar>select{flex-basis:120px}.view .g3{grid-template-columns:1fr}.tools{grid-template-columns:1fr}.seg{max-width:100%}.ttl{font-size:18px}}
+
+#browseSections{display:none}
+@media(max-width:760px){#browseSections{display:inline-flex;align-items:center;justify-content:center;width:38px;padding:5px;color:var(--pri)}.top h1{flex:1 1 90px;line-height:1.15}.top>.grow{display:none}.top .opb{max-width:42%;overflow-wrap:anywhere}.top .clk{display:none}.top .tmini:empty{display:none}}
+#pjList:empty{min-height:0}
+#v-dashboard .dcard strong small{display:block;font:12px var(--mono);margin-top:5px;color:var(--mute)}
+
+#timerDock{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;background:var(--priSoft);color:var(--pri);border:1px solid var(--pri);border-radius:10px;cursor:pointer;font-weight:600;min-height:40px}
+#timerDock svg{width:19px;height:19px}
+#timerPopup{width:min(680px,96vw)}
+#timerPopup .chip,.touchbar button,.flaskCard button,#flaskChoice button,.positions button{min-height:44px}
+#timerPopup .timers{border:0;padding:0;box-shadow:none}
+#timerPopup .tr{grid-template-columns:1fr auto}
+#timerPopup .tr .cal{grid-column:1/-1}
+.tmini{max-width:100%;overflow:auto;flex-wrap:nowrap}
+.touchbar{display:flex;gap:8px;overflow-x:auto;padding:3px 1px;align-items:center;scrollbar-width:thin}
+.touchbar button{flex-shrink:0}
+.touchbar [aria-pressed=true]{background:var(--pri);color:var(--priInk);border-color:var(--pri)}
+#quickRecord{margin:0 0 14px}
+#quickRecord h2{margin-bottom:6px}
+#quickRecord .cap{display:block;margin-top:8px}
+#quickRecord .touchbar button,#lineQuick button{text-align:left;white-space:normal}
+#quickRecord small,.flaskCard small,.positions small{display:block;font-weight:400}
+#flaskChoice{width:min(620px,96vw)}
+.flaskGrid,#choiceButtons,#lineQuick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:9px}
+.flaskGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.flaskCard{padding:14px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);overflow-wrap:anywhere}
+.flaskCard .acts{margin-top:12px}
+.flaskCard small{color:var(--mute);font-size:13px;margin-top:4px}
+.flaskCard strong{font-size:16px}
+.positions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;margin:8px 0 14px}
+.positions button,#choiceButtons button{white-space:normal;overflow-wrap:anywhere;text-align:left}
+.positions .occupied{background:var(--sel);color:var(--pri);border-color:var(--pri)}
+#flaskBoard .card{margin-top:12px}
+#flaskBoard .drow{flex-wrap:wrap}
+#flaskBoard .drow>span{overflow-wrap:anywhere}
+#flaskBoard .note{margin:6px 0}
+#flaskBoard h2{margin-bottom:8px}
+#flaskBoard summary,#quickRecord summary{cursor:pointer;font-weight:600;color:var(--pri);padding:9px 0}
+#choiceButtons{margin:14px 0}
+#choiceButtons .btn{text-align:center}
+#quickRecord .touchbar .ghost{background:var(--paper)}
+#quickRecord .touchbar [aria-pressed=true]{background:var(--pri)}
+@media(max-width:1100px){.top .app-n,.clk span{display:none}.tmini:not(:empty){order:10;width:100%}}
+@media(max-width:580px){#timerDock span{display:none}.top{gap:6px}.top .opb{min-width:80px;max-width:35%}.top h1{font-size:14px;flex-basis:62px}#timerDock{padding:7px}.top .conn{display:none}}
+#choiceInfo{white-space:pre-line;overflow-wrap:anywhere}#bookBody small{display:block;color:var(--mute)}#bookBody td{vertical-align:top}#bookBody .scroll{max-height:65vh}#bookBody thead th{position:sticky;top:0}#bookBody .dfilter{flex-wrap:wrap}#bookBody .dhead{gap:8px}
+@media(min-width:761px){.rail{padding-top:4px;padding-bottom:4px}.rail a{padding:5px 0}.rail .logo,.rail .ver{display:none}}
+@media(min-width:761px) and (max-height:700px){.rail a{padding:4px 0;gap:2px}.rail svg{height:17px}}
+.touchbar.roster{flex-wrap:wrap;gap:5px;overflow:visible}.touchbar.roster button{font-size:13px;min-height:39px;padding:6px 11px}
+#bookBody .touchbar:not(.roster),#quickRecord .touchbar:not(.roster){flex-wrap:wrap}
+#bookBody .touchbar button,#quickRecord .touchbar button{max-width:100%;overflow-wrap:anywhere}
+#flaskBoard .dpanel .roster{margin:5px 0 12px}
+@media(max-width:650px){.touchbar.roster{display:grid;grid-template-columns:repeat(2,1fr);max-height:156px;overflow-y:auto}.touchbar.roster button{white-space:normal}.touchbar button{max-width:100%}}
+
+.locked body>:not(#loginRoot){display:none!important}
+#loginRoot{min-height:100vh;padding:30px 18px;display:grid;place-items:center;background:radial-gradient(ellipse at top left,#18756b,#0d2d32 72%)}
+#loginForm{width:min(100%,470px);padding:clamp(22px,4vw,35px);border-radius:20px;background:var(--paper);box-shadow:0 20px 80px #001c2055}
+#loginForm h1{font-size:27px;letter-spacing:-.6px;margin:9px 0}
+#loginForm p,.accessDialog p{overflow-wrap:anywhere;color:var(--mute)}
+#loginForm label,.accessDialog label{display:block;margin:14px 0 0;font-weight:600}
+#loginForm :is(input,select),.accessDialog input{display:block;margin-top:6px;font-weight:400;min-height:46px}
+#loginForm .btn{width:100%;min-height:48px;font-size:16px}
+#loginForm small{display:block;text-align:center;margin-top:15px;color:var(--mute)}
+#loginForm [role=alert],.accessDialog [role=alert]{color:var(--bad)}
+.accessDialog{width:min(440px,94vw);padding:24px}
+#masterRows .drow{flex-wrap:wrap}
+#signOut{min-height:40px}
+#lockTimers{font:600 20px/1.6 var(--mono);margin-bottom:18px}
+.positions button{display:block;min-height:56px}
+#choiceText{grid-column:1/-1}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
+<div id="loginRoot" hidden><form id="loginForm" autocomplete="off">
+ <div class="cap" style="color:var(--pri);font-weight:bold">Cell culture logbook</div>
+ <h1>Operator sign-in</h1>
+ <label>Operator<select id="loginName" required><option value="">Select your name</option></select></label>
+ <p id="loginHint"></p><div id="loginFields"></div>
+ <p id="loginError" role="alert"></p><button class="btn" id="loginContinue" disabled>Sign in</button>
+ <small>Personal PIN required for signing and verification</small>
+</form></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></symbol>
  <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M17.5 3.5l3 3L12 15H9v-3z"/></symbol>
@@ -236,6 +437,7 @@ dialog h2{font-size:16px}
  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
  <symbol id="i-split" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21v-7M12 14L6 8M12 14l6-6M6 8V4M18 8V4"/></symbol>
  <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></symbol>
  <symbol id="i-vial" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v15a2 2 0 0 0 4 0V3M10 12h4"/></symbol>
  <symbol id="i-therm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></symbol>
@@ -248,30 +450,58 @@ dialog h2{font-size:16px}
 <div class="app">
 <nav class="rail" aria-label="Sections">
  <div class="logo" title="Cell culture logbook"><svg><use href="#i-flask"/></svg></div>
+ <a href="#dashboard" data-v="dashboard"><svg><use href="#i-grid"/></svg>Dashboard</a>
  <a href="#record" data-v="record"><svg><use href="#i-pen"/></svg>Record</a>
+ <a href="#logbook" data-v="logbook"><svg><use href="#i-list"/></svg>Logbook</a>
+ <a href="#flasks" data-v="flasks"><svg><use href="#i-therm"/></svg>Flasks</a>
  <a href="#projects" data-v="projects"><svg><use href="#i-folder"/></svg>Projects</a>
  <a href="#lines" data-v="lines"><svg><use href="#i-cells"/></svg>Cell lines</a>
  <a href="#overview" data-v="overview"><svg><use href="#i-gauge"/></svg>Overview</a>
  <a href="#booking" data-v="booking"><svg><use href="#i-cal"/></svg>Booking</a>
  <a href="#tools" data-v="tools"><svg><use href="#i-calc"/></svg>Tools</a>
  <a href="#cryo" data-v="cryo"><svg><use href="#i-snow"/></svg>Cryo stock</a>
+ <a href="#admin" data-v="admin" id="adminNav" hidden><svg><use href="#i-gear"/></svg>Admin</a>
  <a href="#records" data-v="records"><svg><use href="#i-list"/></svg>Audit log</a>
  <button class="rb" type="button" id="aboutB"><svg><use href="#i-info"/></svg>Help</button>
  <div class="ver" id="verL"></div>
 </nav>
 <div>
 <header class="top">
- <h1 id="pgT">Record</h1><span class="app-n">Cell culture logbook</span>
+ <button class="ghost" id="browseSections" aria-label="Browse sections"><svg width="20" height="20"><use href="#i-grid"/></svg></button><h1 id="pgT">Dashboard</h1><span class="app-n">Cell culture logbook</span>
  <span class="grow"></span>
- <div class="tmini" id="tmini"></div>
+ <button id="timerDock" type="button" aria-label="Lab timers" data-timers><svg><use href="#i-timer"/></svg><span>Timers</span></button><div class="tmini" id="tmini"></div>
  <div class="clk" id="clk"></div>
  <span class="conn" id="conn" title="Connection"></span>
- <button class="opb none" id="opp" type="button"><small>Operator</small><b id="oppName">Not signed in</b></button>
+ <button class="opb none" id="opp" type="button"><small>Operator</small><b id="oppName">Not signed in</b></button><button type="button" class="ghost" hidden id="signOut">Sign out</button>
 </header>
-<div class="lmode" id="lmode" hidden><span class="grow"><b>Standalone preview.</b> Entries are saved only in this browser on this device and are not shared with colleagues. Back up regularly.</span><button class="ghost sm" type="button" id="lmEx" hidden>Load example data</button><button class="ghost sm" type="button" data-backup>Back up</button><button class="ghost sm" type="button" data-restore>Restore</button></div>
+<div class="lmode" id="lmode" hidden><span class="grow"><b>Standalone preview.</b> Saved only in this browser. Back up regularly.</span><button class="ghost sm" type="button" id="lmEx" hidden>Load example data</button><button class="ghost sm" type="button" data-backup>Back up</button><button class="ghost sm" type="button" data-restore>Restore</button></div>
 <main>
+<section class="view master" id="v-admin">
+ <div id="masterDenied">Lab editor access required.</div>
+ <div id="masterBody" hidden>
+  <div class="dhead"><h2>Lab directory</h2><button class="ghost" id="masterSettings">Lab settings</button></div>
+  <p class="dmuted" id="masterScope"></p>
+  <div class="master-tools">
+   <div class="dfilter"><button id="masterOps">Operators</button><button id="masterEq">Instruments</button></div>
+   <input id="masterSearch" type="search" aria-label="Search directory" placeholder="Search by name or ID">
+   <button class="btn" id="masterAdd">Add operator</button>
+  </div>
+  <div class="dpanel"><div class="dhead"><h2 id="masterTitle"></h2><span class="dmuted">Changes apply to future entries</span></div><div id="masterRows"></div></div>
+ </div>
+</section>
+<dialog id="masterDialog"><form id="masterForm">
+ <h2 id="masterHeading"></h2>
+ <label><span id="masterNameLabel"></span><input id="masterName" required maxlength="80" autocomplete="off"></label>
+ <label><span id="masterIdLabel"></span><input id="masterCode" maxlength="40" autocomplete="off"></label>
+ <label id="roleWrap">Designation<select id="empRole"><option value="">Unspecified</option><option>Senior manager</option><option>Manager</option><option>Assistant manager</option><option>Senior research fellow</option><option>Junior research fellow</option><option>Employee</option><option>Intern</option></select></label>
+<div class="g2" id="layoutWrap"><label>Shelves<select id="shelfCount"></select></label><label>Positions per shelf<select id="slotCount"></select></label></div><p class="note" id="masterHint"></p><p id="masterError" role="alert"></p>
+ <div class="act"><button class="btn" id="masterSubmit">Save</button><button type="button" class="ghost" id="masterCancel">Cancel</button></div>
+</form></dialog>
+<section class="view" id="v-logbook"><div id="bookBody"></div></section>
+<section class="view" id="v-flasks"><div id="flaskBoard"></div></section>
+<section class="view" id="v-dashboard"></section>
 <!-- ================= RECORD ================= -->
-<section class="view" id="v-record"><div class="rec">
+<section class="view" id="v-record"><div id="quickRecord" class="card"></div><div class="rec">
  <aside class="card">
   <h2>Cultures <button class="btn sm" id="cuNew" type="button">New culture</button></h2>
   <div class="bar2"><input id="cuQ" type="search" placeholder="Search batch, cell line" aria-label="Search cultures"><select id="cuPj" aria-label="Filter by project"></select></div>
@@ -302,12 +532,12 @@ dialog h2{font-size:16px}
 
 <!-- ================= PROJECTS ================= -->
 <section class="view" id="v-projects"><div class="pjw">
- <aside class="card"><h2>Projects <span class="s">EOB/EXP/01–20</span></h2><input id="pjQ" type="search" placeholder="Filter projects" aria-label="Filter projects"><div class="pjl" id="pjList"></div></aside>
+ <aside class="card"><h2>Projects <span class="s"><span id="projectCount"></span></span></h2><input id="pjQ" type="search" placeholder="Filter projects" aria-label="Filter projects"><div class="pjl" id="pjList"></div><div class="empty" hidden>No matching projects.</div></aside>
  <div class="colc">
   <div class="card"><div class="ch"><div><span class="cap">Project file</span><div class="ttl" id="pjT"></div><div class="note" id="pjSub"></div></div><div class="acts"><button class="ghost" id="pjCsv" type="button">Export project CSV</button><button class="btn sm" id="pjNewCu" type="button">New culture in this project</button></div></div><div class="kpis in" id="pjK"></div></div>
   <div class="card"><h2>Cultures <span class="s">Select a culture for its growth curve</span></h2><div class="scroll"><table class="stack"><thead><tr><th>Culture</th><th>Cell line</th><th>Objective</th><th>Started</th><th>Status</th><th>Latest count</th><th>Fold</th><th>Entries</th></tr></thead><tbody id="pjCu"></tbody></table></div><div class="empty" id="pjCuE">No cultures registered under this project.</div></div>
   <div class="card"><h2>Timeline <span class="s" id="pjTlN"></span></h2>
-   <div class="bar"><select id="pjFc" aria-label="Culture"></select><select id="pjFa" aria-label="Activity"></select><input id="pjFq" type="search" placeholder="Search remarks, lots…" aria-label="Search"><label class="chk" style="margin:0"><input type="checkbox" id="pjFd">Deviations only</label></div>
+   <div id="pjReset" class="listhead"><span>Filter timeline</span></div><div class="bar"><select id="pjFc" aria-label="Culture"></select><select id="pjFa" aria-label="Activity"></select><input id="pjFq" type="search" placeholder="Search remarks, lots…" aria-label="Search"><label class="chk" style="margin:0"><input type="checkbox" id="pjFd">Deviations only</label></div>
    <div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>Day</th><th>Culture</th><th>Activity</th><th>Details</th><th>Performed by</th></tr></thead><tbody id="pjTl"></tbody></table></div><div class="empty" id="pjTlE">No entries recorded for this project yet.</div></div>
  </div>
 </div></section>
@@ -316,7 +546,7 @@ dialog h2{font-size:16px}
 <section class="view" id="v-lines"><div class="pjw">
  <aside class="card"><h2>Cell lines <span class="s" id="lnN"></span></h2>
   <div class="bar2" style="grid-template-columns:minmax(0,1fr) 130px"><input id="lnQ" type="search" placeholder="Search name, tissue, disease" aria-label="Search cell lines"><select id="lnF" aria-label="Filter"><option value="">All</option><option value="lab">Lab list</option><option value="Human">Human</option><option value="Mouse">Mouse</option><option value="A">Adherent</option><option value="S">Suspension</option><option value="P">Primary cells</option></select></div>
-  <div class="pjl" id="lnList"></div></aside>
+  <div class="listhead" id="lineCount"><span id="lineMatches"></span></div><div class="pjl" id="lnList"></div></aside>
  <div class="colc"><div class="card" id="lnDet"></div>
   <p class="note" style="margin:0;max-width:90ch">Reference conditions follow the recommendations of the originating cell banks (mainly ATCC). Confirm them with your supplier’s datasheet and your SOP, and authenticate cell lines by STR profiling. The library is built into the app and contains no laboratory records.</p></div>
 </div></section>
@@ -339,7 +569,7 @@ dialog h2{font-size:16px}
 
 <!-- ================= BOOKING ================= -->
 <section class="view" id="v-booking">
- <div class="card" id="bForm">
+ <div class="card" id="bForm"><h2>New booking</h2>
   <div class="bk">
    <label><span class="lbl">Date</span><span class="ia"><button type="button" id="bPrev" aria-label="Previous day">‹</button><input type="date" id="bDate"><button type="button" id="bNext" aria-label="Next day">›</button></span></label>
    <label><span class="lbl">Instrument</span><select id="bInst"></select></label>
@@ -354,8 +584,8 @@ dialog h2{font-size:16px}
   <div class="msg" id="bMsg" role="status"></div>
   <div id="bOk" hidden style="margin-top:6px"><span id="bOkP" class="note"></span><div class="cal" id="bCal" style="margin-top:6px"></div></div>
  </div>
- <div class="card" style="margin-top:14px"><div class="scroll"><div class="tl" id="tl"></div></div><p class="note" style="margin:6px 0 0">Select an empty slot to start a booking there. Your own bookings are shown in dark grey.</p></div>
- <div class="card" style="margin-top:14px"><h2>Upcoming bookings <span class="s">Google Calendar is added directly when it is connected to your Claude account; otherwise use the link. Outlook and Teams share one calendar.</span></h2>
+ <div class="card" style="margin-top:14px"><h2>Daily schedule <span class="s" id="dayCaption"></span></h2><div class="scroll"><div class="tl" id="tl"></div></div><p class="note" style="margin:6px 0 0">Select an empty slot to start a booking there. Your own bookings are shown in dark grey.</p></div>
+ <div class="card" style="margin-top:14px"><div class="bar"><input type="search" id="bookingFind" placeholder="Find an instrument, operator or project" aria-label="Search upcoming bookings"></div><h2>Upcoming bookings <span class="s">Google Calendar is added directly when it is connected to your Claude account; otherwise use the link. Outlook and Teams share one calendar.</span></h2>
   <div class="scroll"><table class="stack"><thead><tr><th>When</th><th>Instrument</th><th>Operator</th><th>Purpose</th><th>Calendar</th></tr></thead><tbody id="ups"></tbody></table></div><div class="empty" id="upsE">No upcoming bookings.</div></div>
 </section>
 
@@ -400,29 +630,31 @@ dialog h2{font-size:16px}
 
 <!-- ================= CRYO ================= -->
 <section class="view" id="v-cryo">
- <div class="bar"><select id="cfCl" aria-label="Cell line"></select><input id="cfQ" type="search" placeholder="Search location, batch, project" aria-label="Search"><label class="chk" style="margin:0"><input type="checkbox" id="cfEmpty">Show empty</label></div>
+ <div id="stockCount" class="listhead"><b>Stock matching filters</b></div><div class="bar"><select id="cfCl" aria-label="Cell line"></select><input id="cfQ" type="search" placeholder="Search location, batch, project" aria-label="Search"><label class="chk" style="margin:0"><input type="checkbox" id="cfEmpty">Show empty</label></div>
  <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Frozen</th><th>Cell line</th><th>Batch / passage</th><th class="r">Vials left</th><th>Cells / vial</th><th>Location</th><th>Project</th><th>Frozen by</th><th></th></tr></thead><tbody id="cRows"></tbody></table></div>
   <div class="empty" id="cE">No cryo stock recorded. Recording <i>Freeze / cryostock</i> on a culture adds vials here; <i>Thaw</i> takes a vial out.</div></div>
 </section>
 
 <!-- ================= AUDIT LOG ================= -->
-<section class="view" id="v-records">
+<section class="view" id="v-records"><div class="listhead" id="auditCount"><b id="auditMatchesLabel"></b></div>
  <div class="bar">
   <input type="month" id="mo" aria-label="Month"><select id="fop" aria-label="Operator"></select><select id="fpj" aria-label="Project"></select><select id="fa" aria-label="Activity"></select><select id="fcl" aria-label="Cell line"></select>
-  <input id="fq" type="search" placeholder="Search batch, lot, remarks" aria-label="Search"><label class="chk" style="margin:0"><input type="checkbox" id="fdev">Deviations only</label>
-  <button class="ghost" id="exp" type="button">Export CSV</button><button class="ghost" id="cfgB" type="button" hidden>Lab settings</button>
+  <select id="fEquipment" aria-label="Instrument"></select><input id="fq" type="search" placeholder="Search batch, lot, remarks" aria-label="Search"><label class="chk" style="margin:0"><input type="checkbox" id="fdev">Deviations only</label>
+  <button class="ghost" id="exportMatches" type="button">Export matches</button><button class="ghost" id="exp" type="button">Export full month</button><button class="ghost" id="cfgB" type="button" hidden>Lab settings</button>
  </div>
  <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Rec. no.</th><th>Date</th><th>Time</th><th>Activity</th><th>Culture</th><th>Project</th><th>Equipment</th><th>Details</th><th>Performed by</th></tr></thead><tbody id="rows"></tbody></table></div>
   <div class="empty" id="rE">Loading…</div></div>
- <p class="note" style="max-width:90ch">Every entry records the date and time, the operator, and the Claude account that saved it. An entry can be undone within 15 seconds of saving; after that it is permanent and cannot be edited or deleted by anyone. Use <i>Correct</i> to add a correction, which strikes through the original and references it. Times come from the clock of the device used.</p>
+ <p class="note" style="max-width:90ch">Signed records show the authenticated operator and server time. The standalone preview uses device time. Use <i>Correct</i> to keep the original visible and add a linked correction. Standalone records are stored in this browser and can be erased or replaced by a restore.</p>
 </section>
 </main>
 </div></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><p id="toastP"></p><button id="undo" type="button">Undo</button><button id="tClose" type="button">Dismiss</button></div>
 
+<dialog id="timerPopup" class="form"><div class="dhead"><b>Quick tools</b><button class="ghost" id="timerBack">Back to work</button></div><div id="timerMount"></div><button class="ghost" id="allTools">All tools</button></dialog>
+<dialog id="flaskChoice" class="form"><h2 id="choiceTitle"></h2><div id="choiceInfo" class="note"></div><div id="choiceButtons"></div><button class="ghost" id="choiceCancel">Cancel</button></dialog>
 <dialog id="sh" class="form"><form method="dialog" id="shF"><div class="shh"><div><h2 id="shT"></h2><div class="note" id="shCtx"></div></div><div class="stamp"><span>Time recorded</span><b class="mono" id="shTime"></b><span id="shOp"></span></div></div>
- <div class="fg" id="shBody"></div><div class="out" id="shOut"></div>
+ <button type="button" class="ghost" data-timers>Lab timers</button> <span id="formTimer" class="note"></span><div class="fg" id="shBody"></div><div class="out" id="shOut"></div>
  <div class="act"><button class="btn" value="ok">Sign and save</button><button class="ghost" value="skip" formnovalidate>Save without details</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div></form></dialog>
 <dialog id="cuD" class="form"><form method="dialog" id="cuF"><h2 id="cuH">New culture</h2>
  <div class="fg">
@@ -456,18 +688,19 @@ dialog h2{font-size:16px}
  <label class="f w"><span>Reason</span><input id="caW" required placeholder="e.g. Recount; moved to Box 4"></label></div><p class="note">The change is recorded as a signed entry.</p>
  <div class="act"><button class="btn" value="ok">Sign and save</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div></form></dialog>
 <dialog id="cfg" class="wide"><form method="dialog" id="cfgF"><h2>Lab settings</h2><p class="note">One item per line.</p>
- <div class="g3"><label><span class="lbl">Operators</span><textarea id="c_ops" rows="6"></textarea></label><label><span class="lbl">Extra project codes (01–20 are built in)</span><textarea id="c_pj" rows="6"></textarea></label><label><span class="lbl">Cell lines</span><textarea id="c_cl" rows="6"></textarea></label>
- <label><span class="lbl">Objectives</span><textarea id="c_obj" rows="6"></textarea></label><label><span class="lbl">Activities</span><textarea id="c_ac" rows="6"></textarea></label><label><span class="lbl">Equipment / instruments</span><textarea id="c_eq" rows="6"></textarea></label>
+ <div class="g3"><label><span class="lbl">Extra project codes (01–20 are built in)</span><textarea id="c_pj" rows="6"></textarea></label><label><span class="lbl">Cell lines</span><textarea id="c_cl" rows="6"></textarea></label>
+ <label><span class="lbl">Objectives</span><textarea id="c_obj" rows="6"></textarea></label><label><span class="lbl">Activities</span><textarea id="c_ac" rows="6"></textarea></label>
  <label><span class="lbl">Standard remarks</span><textarea id="c_ph" rows="6"></textarea></label><label><span class="lbl">Mycoplasma test interval (days)</span><input id="c_myco" inputmode="numeric"></label></div>
  <div class="act"><button class="btn" value="save">Save</button><button class="ghost" value="cancel" formnovalidate>Cancel</button><span class="note" id="cfgMsg"></span></div></form></dialog>
 <dialog id="aboutD" class="form about"><h2><span>Cell culture logbook <span class="s mono" id="abV"></span></span><button class="ghost sm" type="button" id="abX">Close</button></h2>
  <p class="note" id="abMode" style="margin:0"></p>
+ <section><h3>Sections and shortcuts</h3><div id="sectionGuide"></div></section>
  <section><h3>How to record</h3><ol>
-  <li>Select the operator at the top right. Every entry is signed with that name and the exact time.</li>
+  <li>On the local server, sign in with your own PIN. Sign out before switching operators.</li>
   <li>Register each culture once with <b>New culture</b>: project, batch, cell line, objective and Day. It then counts its own Day.</li>
   <li>Select the culture and tap the activity. Forms with calculations (count, passage, media, transduction, freeze) work out the numbers; select <b>Sign and save</b>.</li>
   <li>Type or dictate a remark before tapping an activity to attach it. Tick <b>Deviation</b> to flag the entry.</li>
-  <li>A mistake can be undone within 15 seconds. After that, use <b>Correct</b> in the Audit log: the original stays, struck through.</li>
+  <li>Use <b>Correct</b> in the Audit log to record a correction. The original stays visible.</li>
   <li><b>Projects</b> shows every timepoint of a project in one timeline, with growth curves and CSV export.</li>
   <li><b>Cell lines</b> is a reference library of common lines with their recommended medium and cell bank links, plus what the lab holds of each line.</li></ol></section>
  <section><h3>Keyboard</h3><p class="note" style="margin:0">On the Record screen, keys <kbd>1</kbd>–<kbd>0</kbd> open the first ten activities.</p></section>
@@ -479,23 +712,24 @@ dialog h2{font-size:16px}
  <div class="act"><button class="btn dang" value="ok">Replace all data</button><button class="ghost" value="cancel" formnovalidate>Cancel</button></div></form></dialog>
 <dialog id="csvD"><h2>CSV export</h2><textarea id="csvT" rows="10" readonly></textarea><div class="act"><button class="btn" id="csvC" type="button">Copy</button><button class="ghost" type="button" id="csvX">Close</button></div></dialog>
 
+<!-- AUTH -->
 <script>
 /* Standalone mode: when the page is opened outside Claude (for example from GitHub Pages or a file),
    provide the same small runtime the logbook uses, backed by this browser's localStorage. */
 window.__cclMakeLocal=()=>{
- const KEY='ccl.localdb',UID='local';let data={};try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch{data={}}
+ const auth=window.labAccess,KEY='ccl.localdb',UID=auth?.user.id||'local';let data=auth?.docs||{};if(!auth)try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch{data={}}
  const subs=new Set(),clone=v=>v==null?v:JSON.parse(JSON.stringify(v)),later=f=>setTimeout(f,0);
  const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){throw {code:'quota_exceeded',message:'Browser storage is full'}}};
  const fire=()=>later(()=>subs.forEach(f=>{try{f()}catch{}}));
- addEventListener('storage',e=>{if(e.key===KEY){try{data=JSON.parse(e.newValue)||{}}catch{}fire()}});
+ if(auth)auth.subscribe(d=>{data=d;fire()});else addEventListener('storage',e=>{if(e.key===KEY){try{data=JSON.parse(e.newValue)||{}}catch{}fire()}});
  const segs=p=>p.split('/').filter(Boolean),norm=p=>segs(p).join('/');
  const snap=p=>({id:segs(p).pop(),ref:doc(p),exists:p in data,data:()=>clone(data[p])});
  const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  function doc(path){const p=norm(path);return{id:segs(p).pop(),path:p,
   get:async()=>snap(p),
-  set:async v=>{const old=data[p];data[p]=clone(v);try{persist()}catch(e){if(old===undefined)delete data[p];else data[p]=old;throw e}fire()},
-  update:async v=>{if(!(p in data))throw {code:'not_found',message:'No such document'};const old=data[p];data[p]={...old,...clone(v)};try{persist()}catch(e){data[p]=old;throw e}fire()},
-  delete:async()=>{delete data[p];persist();fire()},
+  set:async v=>{if(auth)return auth.write(p,v);const old=data[p];data[p]=clone(v);try{persist()}catch(e){if(old===undefined)delete data[p];else data[p]=old;throw e}fire()},
+  update:async v=>{if(auth)return auth.write(p,{...data[p],...v});if(!(p in data))throw {code:'not_found',message:'No such document'};const old=data[p];data[p]={...old,...clone(v)};try{persist()}catch(e){data[p]=old;throw e}fire()},
+  delete:async()=>{if(auth)return auth.write(p,null);delete data[p];persist();fire()},
   onSnapshot(next){const f=()=>next(snap(p));subs.add(f);later(f);return()=>subs.delete(f)}}}
  function query(path,st={w:[],o:null,l:0}){const p=norm(path),n=segs(p).length+1;
   const run=()=>{let docs=Object.keys(data).filter(k=>k.startsWith(p+'/')&&segs(k).length===n).map(snap)
@@ -507,7 +741,8 @@ window.__cclMakeLocal=()=>{
    doc:id=>doc(p+'/'+(id||rid())),add:async v=>{const d=doc(p+'/'+rid());await d.set(v);return d}}}
  const db={doc,collection:query,
   __export:()=>clone(data),__import:obj=>{data=clone(obj);persist();fire()},__size:()=>{try{return (localStorage.getItem(KEY)||'').length}catch{return 0}}};
- const user={id:async()=>UID,can:async()=>true,canEdit:async()=>true,profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:''}]))};
+ if(auth){delete db.__import;delete db.__export}
+ const user={id:async()=>UID,can:async()=>true,canEdit:async()=>auth?auth.user.admin:true,profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:auth?.users.find(x=>x.id===i)?.name||''}]))};
  const downloads={save:async({filename,data:d,mimeType})=>{const b=d instanceof Blob?d:new Blob([d],{type:mimeType||'text/plain;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename||'download';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{saved:true}}};
  let dictation=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(SR){const H={p:new Set(),f:new Set(),s:new Set()};let rec=null,on=false;const emit=(k,v)=>H[k].forEach(f=>{try{f(v)}catch{}});
@@ -522,11 +757,15 @@ window.__cclMakeLocal=()=>{
 };
 </script>
 <script>
-{
-const RT=window.claude||(window.__cclLocal=true,window.__cclMakeLocal()),LOCAL=!!window.__cclLocal,VER='0.2.0',REPO='https://github.com/Khannos/cell-culture-lab-logbook-automation';
+(async function runLogbook(){
+const access=window.labAccess;if(document.documentElement.classList.contains('locked')&&!access){$('loginRoot').hidden=false;$('loginError').textContent='Login service unavailable. Reload this page.';return}if(access){document.documentElement.classList.add("locked");await access.ready}
+const RT=window.claude||(window.__cclLocal=true,window.__cclMakeLocal()),LOCAL=!access&&!!window.__cclLocal,VER='0.3.0',REPO='https://github.com/Khannos/cell-culture-lab-logbook-automation';
 // ---------- constants & helpers ----------
 const HS='Hood use – start',HE='Hood use – end',RM='Remark',CA='Cryo stock adjusted',CR='Culture registered',CC='Culture closed',CE='Culture details changed';
-const DEF={ops:[],pj:[],cl:[],mycoDays:30,
+// Operator names never live in this file. On the lab server they come from the signed-in session; elsewhere they are added in Admin.
+const roster=access?access.users.map(u=>u.name):[];
+const roleDefaults=access?access.users.filter(u=>u.role).map(u=>({kind:'ops',name:u.name,role:u.role,code:'',aliases:[]})):[];
+const DEF={ops:roster,rosterLoaded:true,directory:roleDefaults,layouts:[],pj:[],cl:[],mycoDays:30,
  ph:["Morphology normal","Confluence 70–80 %","Over-confluent","Medium acidic (yellow)","Floating cells observed","Aggregates observed","Low viability","Suspected contamination"],
  obj:["Cell culture maintenance","NK batch expansion","Transduction","Cryopreservation / banking","QC / assay","Other"],
  ac:[HS,"Seeding","Passage / split","Media change / feed","Cell count","Transduction","Harvest","Thaw","Freeze / cryostock","Incubator check","Mycoplasma test","Cleaning / UV","Other"],
@@ -566,7 +805,14 @@ let people=[],names={},live={},hist={},unsubs={},cur=ym(new Date()),loaded=false
 let cults=[],tasks=[],cryo=[],bDay=[],bUp=[],unB=null,lastB=null,gDone=store.get('gcal',[]);
 let sel={op:'',cu:'',eq:'',prj:'',...store.get('sel2',{})},eqFor=store.get('eqFor',{});
 let shared=store.get('shared',true);if(shared&&Date.now()-store.get('opAt',0)>30*60e3)sel.op='';
-const save=()=>store.set('sel2',sel);
+if(access){
+ sel={op:access.user.name,cu:'',eq:'',prj:''};shared=false;
+ $('shared').parentElement.hidden=true;
+ $('opD').querySelector('h2').textContent='My account';
+ $('opDl').innerHTML='<div><strong>'+esc(access.user.name)+'</strong><p>'+(access.user.admin?'Administrator':esc(access.user.role||'Operator'))+' · '+(access.user.verify?'Can review other operators':'Recording only')+'</p><button class="btn" type="button" id="changePin">Change PIN</button></div>';
+ $('changePin').onclick=()=>access.change();
+}
+const save=()=>{if(!access)store.set('sel2',sel)};
 
 // ---------- entries ----------
 function collect(...maps){const out=[];for(const mp of maps)for(const [uid,arr] of Object.entries(mp||{}))for(const e of arr||[])if(e&&e.id&&e.t)out.push({...e,u:uid});
@@ -577,7 +823,99 @@ let _K=null;const dirty=()=>{_K=null};
 const K=()=>_K||(_K=collect(live,hist));
 const E=()=>K().filter(e=>ym(new Date(e.t))===cur);
 const opOf=e=>e.op||names[e.u]||'Lab member';
-const opsList=()=>[...new Set([...cfg.ops,...K().map(e=>e.op).filter(Boolean)])];
+
+const normName=v=>v.trim().replace(/\s+/g,' ').toLowerCase();
+const directory=c=>c.directory||[];
+const profile=(c,k,name)=>directory(c).find(r=>r.kind===k&&r.name===name);
+const currentName=(k,v)=>directory(cfg).find(r=>r.kind===k&&r.aliases.includes(v))?.name||v;
+const opsList=()=>access?access.users.map(u=>u.name):[...new Set([...cfg.ops,...K().map(e=>e.op).filter(Boolean).map(v=>currentName('ops',v))])];
+function reservedName(c,k,v,except){
+ const names=[...c[k],...directory(c).filter(r=>r.kind===k&&r.name!==except).flatMap(r=>r.aliases)];
+ if(k==='ops')names.push(...opsList());
+ return names.some(n=>n!==except&&normName(n)===normName(v))
+}
+let masterKind='ops',editingName='',editingVersion='';
+function renderAdmin(){
+ $('masterDenied').hidden=canEdit;$('masterBody').hidden=!canEdit;if(!canEdit)return;
+ summary('admin',[['cells',opsList().length,'Operators'],['hood',cfg.eq.length,'Instruments'],['check',directory(cfg).filter(r=>r.code).length,'IDs assigned']]);
+ const op=masterKind==='ops',names=op?opsList():cfg.eq;
+ $('masterScope').textContent=access?'Activate operators individually. Interns cannot verify. All other operators can review another person’s work.':LOCAL?'Anyone using this browser can edit this directory. Back up your changes on the dashboard.':'These lists are shared with the lab.';
+ $('masterOps').setAttribute('aria-pressed',String(op));$('masterEq').setAttribute('aria-pressed',String(!op));
+ $('masterAdd').textContent=op?'＋ Add operator':'＋ Add instrument';
+ const query=normName($('masterSearch').value);
+ const rows=names.filter(n=>normName(n+' '+(profile(cfg,masterKind,n)?.code||'')).includes(query));
+ $('masterTitle').textContent=(op?'Operators':'Instruments')+' ('+rows.length+')';
+ setH($('masterRows'),rows.map(name=>{
+  const r=profile(cfg,masterKind,name),code=r?.code,account=op&&access?.users.find(u=>u.name===name);
+  const badge=account?(' · '+(account.admin?'Administrator':account.role==='Intern'?'Recording only':'Can verify')+' · '+(account.ready?'Active':'Pending activation')):'';
+  const invite=account&&!account.ready?buttonData('invite',name,'Issue code') : '';
+  return '<div class="drow"><div><b>'+esc(name)+'</b><small>'+(code?esc(code):op?'No employee ID':'No asset ID')+(r?.role?' · '+esc(r.role):'')+(r?.aliases.length?' · Previously '+esc(r.aliases.join(', ')):'')+badge+'</small></div>'+invite+'<button class="ghost" data-master-edit="'+esc(name)+'" aria-label="Edit '+esc(name)+'">Edit</button></div>'
+ }).join('')||'<p class="dmuted">'+(query?'No matches. Try another name or ID.':op?'Add your first operator to start recording sessions.':'Add an instrument to display it on the dashboard.')+'</p>')
+}
+function changeDirectory(kind){masterKind=kind;$('masterSearch').value='';renderAdmin()}
+$('masterOps').onclick=()=>changeDirectory('ops');
+$('masterEq').onclick=()=>changeDirectory('eq');
+$('masterSearch').oninput=renderAdmin;
+$('masterSettings').onclick=()=>$('cfgB').click();
+$('masterAdd').onclick=()=>openMaster('');
+$('masterRows').onclick=e=>{const i=e.target.closest('[data-invite]');if(i)return access.invite(i.dataset.invite);const b=e.target.closest('[data-master-edit]');if(b)openMaster(b.dataset.masterEdit)};
+$('masterCancel').onclick=()=>$('masterDialog').close();
+function openMaster(name){
+ if(!canEdit)return;
+ const op=masterKind==='ops',p=profile(cfg,masterKind,name);
+ $('roleWrap').hidden=!op;$('empRole').value=p?.role||'';
+ const layout=cfg.layouts?.find(l=>l.name===name);
+ for(const [id,count] of [['shelfCount',layout?.shelves||3],['slotCount',layout?.slots||4]]){
+  $(id).innerHTML=Array.from({length:24},(_,i)=>'<option>'+(i+1)+'</option>').join('');$(id).value=count
+ }
+ $('layoutWrap').hidden=op||!/incubator/i.test(name);
+ $('masterName').oninput=()=>{$('layoutWrap').hidden=op||!/incubator/i.test($('masterName').value)};
+ editingName=name;editingVersion=JSON.stringify(p);
+ $('masterHeading').textContent=(name?'Edit ':'Add ')+(op?'operator':'instrument');
+ $('masterNameLabel').textContent=op?'Full name':'Instrument name';
+ $('masterIdLabel').textContent=(op?'Employee ID':'Asset ID')+' (optional)';
+ $('masterName').value=name;$('masterCode').value=p?.code||'';$('masterError').textContent='';
+ $('masterHint').textContent=op?'Use a distinct name for each operator. Earlier entries keep the original name.':'Include “cabinet” or “incubator” in the name for the corresponding lab features. Earlier entries stay unchanged.';
+ $('masterDialog').showModal()
+}
+$('masterForm').onsubmit=async ev=>{
+ ev.preventDefault();if(!canEdit||!db||$('masterSubmit').disabled)return;
+ const k=masterKind,op=k==='ops',old=editingName,name=$('masterName').value.trim().replace(/\s+/g,' '),code=$('masterCode').value.trim();
+ const error=msg=>$('masterError').textContent=msg;
+ if(!name)return error('Enter a name.');
+ if(old&&name!==old){
+  if(op&&openWork().some(e=>currentName('ops',e.op)===old))return error('Finish open activities before renaming.');
+  if(!op&&flaskState().some(e=>e.move==='in'&&currentName('eq',e.q)===old))return error('Move the recorded flasks out before renaming this incubator.');
+  if([...activeUses().values()].some(e=>(op?e.op:e.q)===old))return error('End the active session before renaming.');
+  if(op&&tasks.some(t=>!t.done&&t.who===old))return error('Resolve open tasks before renaming this operator.');
+ }
+ $('masterSubmit').disabled=true;
+ let reason='';
+ try{
+  if(old&&old!==name){
+   const bookings=await db.collection('bookings').get();
+   if(bookings.docs.some(d=>{const b=d.data();return new Date(b.e)>new Date()&&(op?b.op:b.inst)===old}))return error('Resolve upcoming bookings before renaming.')
+  }
+  await patchCfg(c=>{
+   const reject=msg=>{reason=msg;throw Error(msg)};
+   const prev=profile(c,k,old);
+   if(old&&(JSON.stringify(prev)!==editingVersion||(!c[k].includes(old)&&(!op||!opsList().includes(old)))))reject('This record changed. Close and reopen it.');
+   if(reservedName(c,k,name,old))reject('That name is already in use or reserved by an earlier record.');
+   const rest=directory(c).filter(r=>r!==prev);
+   if(code&&rest.some(r=>r.kind===k&&normName(r.code)===normName(code)))reject('That ID is already in use.');
+   const aliases=[...new Set([...(prev?.aliases||[]),old].filter(n=>n&&n!==name))];
+   c.directory=[...rest,{kind:k,name,code,aliases,role:op?$('empRole').value:''}];
+   if(!op&&/incubator/i.test(name)){
+    const shelves=+$('shelfCount').value,slots=+$('slotCount').value;
+    if(flaskState().some(e=>{if(e.move!=='in'||currentName('eq',e.q)!==old)return false;const [i,j]=e.slot.match(/\d+/g).map(Number);return i>shelves||j>slots}))reject('That layout would hide occupied positions.');
+    c.layouts=[...(c.layouts||[]).filter(l=>l.name!==old&&l.name!==name),{name,shelves,slots}]
+   }
+   c[k]=c[k].includes(old)?c[k].map(n=>n===old?name:n):[...c[k],name]
+  });
+  $('masterDialog').close();changeDirectory(k);toast((op?'Operator':'Instrument')+' saved · '+esc(name))
+ }catch{error(reason||'Could not save. Check your connection and editor access.')}
+ finally{$('masterSubmit').disabled=false}
+};
 const pjList=()=>[...new Set([...PJS,...cfg.pj.filter(isPj).sort()])];
 const clList=()=>[...new Set([...cfg.cl,...cults.map(c=>c.cl),...K().map(e=>e.c)].filter(Boolean))];
 const incs=()=>cfg.eq.filter(x=>/incubator/i.test(x));
@@ -612,20 +950,22 @@ function det(e){const t=[],F=Number.isFinite;
  if(e.fl)t.push('<span class="tag b">Deviation</span>');
  if(e.am)t.push(`<span class="tag c">Correction of ${e.amNo?'#'+String(e.amNo).padStart(5,'0'):'entry'}</span> ${esc(e.why||'')}`);
  if(e.void)t.push(`<span class="tag">Corrected by #${String(e.byNo).padStart(5,'0')}</span>`);
+ if(e.work==='start')t.push('Timed activity started');
+ if(e.flask)t.push('<b>'+esc(e.flask)+'</b> · '+esc(e.slot||'')+(e.reason?' · '+esc(e.reason):''));
  if(e.n)t.push(`<div class="note">${esc(e.n)}</div>`);
  return t.join('')}
 const ctxTag=e=>e.b||e.cu?`<span class="tag o">${esc(e.b||cuName(cuById(e.cu))||'Culture')}${Number.isFinite(e.day)?' · D'+e.day:''}</span>`:'';
 
 // ---------- routing & clock ----------
-const VIEWS={record:'Record',projects:'Project files',lines:'Cell lines',overview:'Lab overview',booking:'Instrument booking',tools:'Tools and calculators',cryo:'Cryo stock',records:'Audit log'};let curView='record';
-function route(){let v=(location.hash||'#record').slice(1);if(v==='bench')v='record';if(!VIEWS[v])v='record';
+const VIEWS={logbook:'Lab logbook',flasks:'Incubator flasks',admin:'Admin',dashboard:'Dashboard',record:'Record',projects:'Project files',lines:'Cell lines',overview:'Lab overview',booking:'Instrument booking',tools:'Tools and calculators',cryo:'Cryo stock',records:'Audit log'};let curView='dashboard';
+function route(){let v=(location.hash||'#dashboard').slice(1);if(v==='bench')v='record';if(!VIEWS[v])v='record';
  for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);
  for(const a of document.querySelectorAll('.rail a'))a.toggleAttribute('aria-current',a.dataset.v===v),a.dataset.v===v&&a.setAttribute('aria-current','page');
- $('pgT').textContent=VIEWS[v];renderView(v)}
+ $('pgT').textContent=VIEWS[v];renderView(v);window.scrollTo(0,0);document.querySelector('.rail [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'})}
 addEventListener('hashchange',route);
 const go=v=>{if(location.hash==='#'+v)route();else location.hash='#'+v};
 const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)};
-function tick(){const d=new Date();setH($('clk'),`<span>${esc(fDw(d))} </span><b>${fT(d)}</b>`);
+function tick(){const d=new Date();if(curView==='dashboard'&&dashDate&&dashDate!==ymd(d))renderDashboard();setH($('clk'),`<span>${esc(fDw(d))} </span><b>${fT(d)}</b>`);
  for(const el of document.querySelectorAll('[data-since]'))el.textContent=dur(d-new Date(el.dataset.since));
  if(shared&&sel.op&&Date.now()-store.get('opAt',Date.now())>30*60e3){sel.op='';save();renderAll()}
  if(db&&ym(d)!==cur)watch();
@@ -648,17 +988,127 @@ async function resolveNames(){if(!user)return;const ids=[...new Set([...people,.
  try{const ps=await user.profiles(ids);for(const id of ids)names[id]=ps?.[id]?.name||''}catch{}renderAll()}
 
 // ---------- render dispatch ----------
-function renderView(v){curView=v;({record:renderRecord,projects:renderProjects,lines:renderLines,overview:renderOverview,booking:renderBooking,tools:renderTimers,cryo:renderCryo,records:renderRecords}[v]||renderRecord)()}
+function renderView(v){curView=v;({logbook:renderBook,flasks:renderFlasks,admin:renderAdmin,dashboard:renderDashboard,record:renderRecord,projects:renderProjects,lines:renderLines,overview:renderOverview,booking:renderBooking,tools:renderTimers,cryo:renderCryo,records:renderRecords}[v]||renderRecord)()}
 let rq=0;function renderAll(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;renderHeader();renderView(curView)})}
 function renderHeader(){$('opp').classList.toggle('none',!sel.op);$('oppName').textContent=sel.op||'Not signed in';renderTmini()}
 const optHTML=(list,c,none)=>(none!=null?`<option value="">${esc(none)}</option>`:'')+list.map(v=>`<option${v===c?' selected':''}>${esc(v)}</option>`).join('');
 const chipsHTML=(list,c,key,addLbl)=>list.map(v=>`<button type="button" class="chip" data-k="${key}" data-v="${esc(v)}" aria-pressed="${v===c}">${esc(v)}</button>`).join('')+(addLbl?`<button type="button" class="chip add" data-add="${key}">${addLbl}</button>`:'');
 
+// Section navigation and summaries use the same records as the lists below.
+function summary(view,items){
+ setH($(view+'Summary'),items.map(([icon,n,label])=>'<div><svg aria-hidden="true"><use href="#i-'+icon+'"/></svg><div><b>'+esc(String(n))+'</b><span>'+esc(label)+'</span></div></div>').join(''))
+}
+function workNav(view,links,extra=''){
+ const nav=document.createElement('nav');
+ nav.className='worknav';nav.setAttribute('aria-label',VIEWS[view]+' shortcuts');
+ nav.innerHTML=links.map(([target,icon,title])=>'<button type="button" data-jump="'+target+'"><svg aria-hidden="true"><use href="#i-'+icon+'"/></svg>'+title+'</button>').join('')+extra;
+ nav.onclick=e=>{
+  const id=e.target.closest('[data-jump]')?.dataset.jump;if(!id)return;
+  const el=$(id);(el.closest('.card')||el).scrollIntoView({block:'start'});
+  if(el.matches('input,textarea'))el.focus({preventScroll:true})
+ };
+ $('v-'+view).prepend(nav)
+}
+function resetFilters(ids,render){
+ for(const id of ids){const el=$(id);if(el.type==='checkbox')el.checked=false;else el.value=''}
+ render()
+}
+function resetLink(before,ids,render,label='Clear filters'){
+ const b=document.createElement('button');b.type='button';b.className='linkbtn';b.textContent=label;
+ b.onclick=()=>resetFilters(ids,render);$(before).append(b)
+}
+function initWorkspaces(){
+ $('browseSections').onclick=()=>{openAbout();$('sectionGuide').scrollIntoView({block:'start'})};
+ workNav('record',[['cuQ','flask','Cultures'],['tiles','grid','Activities'],['nt','pen','Remarks'],['feed','list','Entries'],['sHoods','hood','Lab status']]);
+ workNav('projects',[['pjQ','folder','Projects'],['pjCu','flask','Cultures'],['pjTl','list','Timeline']],'<label class="chk" style="margin:0"><input type="checkbox" id="pjUsed">With records or cultures</label>');
+ workNav('overview',[['ovCu','flask','Cultures'],['ovInc','check','Checks'],['tkT','cal','Reminders'],['ovDev','list','Deviations'],['ovOps','cells','Operators']]);
+ workNav('booking',[['bForm','pen','Book'],['tl','cal','Schedule'],['ups','list','Upcoming']],'<button type="button" id="bToday">Today</button>');
+ workNav('tools',[['tPresets','timer','Timers']],'<select id="toolPicker" aria-label="Jump to a tool"><option value="">Jump to a tool…</option></select>');
+ const panels=[...document.querySelectorAll('#v-tools .tools > .card')];
+ panels.forEach((el,i)=>$('toolPicker').add(new Option(el.querySelector('h2').firstChild.textContent.trim(),String(i))));
+ $('toolPicker').onchange=()=>{if($('toolPicker').value==='')return;const panel=panels[+$('toolPicker').value];panel.scrollIntoView({block:'start'});panel.tabIndex=-1;panel.focus({preventScroll:true});$('toolPicker').value=''};
+ $('pjUsed').onchange=renderProjects;
+ $('bToday').onclick=()=>{$('bDate').value=ymd(new Date());watchDay();$('bForm').scrollIntoView({block:'start'})};
+ $('bookingFind').oninput=renderUps;
+ for(const v of ['cryo','records','admin','booking']){
+  const strip=document.createElement('div');strip.className='ds';strip.id=v+'Summary';
+  if(v==='admin')$('masterBody').prepend(strip);else $('v-'+v).prepend(strip)
+ }
+ resetLink('pjReset',['pjFc','pjFa','pjFq','pjFd'],renderProjects);
+ resetLink('lineCount',['lnQ','lnF'],renderLines);
+ resetLink('stockCount',['cfQ','cfCl','cfEmpty'],renderCryo);
+ resetLink('auditCount',['fop','fpj','fa','fcl','fq','fdev','fEquipment'],renderRecords);
+ $('fEquipment').onchange=renderRecords;
+ $('exportMatches').onclick=()=>exportCSV(auditMatches,'filtered-log-'+($('mo').value||cur)+'.csv');
+ $('masterSearch').placeholder='Search by name or ID'
+}
+let auditMatches=[];
 // ---------- record view ----------
-function openSession(op){if(!op)return null;const l=K().filter(e=>(e.a===HS||e.a===HE)&&e.op===op&&!e.void).pop();return l&&l.a===HS&&Date.now()-new Date(l.t)<12*3600e3?l:null}
+const USE_START='Instrument use – start',USE_END='Instrument use – end';
+let dashFilter='All',dashDate='';
+function activeUses(){
+ const active=new Map();
+ for(const e of K()){
+  if(e.void||!e.q)continue;
+  if(e.a===HS||e.a===USE_START)active.set(e.q,e);
+  if(e.a===HE||e.a===USE_END){
+   const start=active.get(e.q);
+   if(start&&start.op===e.op&&(!e.sessionId||e.sessionId===start.id))active.delete(e.q)
+  }
+ }
+ return active
+}
+function openSession(op){return [...activeUses().values()].find(e=>e.a===HS&&e.op===op)||null}
+function recordUse(q,expected,instrument=true){
+ if(!needOp())return;
+ const start=activeUses().get(q),hood=isHood(q);
+ if(!q||start?.id!==expected||(start&&start.op!==sel.op))return toast('Session changed or in use by another operator.',true);
+ if(!start&&hood&&openSession(sel.op))return toast('End your current cabinet session first.',true);
+ const t=new Date(),x={q};
+ if(start){
+  x.sessionId=start.id;x.durationMs=t-new Date(start.t);
+  if(x.durationMs<0)return toast('Check the device clock before ending this session.',true);
+  if(instrument)x.n='Duration '+dur(Math.floor(+t/1000)*1000-Math.floor(Date.parse(start.t)/1000)*1000)
+ }
+ return log(hood?(start?HE:HS):(start?USE_END:USE_START),x,{cu:null,t,instrument})
+}
+function renderDashboard(){
+ const active=activeUses(),today=ymd(new Date());dashDate=today;
+ const entries=K().filter(e=>!e.void&&ymd(new Date(e.t))===today).reverse();
+ const instruments=[...new Set([...cfg.eq,...active.keys()])];
+ const due=incs().filter(q=>!incCheck(q));
+ const icon=(name,cls='')=>`<svg aria-hidden="true" class="${cls}"><use href="#i-${name}"/></svg>`;
+ const occupancy=flaskState().filter(e=>e.move==='in');
+ const cards=instruments.filter(q=>dashFilter==='All'||(dashFilter==='In use'?active.has(q)||occupancy.some(e=>currentName('eq',e.q)===q):!active.has(q))).map(q=>{
+  const start=active.get(q),other=start&&start.op!==sel.op;
+  if(incs().includes(q)&&!start){
+   const count=occupancy.filter(e=>currentName('eq',e.q)===q).length;
+   return '<article class="dcard"><div class="dtop">'+icon('therm','di')+'<span class="dtag">Shared</span></div><strong>'+esc(q)+'<small>'+count+' flask'+(count===1?'':'s')+' inside</small></strong><button class="btn" data-board="'+esc(q)+'">View flasks →</button></article>'
+  }
+  const type=isHood(q)?'hood':/incubator|bath/i.test(q)?'therm':/dewar/i.test(q)?'snow':/centrifuge/i.test(q)?'split':/counter/i.test(q)?'grid':'cells';
+  return `<article class="dcard ${start?'dactive':''}"><div class="dtop">${icon(type,'di')}<span class="dtag">${start?'In use':'Available'}</span></div>
+  <strong>${esc(q)}${profile(cfg,"eq",q)?.code?"<small>"+esc(profile(cfg,"eq",q).code)+"</small>":""}</strong>
+  ${start?'<div class="dmuted">'+esc(start.op)+' · <span data-since="'+esc(start.t)+'">'+dur(Date.now()-new Date(start.t))+'</span></div>':''}
+  <button class="btn" data-use="${esc(q)}" data-start="${esc(start?.id||'')}" ${other||!loaded||!db||!me||!canWrite?'disabled':''}>${other?'In use':start?'■  End session':'▷  Start session'}</button></article>`
+ }).join('');
+ const stats=[['hood',instruments.length-active.size,'Available'],['timer',new Set([...active.keys(),...occupancy.map(e=>currentName('eq',e.q))]).size,'In use'],['list',entries.length,'Entries today']];
+ setH($('v-dashboard'),`<div class="ds">${stats.map(([i,n,l])=>'<div>'+icon(i)+'<div><b>'+n+'</b><span>'+l+'</span></div></div>').join('')}</div>
+ <div class="dlayout"><div><div class="dhead"><div><h2>Instruments</h2><span class="dmuted">${LOCAL?'Based on sessions in this browser':'Based on logged sessions'}</span></div>
+ <div class="dfilter">${['All','Available','In use'].map(f=>'<button data-filter-use="'+f+'" aria-pressed="'+(dashFilter===f)+'">'+f+'</button>').join('')}</div></div>
+ <div class="dgrid">${cards||'<div class="dpanel">No matching instruments.</div>'}</div></div>
+ <aside class="dside"><div class="dpanel"><div class="dhead"><h2>Checks due today</h2><a href="#overview">Overview →</a></div>
+ ${due.map(q=>'<div class="drow"><b>'+esc(q)+'</b><button class="ghost" data-inc="'+esc(q)+'">Check</button></div>').join('')||'No outstanding incubator checks.'}</div>
+ <div class="dpanel"><div class="dhead"><h2>Today’s activity</h2><a href="#records">Audit log →</a></div>
+ ${entries.slice(0,7).map(e=>'<div class="drow"><div><b>'+esc(e.q||e.a)+'</b><small>'+(e.q?esc(e.a)+' · ':'')+esc(e.op)+'</small></div><time>'+fT(new Date(e.t))+'</time></div>').join('')||'<div class="drow dmuted">No entries yet. Start a session to see it here.</div>'}</div></aside></div>`)
+}
+$('v-dashboard').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.filterUse){dashFilter=b.dataset.filterUse;renderDashboard()}
+ if(b.dataset.use)recordUse(b.dataset.use,b.dataset.start||undefined)
+});
 function runningHoods(){return opsList().map(op=>openSession(op)).filter(Boolean)}
 function cuStatus(c){const f=lastOf(c,e=>KIND(e.a)==='media'),n=latestCount(c),out=[];if(f)out.push('Fed '+relT(f.t));if(n)out.push(sci(n.vc)+'/mL'+(Number.isFinite(n.via)?', '+n.via+' %':''));return out.join(' · ')||'No activity recorded'}
-let lastCuShown=null;function renderRecord(){
+let lastCuShown=null;function renderRecord(){renderQuickRecord();
  const pjs=[...new Set(cults.map(c=>c.pj).filter(Boolean))].sort(),fp=$('cuPj').value;setH($('cuPj'),optHTML(pjs,fp,'All projects'));$('cuPj').value=pjs.includes(fp)?fp:'';
  const q=$('cuQ').value.trim().toLowerCase(),showC=$('cuClosed').checked,p=$('cuPj').value;
  const list=cults.filter(c=>(showC||c.st!=='closed'||c.id===sel.cu)&&(!p||c.pj===p)&&(!q||[c.b,c.cl,c.pj,c.obj].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.st==='closed')-(b.st==='closed')||(b.at||'').localeCompare(a.at||''));
@@ -701,14 +1151,14 @@ function dueHTML(){const td=ymd(new Date()),out=[];
  for(const i of incs())if(!incCheck(i))out.push(`<div class="li"><span>${esc(i)}: not checked today</span><button class="ghost sm" type="button" data-inc="${esc(i)}">Check</button></div>`);
  for(const m of mycoStatus().filter(m=>m.state!=='ok'))out.push(`<div class="li"><span>Mycoplasma · ${esc(m.cl)}</span><span class="st ${m.state==='bad'?'b':'w'}">${esc(m.label)}</span></div>`);
  return out.join('')||'<div class="empty">Nothing due. All incubators checked.</div>'}
-function incCheck(i){const td=ymd(new Date());return K().filter(e=>KIND(e.a)==='inc'&&e.q===i&&!e.void&&ymd(new Date(e.t))===td).pop()}
+function incCheck(i){const td=ymd(new Date());return K().filter(e=>KIND(e.a)==='inc'&&currentName('eq',e.q)===i&&!e.void&&ymd(new Date(e.t))===td).pop()}
 function mycoStatus(){const iv=+cfg.mycoDays||30;return clList().map(cl=>{const l=K().filter(e=>KIND(e.a)==='myco'&&e.c===cl&&!e.void).pop();
  if(!l)return{cl,state:'warn',label:'No test recorded'};const ago=daysAgo(l.t);
  if(/pos/i.test(l.res||''))return{cl,state:'bad',label:'Positive '+fDs(new Date(l.t))};
  return{cl,state:ago>iv?'warn':'ok',label:(ago>iv?'Due · ':'')+(l.res||'Tested')+' '+fDs(new Date(l.t))}})}
 
 document.addEventListener('click',e=>{
- const k=e.target.closest('[data-k]');if(k){if(k.dataset.k==='op'){sel.op=k.dataset.v;store.set('opAt',Date.now());save();if($('opD').open)$('opD').close();renderAll()}return}
+ const k=e.target.closest('[data-k]');if(k){if(k.dataset.k==='op'&&!access){sel.op=k.dataset.v;store.set('opAt',Date.now());save();if($('opD').open)$('opD').close();renderAll()}return}
  const cu=e.target.closest('[data-cu]');if(cu){sel.cu=cu.dataset.cu;save();renderAll();return}
  const ad=e.target.closest('[data-add]');if(ad){openAdd(ad.dataset.add);return}
  const t=e.target.closest('.tile');if(t&&!t.disabled){tap(t.dataset.a);return}
@@ -727,20 +1177,31 @@ $('sEq').addEventListener('change',()=>{sel.eq=$('sEq').value;save();renderAll()
 ['cuQ'].forEach(id=>$(id).addEventListener('input',renderRecord));['cuPj','cuClosed'].forEach(id=>$(id).addEventListener('change',renderRecord));
 $('rmOnly').addEventListener('click',()=>{if(!$('nt').value.trim()){$('nt').focus();toast('Enter or dictate a remark first.',true);return}log(RM)});
 $('shared').checked=shared;$('shared').addEventListener('change',()=>{shared=$('shared').checked;store.set('shared',shared)});
-$('opp').addEventListener('click',()=>{setH($('opDl'),chipsHTML(opsList(),sel.op,'op','Add operator'));$('opD').showModal()});
+$('opp').addEventListener('click',()=>{if(!access)setH($('opDl'),chipsHTML(opsList(),sel.op,'op',canEdit?'Add operator':''));$('opD').showModal()});
 $('opDx').addEventListener('click',()=>$('opD').close());
 
 // ---------- add list items ----------
 let addKind='op';const ADD={op:['Add operator','Full name','ops'],pj:['Add project code','e.g. EOB/EXP/21','pj'],eq:['Add equipment','e.g. Biosafety cabinet 3','eq'],cl:['Add cell line','e.g. NK-92','cl']};
 function openAdd(k){addKind=k;$('addH').textContent=ADD[k][0];$('addI').value=k==='pj'?PRE:'';$('addI').placeholder=ADD[k][1];$('addN').textContent=k==='pj'?'EOB/EXP/01 to EOB/EXP/20 are already available. Enter the number of any other code.':'Added for everyone in the lab.';if($('opD').open)$('opD').close();$('addD').showModal()}
 $('addF').addEventListener('submit',async ev=>{if(ev.submitter?.value!=='ok')return;ev.preventDefault();let v=$('addI').value.trim().replace(/\s+/g,' ').slice(0,80);if(!v)return;
+ if(addKind==='op'){
+  if(!canEdit)return;
+  if(reservedName(cfg,'ops',v)){$('addN').textContent='That operator name is already in use or belongs to an earlier record.';return}
+ }
  if(addKind==='pj'){const m=v.match(/(\d+)\s*$/);if(!m||+m[1]<1||+m[1]>999){$('addN').textContent='Enter a number, for example 21. It is saved as EOB/EXP/21.';$('addI').focus();return}v=PRE+String(+m[1]).padStart(2,'0')}
  $('addD').close();const key=ADD[addKind][2];if(!cfg[key].includes(v))cfg={...cfg,[key]:[...cfg[key],v]};
- if(addKind==='op'){sel.op=v;store.set('opAt',Date.now());save()}
+ if(addKind==='op'&&!access){sel.op=v;store.set('opAt',Date.now());save()}
  if($('cuD').open){fillCu();if(addKind==='cl')$('nCl').value=v;if(addKind==='pj')$('nPj').value=v}
  renderAll();
  try{await patchCfg(c=>{const l=[...(c[key]||[])];if(!l.includes(v))l.push(v);c[key]=l})}catch{toast('Added on this device only; it could not be saved for the lab.',true)}});
-async function patchCfg(fn){const s=await db.doc('config/lab').get(),c={...DEF,...(s.exists?s.data():{})};fn(c);await db.doc('config/lab').set({ops:c.ops,pj:c.pj,cl:c.cl,obj:c.obj,ac:c.ac,eq:c.eq,ph:c.ph,mycoDays:c.mycoDays})}
+function withRoster(d){
+ if(d.rosterLoaded)return d;
+ const ops=[...(d.ops||[])],directory=[...(d.directory||[])];
+ for(const n of roster)if(!ops.some(v=>normName(v)===normName(n)))ops.push(n);
+ for(const r of roleDefaults)if(!directory.some(x=>x.kind==='ops'&&x.name===r.name))directory.push(r);
+ return {...d,ops,directory,rosterLoaded:true}
+}
+async function patchCfg(fn){const s=await db.doc('config/lab').get(),c={...DEF,...withRoster(s.exists?s.data():{})};fn(c);await db.doc('config/lab').set(c)}
 
 // ---------- cultures ----------
 let cuEdit=null;
@@ -762,14 +1223,17 @@ $('cuF').addEventListener('submit',async ev=>{if(ev.submitter?.value!=='ok')retu
  let d0='';if(dv){const t=new Date();t.setDate(t.getDate()-Number(dv));d0=ymd(t)}
  const data={pj,cl,b,obj,d0,p0,src};
  try{if(cuEdit){const ch=Object.entries(data).filter(([k,v])=>(cuEdit[k]||'')!==v).map(([k,v])=>`${({pj:'Project',cl:'Cell line',b:'Batch',obj:'Objective',d0:'Day 0',p0:'Passage at start',src:'Source'})[k]}: ${cuEdit[k]||'–'} → ${v||'–'}`);
-   $('cuD').close();if(!ch.length)return;await db.doc('cultures/'+cuEdit.id).update(data);await log(CE,{r:ch.join('; ')},{cu:{...cuEdit,...data}})}
+   $('cuD').close();if(!ch.length)return;if(!access)await db.doc('cultures/'+cuEdit.id).update(data);await log(CE,{r:ch.join('; ')},{cu:{...cuEdit,...data},mutation:{type:'edit',data}})}
   else{$('cuD').close();const c=await createCulture(data);if(c){sel.cu=c.id;save();go('record')}}
  }catch{toast('The culture could not be saved. Check the connection and try again.',true)}});
-async function createCulture(data){if(data.cl&&!cfg.cl.some(x=>sameLine(x,data.cl))){const v=data.cl;cfg={...cfg,cl:[...cfg.cl,v]};patchCfg(c=>{const l=[...(c.cl||[])];if(!l.some(x=>sameLine(x,v)))l.push(v);c.cl=l}).catch(()=>{})}
- const doc={...data,st:'active',op:sel.op,by:me,at:new Date().toISOString()};const ref=await db.collection('cultures').add(doc);const c={id:ref.id,...doc};
- cults=[...cults.filter(x=>x.id!==c.id),c];await log(CR,{r:[data.src,data.p0?'start at '+pP(data.p0):''].filter(Boolean).join('; ')},{cu:c});return c}
-async function closeCulture(c,why,comment){try{await db.doc('cultures/'+c.id).update({st:'closed',why,closedAt:new Date().toISOString(),closedBy:sel.op});
- if(comment)$('nt').value=comment;await log(CC,{r:why,...(why==='Contaminated'?{fl:1}:{})},{cu:c})}catch{toast('The culture could not be closed. Try again.',true)}}
+async function createCulture(data,quick=false){if(!access&&data.cl&&!cfg.cl.some(x=>sameLine(x,data.cl))){const v=data.cl;cfg={...cfg,cl:[...cfg.cl,v]};patchCfg(c=>{const l=[...(c.cl||[])];if(!l.some(x=>sameLine(x,v)))l.push(v);c.cl=l}).catch(()=>{})}
+ const doc={...data,st:'active',op:sel.op,by:me,at:new Date().toISOString()};const ref=access?{id:crypto.randomUUID()}:await db.collection('cultures').add(doc);const c={id:ref.id,...doc};
+ if(!access)cults=[...cults.filter(x=>x.id!==c.id),c];const recorded=await log(CR,{r:[data.src,data.p0?'start at '+pP(data.p0):''].filter(Boolean).join('; ')},{cu:c,instrument:quick,mutation:{type:'register',data}});if(recorded&&access)cults=[...cults.filter(x=>x.id!==c.id),c];if(!recorded&&!access)toast('Culture saved but registration log failed. Reconcile before using it.',true);return recorded?c:null}
+async function closeCulture(c,why,comment){if(!needOp()||busy||c.st==='closed')return;
+ const closedBy=sel.op,t=new Date();
+ if(!await log(CC,{r:why,reason:why,n:comment,...(why==='Contaminated'?{fl:1}:{})},{cu:c,t,instrument:true,mutation:{type:'close'}}))return;
+ if(access)return;
+ try{await db.doc('cultures/'+c.id).update({st:'closed',why,closedAt:t.toISOString(),closedBy})}catch{toast('Closure logged but culture status update failed. Reconcile before continuing.',true)}}
 $('clF').addEventListener('submit',ev=>{if(ev.submitter?.value!=='ok')return;ev.preventDefault();const c=curCu();$('clD').close();if(c)closeCulture(c,document.querySelector('input[name=clr]:checked').value,$('clW').value.trim())});
 
 // ---------- recording forms with built-in tools ----------
@@ -834,7 +1298,11 @@ let pend=null;
 function mkF(){const B=$('shBody');return{st:{},out:$('shOut'),q:s=>B.querySelector(s),v:id=>{const r=B.querySelector(`input[name=f_${id}]:checked`);if(r)return r.value;const el=B.querySelector(`[data-f="${id}"]`);return el?el.value.trim():''},n(id){return num(this.v(id))},c:id=>!!B.querySelector(`[data-f="${id}"]`)?.checked,set:(id,v)=>{const el=B.querySelector(`[data-f="${id}"]`);if(el)el.value=v}}}
 function shRefresh(){if(!pend)return;for(const s of $('shBody').querySelectorAll('[data-show]')){const [k,v]=s.dataset.show.split('=');s.hidden=v!=null?pend.F.v(k)!==v:!pend.F.c(k)}setH($('shOut'),SHEETS[pend.k].calc(pend.F,pend.c))}
 function tap(a,pre={}){if(!db||!me||!canWrite)return;if(!needOp())return;const k=KIND(a),c=LABONLY(a)?null:curCu();
- if(a===HS){const o=openSession(sel.op);if(o)log(HE,{q:o.q});else log(a);return}
+ if(a===HS){const o=openSession(sel.op);if(o){recordUse(o.q,o.id,false);return}
+  // Never guess the cabinet: use the chosen or last-used one if it is free, otherwise ask.
+  const busyQ=activeUses(),free=cfg.eq.filter(q=>isHood(q)&&!busyQ.has(q)),want=isHood(sel.eq)?sel.eq:eqFor[HS];
+  if(free.includes(want))recordUse(want,undefined,false);else if(!free.length)toast('No cabinet is free.',true);
+  else choose('Which cabinet?',busyQ.has(want)?want+' is in use by '+busyQ.get(want).op+'.':'Your choice is remembered on this device.',free,q=>recordUse(q,undefined,false));return}
  if(CK.has(k)&&(!c||c.st==='closed')){toast(c?'This culture is closed. Select an active culture.':'Select a culture first, or register one with New culture.',true);const l=$('culist');l.classList.remove('need');void l.offsetWidth;l.classList.add('need');return}
  if(!SHEETS[k]){log(a);return}
  pend={a,k,c,t:new Date(),F:mkF()};$('shT').textContent=a;$('shTime').textContent=fD(pend.t)+' '+fT(pend.t);$('shOp').textContent=sel.op;
@@ -848,7 +1316,7 @@ $('shF').addEventListener('submit',async ev=>{const v=ev.submitter?.value;if(v==
  if(nc){if(!nc.pj||!nc.cl){toast('To register a culture from the vial, select its project and cell line.',true);return}
   let d0='';if(/^-?\d+$/.test(nc.day||'')){const t=new Date();t.setDate(t.getDate()-Number(nc.day));d0=ymd(t)}
   const vial=cryo.find(s=>s.id===x.ref);
-  try{const c=await createCulture({pj:nc.pj,cl:nc.cl,b:nc.b,obj:nc.obj||cfg.obj[0],d0,p0:vial?.p||'',src:vial?`Thawed from cryo stock frozen ${fD(new Date(vial.t))}${vial.loc?', '+vial.loc:''}`:'Thawed vial'});sel.cu=c.id;save();await log(p.a,x,{t:p.t,kind:p.k,cu:c})}catch{toast('The culture could not be registered.',true)}return}
+  try{const c=await createCulture({pj:nc.pj,cl:nc.cl,b:nc.b,obj:nc.obj||cfg.obj[0],d0,p0:vial?.p||'',src:vial?`Thawed from cryo stock frozen ${fD(new Date(vial.t))}${vial.loc?', '+vial.loc:''}`:'Thawed vial'});if(!c)return;sel.cu=c.id;save();await log(p.a,x,{t:p.t,kind:p.k,cu:c})}catch{toast('The culture could not be registered.',true)}return}
  const ok=await log(p.a,x,{t:p.t,kind:p.k,cu:LABONLY(p.a)?null:p.c});
  if(ok&&closeAfter&&p.c)await closeCulture(p.c,'Harvested','')});
 
@@ -860,25 +1328,27 @@ async function log(a,x={},o={}){
  if(busy||!db||!me||!canWrite)return false;if(!needOp())return false;busy=true;
  const now=o.t||new Date(),day=ymd(now),c=o.cu!==undefined?o.cu:(LABONLY(a)?null:curCu());
  let q=x.q??sel.eq??'';if(a===HS&&!isHood(q))q=eqFor[HS]||cfg.eq.find(isHood)||q;
- const e={id:now.getTime().toString(36)+Math.random().toString(36).slice(2,6),t:now.toISOString(),a,op:sel.op,n:$('nt').value.trim()};
+ const e={id:now.getTime().toString(36)+Math.random().toString(36).slice(2,6),t:now.toISOString(),a,op:sel.op,n:o.instrument?'':$('nt').value.trim()};
  if(c){Object.assign(e,{cu:c.id,obj:c.obj,pj:c.pj,b:c.b,c:c.cl});const d=cuDay(c,now);if(d!=null)e.day=d}
  Object.assign(e,x);e.q=a===RM||[CR,CC,CE].includes(a)?'':q;
- if($('dev').checked)e.fl=1;
+ e.employeeId=profile(cfg,'ops',e.op)?.code||'';e.assetId=profile(cfg,'eq',e.q)?.code||'';
+ if(!o.instrument&&$('dev').checked)e.fl=1;
  if(KIND(a)==='passage'&&!e.p&&c){const n=nextP(c);if(n)e.p=n}
  if(o.am){e.am=o.am;e.why=o.why}
  for(const k of Object.keys(e))if(e[k]===''||e[k]==null)delete e[k];
  toast(`Saving… <b>${fT(now)}</b> · ${esc(a)}`);let ok=false;
  try{
+  if(access){Object.assign(e,await access.sign(e,o.mutation||(['freeze','thaw'].includes(o.kind)?{type:o.kind}:null)));ok=true}else{
   if(!people.includes(me))await db.doc(`log/${me}`).set({joined:now.toISOString()});
-  const ref=db.doc(`log/${me}/d/${day}`),s=await ref.get(),arr=s.exists?[...(s.data().e||[])]:[];arr.push(e);await ref.set({m:ym(now),e:arr});ok=true;
-  last={id:e.id,day,at:Date.now(),kind:o.kind,ref:e.ref};fresh=e.id;if(e.q)eqFor[a]=e.q;store.set('eqFor',eqFor);store.set('opAt',Date.now());
-  $('nt').value='';$('dev').checked=false;$('partial').textContent='';
-  if(o.kind==='freeze'&&Number.isFinite(e.vials)&&e.vials>0){try{await db.collection('cryo').add({cl:e.c||'',p:e.p||'',b:e.b||'',pj:e.pj||'',cu:e.cu||'',vials:e.vials,left:e.vials,cpv:e.cpv||null,loc:e.loc||'',t:e.t,op:e.op,by:me,eid:e.id});last.cryoAdd=true}catch{toast('Recorded, but the vials could not be added to cryo stock.',true)}}
-  if(o.kind==='thaw'&&e.ref){try{const r=db.doc('cryo/'+e.ref),cs=await r.get();if(cs.exists)await r.update({left:Math.max(0,(cs.data().left||0)-1)})}catch{toast('Recorded, but cryo stock could not be updated.',true)}}
+  const ref=db.doc(`log/${me}/d/${day}`),s=await ref.get(),arr=s.exists?[...(s.data().e||[])]:[];arr.push(e);await ref.set({m:ym(now),e:arr});ok=true}
+  last=e.work||e.flask||e.bookRef||[CR,CC,CE].includes(a)?null:{id:e.id,day,at:Date.now(),kind:o.kind,ref:e.ref};fresh=e.id;if(e.q)eqFor[a]=e.q;store.set('eqFor',eqFor);store.set('opAt',Date.now());
+  if(!o.instrument){$('nt').value='';$('dev').checked=false;$('partial').textContent=''}
+  if(!access&&o.kind==='freeze'&&Number.isFinite(e.vials)&&e.vials>0){try{await db.collection('cryo').add({cl:e.c||'',p:e.p||'',b:e.b||'',pj:e.pj||'',cu:e.cu||'',vials:e.vials,left:e.vials,cpv:e.cpv||null,loc:e.loc||'',t:e.t,op:e.op,by:me,eid:e.id});last.cryoAdd=true}catch{toast('Recorded, but the vials could not be added to cryo stock.',true)}}
+  if(!access&&o.kind==='thaw'&&e.ref){try{const r=db.doc('cryo/'+e.ref),cs=await r.get();if(cs.exists)await r.update({left:Math.max(0,(cs.data().left||0)-1)})}catch{toast('Recorded, but cryo stock could not be updated.',true)}}
   if(ym(now)!==cur)watch();
-  toast(`Recorded <b>${fD(now)} ${fT(now)}</b> · ${esc(a)}${c?' · '+esc(cuName(c)):''}${e.day!=null?' · D'+e.day:''}${e.p&&KIND(a)==='passage'?' · '+esc(pP(e.p)):''} · signed ${esc(sel.op)}`,false,!['Culture registered','Culture closed','Culture details changed'].includes(a));
+  toast(`Recorded <b>${fD(now)} ${fT(now)}</b> · ${esc(a)}${c?' · '+esc(cuName(c)):''}${e.day!=null?' · D'+e.day:''}${e.p&&KIND(a)==='passage'?' · '+esc(pP(e.p)):''} · operator ${esc(e.op)}`,false,!access&&!e.work&&!e.flask&&!e.bookRef&&!['Culture registered','Culture closed','Culture details changed'].includes(a));
  }catch(err){
-  if(err?.code==='invalid_argument'){canWrite=false;toast('Not saved. This account can view the logbook but not write to it. Ask the owner for Contributor access.',true)}
+  if(err?.access)toast(esc(err.message),true);else if(err?.code==='invalid_argument'){canWrite=false;toast('Not saved. This account can view the logbook but not write to it. Ask the owner for Contributor access.',true)}
   else if(err?.code==='quota_exceeded')toast('Not saved: storage is full. Export old records and contact the owner.',true);
   else toast('Not saved: connection problem. Try again.',true)}
  busy=false;renderAll();return ok}
@@ -918,7 +1388,13 @@ function pjStats(){const m={};for(const e of K()){const pj=pjOf(e);if(!pj)contin
 function renderProjects(){const st=pjStats(),all=[...new Set([...pjList(),...Object.keys(st),...cults.map(c=>c.pj).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
  if(!sel.prj||!all.includes(sel.prj))sel.prj=all.find(p=>st[p])||all[0];
  const q=$('pjQ').value.trim().toLowerCase();
- setH($('pjList'),all.filter(p=>!q||p.toLowerCase().includes(q)).map(p=>{const s=st[p],nc=cults.filter(c=>c.pj===p).length;return `<button type="button" data-pj="${esc(p)}" aria-pressed="${p===sel.prj}" class="${s||nc?'':'idle'}"><span class="code">${esc(p)}</span><span class="n">${s?s.n+' entries':nc?nc+' cultures':'No records'}</span></button>`}).join(''));
+ const matching=all.filter(p=>(!q||p.toLowerCase().includes(q))&&(!$('pjUsed').checked||st[p]||cults.some(c=>c.pj===p)));
+ if(matching.length&&!matching.includes(sel.prj))sel.prj=matching[0];
+ $('projectCount').textContent=matching.length+' of '+all.length;
+ $('pjList').nextElementSibling.hidden=matching.length>0;
+ setH($('pjList'),matching.map(p=>{const s=st[p],nc=cults.filter(c=>c.pj===p).length;return `<button type="button" data-pj="${esc(p)}" aria-pressed="${p===sel.prj}" class="${s||nc?'':'idle'}"><span class="code">${esc(p)}</span><span class="n">${s?s.n+' entries':nc?nc+' cultures':'No records'}</span></button>`}).join(''));
+ $('pjT').closest('.colc').hidden=!matching.length;
+ 
  const P=sel.prj,list=pjEntries(P),cu=cults.filter(c=>c.pj===P),s=st[P];
  $('pjT').textContent=P;$('pjSub').textContent=s?`${fD(new Date(list[0].t))} – ${fD(new Date(list[list.length-1].t))}${isPj(P)?'':' · code from earlier records'}`:'No records yet';
  const ops=new Set(list.map(opOf));
@@ -933,7 +1409,7 @@ function renderProjects(){const st=pjStats(),all=[...new Set([...pjList(),...Obj
  $('pjTlN').textContent=tl.length?tl.length+' entries':'';let lastD='',h='';
  for(const e of tl.slice(0,1500)){const d=new Date(e.t),k=ymd(d);if(k!==lastD){lastD=k;h+=`<tr class="dh"><td colspan="6">${esc(fDw(d))}</td></tr>`}
   h+=`<tr class="${e.void?'void':''}${e.fl?' dev':''}"><td class="tm">${fT(d)}</td><td class="tm">${Number.isFinite(e.day)?'D'+e.day:''}</td><td class="tm">${esc(e.b||cuName(cuById(e.cu))||'')}</td><td>${esc(e.a)}${e.q?`<div class="note">${esc(e.q)}</div>`:''}</td><td>${det(e)}</td><td class="sg"><span class="who">${esc(opOf(e))}</span></td></tr>`}
- setH($('pjTl'),h);$('pjTlE').style.display=tl.length?'none':'';
+ setH($('pjTl'),h);$('pjTlE').textContent=list.length?'No entries match these filters.':'No entries recorded for this project yet.';$('pjTlE').style.display=tl.length?'none':'';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pj]');if(b){sel.prj=b.dataset.pj;save();renderProjects()}});
 $('pjQ').addEventListener('input',renderProjects);$('pjFq').addEventListener('input',renderProjects);['pjFc','pjFa','pjFd'].forEach(id=>$(id).addEventListener('change',renderProjects));
@@ -942,8 +1418,8 @@ $('pjNewCu').addEventListener('click',()=>openCu());
 
 // ---------- overview ----------
 function renderOverview(){
- const td=ymd(new Date()),today=K().filter(e=>ymd(new Date(e.t))===td),act=cults.filter(c=>c.st!=='closed'),devs=E().filter(e=>e.fl&&!e.void),now=Date.now();
- const inUse=bUp.filter(b=>new Date(b.s)<=now&&new Date(b.e)>now).length,unchecked=incs().filter(i=>!incCheck(i)).length,myBad=mycoStatus().filter(m=>m.state!=='ok').length;
+ const td=ymd(new Date()),today=K().filter(e=>!e.void&&ymd(new Date(e.t))===td),act=cults.filter(c=>c.st!=='closed'),devs=E().filter(e=>e.fl&&!e.void),now=Date.now();
+ const inUse=new Set([...activeUses().keys(),...flaskState().filter(e=>e.move==="in").map(e=>currentName("eq",e.q))]).size,unchecked=incs().filter(i=>!incCheck(i)).length,myBad=mycoStatus().filter(m=>m.state!=='ok').length;
  setH($('kpis'),[[today.length,'Entries today'],[act.length,'Active cultures'],[runningHoods().length,'Cabinets in use'],[inUse,'Instruments in use'],[unchecked,'Incubators not checked today',unchecked>0],[myBad,'Mycoplasma due or positive',myBad>0],[devs.length,'Deviations this month',devs.length>0]].map(([n,l,a])=>`<div class="kpi${a?' alert':''}"><b>${n}</b><span>${l}</span></div>`).join(''));
  setH($('ovCu'),act.map(c=>{const l=lastOf(c,()=>true),n=latestCount(c),d=cuDay(c);return `<tr class="click" data-cu="${esc(c.id)}" data-goto="record"><td class="tm"><b>${esc(cuName(c))}</b></td><td class="tm">${esc(c.pj||'')}</td><td>${esc(c.cl||'')}</td><td>${esc(c.obj||'')}</td><td class="tm">${d!=null?'D'+d:'–'}</td><td>${l?esc(l.a)+`<div class="note">${esc(relT(l.t))} · ${esc(opOf(l))}</div>`:'–'}</td><td class="tm">${n?esc(sci(n.vc))+'/mL'+(Number.isFinite(n.via)?' · '+n.via+' %':''):'–'}</td></tr>`}).join(''));
  $('ovCuE').style.display=act.length?'none':'';
@@ -971,7 +1447,9 @@ function renderBooking(){const iv=$('bInst').value;setH($('bInst'),optHTML(cfg.e
  const ol=opsList(),ov=$('bOp').value;setH($('bOp'),optHTML(ol,'','Select operator'));$('bOp').value=ol.includes(ov)?ov:(ol.includes(sel.op)?sel.op:'');
  const pl=pjList(),pv=$('bPj').value,cp=curCu()?.pj;setH($('bPj'),optHTML(pl,'','No project'));$('bPj').value=pl.includes(pv)?pv:(pl.includes(cp)?cp:'');
  renderTimeline();renderUps()}
-function renderTimeline(){const d=$('bDate').value,isToday=d===ymd(new Date()),now=new Date();
+function renderTimeline(){
+ $('dayCaption').textContent=$('bDate').value;
+ if($('bookingSummary'))summary('booking',[['cal',bDay.length,'On selected date'],['hood',new Set(bDay.map(b=>b.inst)).size,'Instruments booked'],['list',bUp.filter(b=>new Date(b.e)>Date.now()).length,'Current & upcoming']]);const d=$('bDate').value,isToday=d===ymd(new Date()),now=new Date();
  let h=`<div class="tlh"><div></div><div>${Array.from({length:H1-H0},(_,i)=>i%2?'':`<span style="left:${i/(H1-H0)*100}%">${pad(H0+i)}:00</span>`).join('')}</div></div>`;
  const pv=$('bS').value&&$('bE').value?{inst:$('bInst').value,s:at(d,$('bS').value),e:at(d,$('bE').value)}:null;
  for(const inst of cfg.eq){h+=`<div class="tlr"><b title="${esc(inst)}">${esc(inst)}</b><div class="trk" data-inst="${esc(inst)}">`+bDay.filter(b=>b.inst===inst).map(b=>{const s=new Date(b.s),e=new Date(b.e),l=Math.max(0,frac(s)),r=Math.min(100,frac(e));if(r<=0||l>=100)return'';
@@ -1003,7 +1481,7 @@ const body=b=>[b.why,b.pj?'Project: '+b.pj:'','Operator: '+b.op,'Booked in the c
 const gUrl=b=>'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title(b))+'&dates='+utc(b.s)+'/'+utc(b.e)+'&details='+encodeURIComponent(body(b))+'&location='+encodeURIComponent(b.inst);
 const oUrl=b=>'https://outlook.office.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject='+encodeURIComponent(title(b))+'&startdt='+encodeURIComponent(b.s)+'&enddt='+encodeURIComponent(b.e)+'&location='+encodeURIComponent(b.inst)+'&body='+encodeURIComponent(body(b));
 function calHTML(b){const g=gDone.includes(b.id);return `${mcp?`<button class="ghost sm" type="button" data-g="${esc(b.id)}"${g?' disabled':''}>${g?'Added to Google Calendar':'Add to Google Calendar'}</button>`:''}<a class="ghost sm" href="${esc(gUrl(b))}" target="_blank" rel="noopener">Google link</a><a class="ghost sm" href="${esc(oUrl(b))}" target="_blank" rel="noopener">Outlook / Teams</a><button class="ghost sm" type="button" data-ics="${esc(b.id)}">.ics file</button>`}
-function renderUps(){const now=Date.now(),list=bUp.filter(b=>new Date(b.e)>now).slice(0,60);
+function renderUps(){const now=Date.now(),query=normName($('bookingFind').value),list=bUp.filter(b=>new Date(b.e)>now&&normName([b.inst,b.op,b.pj,b.why].join(' ')).includes(query));$('upsE').textContent=query?'No bookings match this search.':'No upcoming bookings.';
  setH($('ups'),list.map(b=>{const s=new Date(b.s),e=new Date(b.e);return `<tr><td class="tm">${esc(fDs(s))} ${hm(s)}–${hm(e)}</td><td>${esc(b.inst)}</td><td>${esc(b.op)}${b.pj?' <span class="tag o">'+esc(b.pj)+'</span>':''}</td><td>${esc(b.why||'')}</td><td><div class="cal">${calHTML(b)}${b.by===me||canEdit?`<button class="ghost sm dang" type="button" data-cancel="${esc(b.id)}">Cancel</button>`:''}</div></td></tr>`}).join(''));
  $('upsE').style.display=list.length?'none':''}
 const findB=id=>[...bUp,...bDay,...(lastB?[lastB]:[])].find(x=>x.id===id);
@@ -1026,7 +1504,17 @@ function startTimer(label,min){const ms=Math.round(min*60e3);if(!(ms>0))return;t
 function tickTimers(){let ch=false;for(const t of timers){if(!t.done&&!t.paused&&Date.now()>=t.end){t.done=true;ch=true;toast(`Timer finished: <b>${esc(t.label)}</b>`,false,false,true);beep();if(!alarmOn){alarmOn=true;alarmT=setInterval(()=>{if(alarmOn)beep()},4000)}}}
  if(ch){store.set('timers',timers);renderTimers();renderSide()}if(timers.length){renderTmini();for(const el of document.querySelectorAll('[data-tleft]')){const t=timers.find(x=>x.id===el.dataset.tleft);if(t)el.textContent=tleft(t)}}}
 const tleft=t=>{if(t.done)return 'Done';const ms=t.paused?t.left:t.end-Date.now(),s=Math.max(0,Math.ceil(ms/1000));return (s>=3600?Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60):Math.floor(s/60))+':'+pad(s%60)};
-function renderTmini(){setH($('tmini'),timers.map(t=>`<a class="tpill${t.done?' done':''}" href="#tools">${esc(t.label)} <span data-tleft="${esc(t.id)}">${tleft(t)}</span></a>`).join(''))}
+const timerPanel=$('tList').closest('.card'),timerHome=timerPanel.parentElement;
+document.addEventListener('click',e=>{
+ if(!e.target.closest('[data-timers]'))return;
+ e.preventDefault();renderTimers();$('timerMount').append(timerPanel);
+ $('allTools').hidden=$('sh').open;$('timerPopup').showModal()
+});
+$('timerBack').onclick=()=>$('timerPopup').close();
+$('timerPopup').onclose=()=>timerHome.prepend(timerPanel);
+$('allTools').onclick=()=>{$('timerPopup').close();go('tools')};
+function renderTmini(){
+ $('formTimer').textContent=timers.map(t=>t.label+' '+tleft(t)).join(' · ');setH($('tmini'),timers.map(t=>`<a class="tpill${t.done?' done':''}" data-timers href="#tools">${esc(t.label)} <span data-tleft="${esc(t.id)}">${tleft(t)}</span></a>`).join(''))}
 function renderTimerList(el,compact){setH(el,timers.map(t=>`<div class="${compact?'li':'tr'}${t.done?' done':''}"><span>${esc(t.label)}${compact?'':`<br><span class="note">${r2(t.ms/60e3)} min</span>`}</span><b data-tleft="${esc(t.id)}">${tleft(t)}</b>${compact?`<button class="ghost sm" type="button" data-tx="${esc(t.id)}">${t.done?'Dismiss':'Cancel'}</button>`:`<span class="cal">${t.done?'':`<button class="ghost sm" type="button" data-tpause="${esc(t.id)}">${t.paused?'Resume':'Pause'}</button>`}<button class="ghost sm" type="button" data-tx="${esc(t.id)}">${t.done?'Dismiss':'Cancel'}</button></span>`}</div>`).join('')||(compact?'':'<div class="empty">No timers running.</div>'))}
 function renderTimers(){setH($('tPresets'),PRESETS.map(([l,m])=>`<button type="button" class="chip" data-tp="${esc(l)}|${m}">${esc(l)} ${m} min</button>`).join(''));renderTimerList($('tList'),false)}
 document.addEventListener('click',e=>{const p=e.target.closest('[data-tp]');if(p){const [l,m]=p.dataset.tp.split('|');startTimer(l,+m);if($('sh').open){p.setAttribute('aria-pressed','true')}return}
@@ -1066,6 +1554,9 @@ drawP();
 function renderCryo(){const cl=$('cfCl').value,cls=[...new Set([...clList(),...cryo.map(c=>c.cl).filter(Boolean)])];setH($('cfCl'),optHTML(cls,cl,'All cell lines'));$('cfCl').value=cls.includes(cl)?cl:'';
  const q=$('cfQ').value.trim().toLowerCase(),showE=$('cfEmpty').checked,f=$('cfCl').value;
  const list=cryo.filter(c=>(showE||c.left>0)&&(!f||c.cl===f)&&(!q||[c.cl,c.p,c.b,c.loc,c.pj,c.op].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.cl||'').localeCompare(b.cl||'')||b.t.localeCompare(a.t));
+ summary('cryo',[['vial',list.reduce((n,c)=>n+Number(c.left||0),0),'Vials remaining'],['cells',new Set(list.map(c=>c.cl).filter(Boolean)).size,'Cell lines'],['snow',list.length,'Stock records']]);
+ if(!$('cE').dataset.initial)$('cE').dataset.initial=$('cE').textContent;
+ $('cE').textContent=cryo.length?'No stock matches. Clear filters or show empty records.':$('cE').dataset.initial;
  setH($('cRows'),list.map(c=>`<tr><td class="tm">${esc(fD(new Date(c.t)))}</td><td><b style="font-weight:600">${esc(c.cl||'–')}</b></td><td class="tm">${esc([c.b,c.p?pP(c.p):''].filter(Boolean).join(' · '))}</td><td class="r mono"><b style="color:${c.left===0?'var(--bad)':c.left<=2?'var(--warn)':'inherit'}">${c.left}</b> / ${c.vials}</td><td class="tm">${c.cpv?esc(sci(c.cpv)):''}</td><td>${esc(c.loc||'')}</td><td class="tm">${esc(c.pj||'')}</td><td>${esc(c.op||'')}</td><td><span class="cal">${c.left>0?`<button class="ghost sm" type="button" data-thaw="${esc(c.id)}">Thaw vial</button>`:''}<button class="ghost sm" type="button" data-cadj="${esc(c.id)}">Adjust</button></span></td></tr>`).join(''));
  $('cE').style.display=list.length?'none':''}
 ['cfCl','cfEmpty'].forEach(id=>$(id).addEventListener('change',renderCryo));$('cfQ').addEventListener('input',renderCryo);
@@ -1073,7 +1564,7 @@ let adjId=null;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-thaw]');if(t){go('record');tap(cfg.ac.find(a=>KIND(a)==='thaw')||'Thaw',{stock:t.dataset.thaw});return}
  const j=e.target.closest('[data-cadj]');if(j){const c=cryo.find(c=>c.id===j.dataset.cadj);if(!c||!needOp())return;adjId=c.id;$('caN').value=c.left;$('caL').value=c.loc||'';$('caW').value='';$('cAdj').showModal()}});
 $('cAdjF').addEventListener('submit',async ev=>{if(ev.submitter?.value!=='ok')return;ev.preventDefault();const c=cryo.find(c=>c.id===adjId),n=Math.max(0,Math.round(num($('caN').value))),loc=$('caL').value.trim(),why=$('caW').value.trim();if(!c||!Number.isFinite(n)||!why)return;$('cAdj').close();
- try{await db.doc('cryo/'+c.id).update({left:n,vials:Math.max(c.vials,n),loc});$('nt').value=why;log(CA,{c:c.cl,pj:c.pj,b:c.b,loc,r:`${c.left} → ${n} vials${loc!==(c.loc||'')?'; moved from '+(c.loc||'–'):''}`,ref:c.id},{cu:null})}catch{toast('The stock could not be adjusted.',true)}});
+ try{if(!access)await db.doc('cryo/'+c.id).update({left:n,vials:Math.max(c.vials,n),loc});$('nt').value=why;log(CA,{c:c.cl,pj:c.pj,b:c.b,loc,r:`${c.left} → ${n} vials${loc!==(c.loc||'')?'; moved from '+(c.loc||'–'):''}`,ref:c.id},{cu:null,mutation:{type:'adjust',left:n,expected:c.left}})}catch{toast('The stock could not be adjusted.',true)}});
 
 // ---------- audit log ----------
 $('mo').value=cur;$('mo').addEventListener('change',renderRecords);
@@ -1083,26 +1574,34 @@ function renderRecords(){const all=REC();
  opts($('fop'),'All operators',[...new Set(all.map(opOf))]);opts($('fpj'),'All projects',[...new Set(all.map(e=>e.pj).filter(Boolean))].sort());
  opts($('fa'),'All activities',[...new Set(all.map(e=>e.a))]);opts($('fcl'),'All cell lines',[...new Set(all.map(e=>e.c).filter(Boolean))].sort());
  const f={op:$('fop').value,pj:$('fpj').value,a:$('fa').value,cl:$('fcl').value,q:$('fq').value.trim().toLowerCase(),dev:$('fdev').checked};
- const list=all.filter(e=>(!f.op||opOf(e)===f.op)&&(!f.pj||e.pj===f.pj)&&(!f.a||e.a===f.a)&&(!f.cl||e.c===f.cl)&&(!f.dev||e.fl)&&(!f.q||JSON.stringify(e).toLowerCase().includes(f.q))).reverse();
+ opts($('fEquipment'),'All instruments',[...new Set(all.map(e=>e.q).filter(Boolean))].sort());
+ const instrument=$('fEquipment').value;
+ const list=all.filter(e=>(!instrument||instrument===e.q)&&(!f.op||opOf(e)===f.op)&&(!f.pj||e.pj===f.pj)&&(!f.a||e.a===f.a)&&(!f.cl||e.c===f.cl)&&(!f.dev||e.fl)&&(!f.q||JSON.stringify(e).toLowerCase().includes(f.q))).reverse();
+ auditMatches=list;
+ $('exportMatches').disabled=!list.length;$('exp').disabled=!all.length;
+ $('auditMatchesLabel').textContent=(list.length>800?'Showing newest 800 of ':'')+list.length+(list.length===1?' matching record':' matching records')+' · '+all.length+' in selected month';
+ summary('records',[['list',list.length,'Matches'],['cells',new Set(list.map(opOf)).size,'Operators'],['info',list.filter(e=>e.fl&&!e.void).length,'Deviations']]);
  setH($('rows'),list.slice(0,800).map(e=>{const d=new Date(e.t),acct=names[e.u];return `<tr class="${e.void?'void':''}${e.fl?' dev':''}${e.id===fresh?' fresh':''}"><td class="n">${recNo(e)}</td><td class="tm">${esc(fD(d))}</td><td class="tm">${esc(fT(d))}</td><td>${esc(e.a)}</td><td class="tm">${esc(e.b||cuName(cuById(e.cu))||'')}${Number.isFinite(e.day)?' · D'+e.day:''}${e.c?`<div class="note" style="font-family:'IBM Plex Sans',sans-serif">${esc(e.c)}</div>`:''}</td><td class="tm">${esc(e.pj||'')}</td><td>${esc(e.q||'')}</td><td>${det(e)}${e.u===me&&!e.void&&!e.am&&canWrite?` <button class="ghost sm" type="button" data-cor="${esc(e.id)}" data-no="${recNo(e)}">Correct</button>`:''}</td><td class="sg"><span class="who">${esc(opOf(e))}</span>${acct&&e.op&&acct!==e.op?`<div class="note">via ${esc(acct)}</div>`:''}</td></tr>`}).join(''));
  $('rE').style.display=list.length?'none':'';if(loaded)$('rE').textContent=all.length?'No entries match these filters.':'No entries in this month.'}
 ['fop','fpj','fa','fcl','fdev'].forEach(id=>$(id).addEventListener('change',renderRecords));$('fq').addEventListener('input',renderRecords);
 let corId=null;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cor]');if(!b)return;if(!needOp())return;corId=b.dataset.cor;$('corNo').textContent=b.dataset.no;$('corWhat').value='';$('corD').showModal()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cor]');if(!b)return;if(!needOp())return;corId=b.dataset.cor;$('corF').querySelector('p').textContent=K().some(x=>x.id===corId&&(x.flask||x.work||x.bookRef||x.a===CC))?'Adds a linked correction note and preserves the original event. Reconcile any status changes separately.':'A linked correction will mark the original entry as corrected.';$('corNo').textContent=b.dataset.no;$('corWhat').value='';$('corD').showModal()});
 $('corF').addEventListener('submit',ev=>{if(ev.submitter?.value!=='ok')return;ev.preventDefault();const why=$('corWhat').value.trim();if(!why)return;$('corD').close();const o=K().find(x=>x.id===corId);
+ if(o?.work||o?.bookRef||o?.a===CC){log('Linked correction note',{q:o.q||'',previous:o.id,n:why,r:'Correction to '+o.id},{cu:cuById(o.cu)||null,instrument:true});return}
+ if(o?.flask){log('Flask correction note',{q:o.q,flask:o.flask,slot:o.slot,previous:o.id,reason:why},{cu:cuById(o.cu),instrument:true});return}
  if(o)log(o.a,{q:o.q||'',c:o.c||'',pj:o.pj||'',b:o.b||'',...(Number.isFinite(o.day)?{day:o.day}:{})},{am:o.id,why,cu:cuById(o.cu)||null})});
-function csv(list){const rows=[['Record no.','Date','Time','ISO timestamp','Activity','Performed by','Project','Culture / batch','Cell line','Objective','Day','Equipment','Passage','Viable cells/mL','Viability %','Volume mL','Count method','Vessel','Vessels','Cells per vessel','Split','Temp °C','CO2 %','Water pan','Mycoplasma','Sample ID','Vials','Cells/vial','Location','MOI','Titre TU/mL','Vector volume mL','Supplement','Supplement final','Supplement volume mL','Lot','Destination','Reading / method','Remarks','Deviation','Correction of','Correction','Corrected by','Saved by account']];
- for(const e of list){const d=new Date(e.t);rows.push([recNo(e),fD(d),fT(d),e.t,e.a,opOf(e),e.pj,e.b||cuName(cuById(e.cu)),e.c,e.obj,e.day,e.q,e.p,e.vc,e.via,e.vol,e.meth,e.ves,e.nv,e.sd,e.sp,e.temp,e.co2,e.pan,e.res,e.sid,e.vials,e.cpv,e.loc,e.moi,e.tit,e.vv,e.sup,e.sf,e.sv,e.lot,e.dest,e.r,e.n,e.fl?'Yes':'',e.amNo?'#'+String(e.amNo).padStart(5,'0'):'',e.why,e.byNo?'#'+String(e.byNo).padStart(5,'0'):'',names[e.u]||''])}
+function csv(list){const rows=[['Record no.','Date','Time','ISO timestamp','Activity','Performed by','Project','Culture / batch','Cell line','Objective','Day','Equipment','Passage','Viable cells/mL','Viability %','Volume mL','Count method','Vessel','Vessels','Cells per vessel','Split','Temp °C','CO2 %','Water pan','Mycoplasma','Sample ID','Vials','Cells/vial','Location','MOI','Titre TU/mL','Vector volume mL','Supplement','Supplement final','Supplement volume mL','Lot','Destination','Reading / method','Remarks','Deviation','Correction of','Correction','Corrected by','Saved by account','Employee ID','Asset ID','Entry ID','Start entry ID','Duration (ms)','Flask ID','Position','Movement','Reason','Previous event','Logbook reference','Review action','Reviewed end event']];
+ for(const e of list){const d=new Date(e.t);rows.push([recNo(e),fD(d),fT(d),e.t,e.a,opOf(e),e.pj,e.b||cuName(cuById(e.cu)),e.c,e.obj,e.day,e.q,e.p,e.vc,e.via,e.vol,e.meth,e.ves,e.nv,e.sd,e.sp,e.temp,e.co2,e.pan,e.res,e.sid,e.vials,e.cpv,e.loc,e.moi,e.tit,e.vv,e.sup,e.sf,e.sv,e.lot,e.dest,e.r,e.n,e.fl?'Yes':'',e.amNo?'#'+String(e.amNo).padStart(5,'0'):'',e.why,e.byNo?'#'+String(e.byNo).padStart(5,'0'):'',names[e.u]||'',e.employeeId,e.assetId,e.id,e.sessionId,e.durationMs,e.flask,e.slot,e.move,e.reason,e.previous,e.bookRef,e.bookAction,e.reviewEnd])}
  return rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
 async function exportCSV(list,filename){const text=csv(list);try{const dl=await RT.use('downloads');if(dl){await dl.save({filename,data:text});return}}catch{}$('csvT').value=text;$('csvD').showModal()}
 $('exp').addEventListener('click',()=>exportCSV(REC(),`cell-culture-log-${$('mo').value||cur}.csv`));
 $('csvC').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('csvT').value);$('csvC').textContent='Copied'}catch{$('csvT').select()}});$('csvX').addEventListener('click',()=>$('csvD').close());
-const LK=['ops','pj','cl','obj','ac','eq','ph'];
+const LK=['pj','cl','obj','ac','ph'];
 $('cfgB').addEventListener('click',()=>{for(const k of LK)$('c_'+k).value=(cfg[k]||[]).join('\n');$('c_myco').value=cfg.mycoDays;$('cfgMsg').textContent='';$('cfg').showModal()});
 $('cfgF').addEventListener('submit',async ev=>{if(ev.submitter?.value!=='save')return;ev.preventDefault();const next={};
  for(const k of LK)next[k]=[...new Set($('c_'+k).value.split('\n').map(s=>s.trim().slice(0,80)).filter(Boolean))].slice(0,100);next.mycoDays=Math.max(1,Math.round(num($('c_myco').value))||30);
  if(!next.ac.length||!next.obj.length){$('cfgMsg').textContent='Keep at least one objective and one activity.';return}
- try{await db.doc('config/lab').set(next);$('cfg').close()}catch{$('cfgMsg').textContent='Not saved.'}});
+ try{await patchCfg(c=>Object.assign(c,next));$('cfg').close()}catch{$('cfgMsg').textContent='Not saved.'}});
 
 // ---------- cell line library (public reference data) ----------
 // [name, synonyms, species, origin, disease / type, growth (A adherent, S suspension), medium, atmosphere ('' = 5 % CO2, 'air'), ATCC no., note, primary]
@@ -1187,6 +1686,8 @@ function renderLines(){const rows=lineRows(),q=$('lnQ').value.trim().toLowerCase
  if(!lnPicked||!vis.some(x=>x.key===lnSel))lnSel=(vis.find(x=>x.lab)||vis[0]||rows.find(x=>x.key===lnSel)||rows.find(x=>x.lab)||rows[0]).key;
  $('lnN').textContent=`${rows.filter(x=>x.lab).length} in lab list · ${CL0.length} in library`;
  setH($('lnList'),vis.map(x=>{const r=x.ref,u=x.lab?lineUse(x.lab):null;return `<button type="button" data-ln="${esc(x.key)}" aria-pressed="${x.key===lnSel}"><span><span class="code">${esc(r?r.n:x.lab)}</span><span class="n" style="display:block">${esc(r?[r.sp!=='Human'?r.sp:'',r.d].filter(Boolean).join(' · '):'Lab line, not in the library')}</span></span><span class="n">${x.lab?(u.act.length?`<span class="badge ok">${u.act.length} active</span>`:'<span class="badge p">Lab</span>'):''}</span></button>`}).join('')||'<div class="empty">No cell lines match.</div>');
+ $('lineMatches').textContent=vis.length+(vis.length===1?' match':' matches');
+ if(!vis.length){setH($('lnDet'),'<div class="empty">No matching cell lines. Clear the filters to browse the library.</div>');return}
  const x=rows.find(x=>x.key===lnSel),r=x.ref,name=x.lab||r.n,u=lineUse(name),inLab=!!x.lab;
  const f2=(l,v,cls='')=>v?`<div><span class="cap">${l}</span><b class="${cls}">${v}</b></div>`:'';
  setH($('lnDet'),`<div class="ch"><div><span class="cap">${r?.pr?'Primary cells':'Cell line'}</span><div class="ttl">${esc(r?r.n:x.lab)}${inLab?'<span class="badge ok">In lab list</span>':''}</div>
@@ -1203,18 +1704,34 @@ function renderLines(){const rows=lineRows(),q=$('lnQ').value.trim().toLowerCase
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ln]');if(b){lnSel=b.dataset.ln;lnPicked=true;renderLines();if(innerWidth<900)$('lnDet').scrollIntoView({behavior:'smooth',block:'start'});return}
  const a=e.target.closest('[data-lnadd]');if(a){const v=a.dataset.lnadd;cfg={...cfg,cl:[...cfg.cl,v]};lnSel=v;lnPicked=true;renderAll();try{await patchCfg(c=>{const l=[...(c.cl||[])];if(!l.some(x=>sameLine(x,v)))l.push(v);c.cl=l});toast(`${esc(v)} added to the lab list.`)}catch{toast('Added on this device only; it could not be saved for the lab.',true)}return}
  const n=e.target.closest('[data-lncu]');if(n){openCu();fillCu(n.dataset.lncu);$('nCl').value=n.dataset.lncu;clHint()}
- const r=e.target.closest('[data-line]');if(r){const ref=clRef(r.dataset.line),rows=lineRows(),x=rows.find(x=>x.lab&&sameLine(x.lab,r.dataset.line))||rows.find(x=>x.ref===ref);if(x){lnSel=x.key;lnPicked=true}go('lines')}});
+ const r=e.target.closest('[data-line]');if(r){const ref=clRef(r.dataset.line),rows=lineRows(),x=rows.find(x=>x.lab&&sameLine(x.lab,r.dataset.line))||rows.find(x=>x.ref===ref);if(x){lnSel=x.key;lnPicked=true;$('lnQ').value='';$('lnF').value=''}go('lines')}});
 $('lnQ').addEventListener('input',renderLines);$('lnF').addEventListener('change',renderLines);
 function clHint(){const v=$('nCl').value,r=clRef(v);$('nClHint').textContent=r?`${r.g} · ${r.med} · ${r.atm}`:''}
 
 // ---------- about, backup, example data ----------
 $('verL').textContent='v'+VER;$('abV').textContent='Version '+VER+' · preliminary';$('abSrc').href=REPO;
-function openAbout(){$('abMode').innerHTML=LOCAL?'<b>Standalone preview.</b> Data is saved only in this browser on this device. It is not shared with colleagues and is lost if the browser data is cleared: back up regularly. For a shared lab logbook, open the app in Claude.':'Running in Claude: one shared logbook for everyone the owner gives access to. Each entry records the operator and the Claude account that saved it.';
+const guide={
+ dashboard:'Instrument availability, active sessions, checks due and recent activity',
+ logbook:'Activity, in and out times, operator, verification and remarks',
+ flasks:'Incubator positions, placement, removal, return, disposal and batch history',
+ record:'Culture selection, activity log, remarks, recent entries, timers and lab tasks',
+ projects:'Project directory, summaries, cultures, growth charts, timeline and CSV export',
+ lines:'Library, lab list, reference details, related cultures and stock',
+ overview:'Lab totals, active cultures, checks, reminders, deviations and operator activity',
+ booking:'New booking, daily schedule, upcoming reservations and calendar links',
+ tools:'Timers, calculators and vessel reference',
+ cryo:'Inventory, locations, vial counts and adjustments',
+ admin:'Operators, instruments, employee and asset IDs, lab settings',
+ records:'Monthly records, filters, deviations, corrections and CSV exports'
+};
+function openAbout(){
+ setH($('sectionGuide'),Object.entries(guide).filter(([k])=>k!=='admin'||canEdit).map(([k,v])=>'<a href="#'+k+'"><b>'+VIEWS[k]+'</b><small>'+v+'</small></a>').join(''));
+ $('sectionGuide').onclick=e=>{if(e.target.closest('a'))$('aboutD').close()};$('abMode').innerHTML=access?'Local server · personal PIN required. Sign out before another operator uses this device.':LOCAL?'<b>Standalone preview.</b> Data is saved only in this browser on this device. It is not shared with colleagues and is lost if the browser data is cleared: back up regularly. For a shared lab logbook, open the app in Claude.':'Running in Claude: one shared logbook for everyone the owner gives access to. Each entry records the operator and the Claude account that saved it.';
  $('abCfg').hidden=!canEdit;$('abLocal').hidden=!LOCAL;$('abEx').hidden=!LOCAL||!isEmptyLocal();
  $('abSize').textContent=LOCAL&&db?.__size?`Storage used in this browser: ${r1(db.__size()/1024)} KB of about 5 000 KB.`:'';$('abErase').dataset.sure='';$('abErase').textContent='Erase data on this device';$('aboutD').showModal()}
 $('aboutB').addEventListener('click',openAbout);$('abX').addEventListener('click',()=>$('aboutD').close());
 $('abCfg').addEventListener('click',()=>{$('aboutD').close();$('cfgB').click()});
-const isEmptyLocal=()=>!!db?.__export&&!Object.keys(db.__export()).some(k=>k.startsWith('log/')||k.startsWith('cultures/'));
+const isEmptyLocal=()=>!!db?.__export&&!Object.keys(db.__export()).some(k=>k==='config/lab'||k.startsWith('log/')||k.startsWith('cultures/'));
 document.addEventListener('click',async e=>{
  if(e.target.closest('[data-backup]')){if(!db?.__export)return;const out={app:'cell-culture-logbook',version:VER,exported:new Date().toISOString(),data:db.__export()};
   try{await (await RT.use('downloads')).save({filename:`cell-culture-logbook-backup-${ymd(new Date())}.json`,data:JSON.stringify(out,null,1),mimeType:'application/json'});toast('Backup saved to your downloads.')}catch{toast('The backup could not be saved.',true)}return}
@@ -1228,7 +1745,7 @@ $('abEx').addEventListener('click',()=>{$('aboutD').close();loadExample()});$('l
 async function loadExample(){if(!LOCAL||!isEmptyLocal())return;const OPS=['Operator A','Operator B','Operator C'],now=new Date();
  const at=(d,h,m=0)=>{const t=new Date(now);t.setDate(t.getDate()-d);t.setHours(h,m,0,0);return t},ago=min=>new Date(now-min*60e3),days={};let n=0;
  const add=(t,e)=>{const k=ymd(t);(days[k]||(days[k]=[])).push({id:t.getTime().toString(36)+'x'+(n++).toString(36),t:t.toISOString(),...e})};
- await db.doc('config/lab').set({ops:OPS,pj:[],cl:['NK','Sw620','H441'],obj:DEF.obj,ac:DEF.ac,eq:DEF.eq,ph:DEF.ph,mycoDays:30});
+ await db.doc('config/lab').set({ops:[...roster,...OPS],directory:roleDefaults,rosterLoaded:true,pj:[],cl:['NK','Sw620','H441'],obj:DEF.obj,ac:DEF.ac,eq:DEF.eq,ph:DEF.ph,mycoDays:30});
  const c1={b:'EOB/EXP/00012',pj:'EOB/EXP/07',cl:'NK',obj:'NK batch expansion',d0:ymd(at(7,9)),p0:'',src:'Example: donor PBMC, isolated on Day 0',st:'active',op:OPS[0],by:'local',at:at(7,9).toISOString()};
  const c2={b:'EOB/EXP/00031',pj:'EOB/EXP/03',cl:'Sw620',obj:'Cell culture maintenance',d0:'',p0:'12',src:'Example: working bank vial',st:'active',op:OPS[1],by:'local',at:at(6,10).toISOString()};
  const ref1=await db.collection('cultures').add(c1),ref2=await db.collection('cultures').add(c2);
@@ -1254,19 +1771,240 @@ async function loadExample(){if(!LOCAL||!isEmptyLocal())return;const OPS=['Opera
  sel.op=OPS[0];sel.cu=ref1.id;store.set('opAt',Date.now());save();$('lmEx').hidden=true;go('record');toast('Example data loaded: two cultures in projects EOB/EXP/07 and EOB/EXP/03. Erase it from Help when you are done.')}
 
 // ---------- start ----------
-route();setInterval(tick,1000);tick();
+
+// The board is a projection of the signed-in operator's local event ledger.
+let boardInc='',returnId='',pendingChoice=null,flaskWriting=false;
+function flaskState(){
+ const latest=new Map();
+ for(const e of K())if(e.flask&&e.move&&!e.void)latest.set(e.flask,e);
+ return [...latest.values()]
+}
+function atTime(e){return fD(new Date(e.t))+' '+fT(new Date(e.t))}
+function buttonData(k,v,label,style='ghost'){
+ return '<button type="button" class="'+style+'" data-'+k+'="'+esc(v)+'">'+label+'</button>'
+}
+function choose(title,info,options,run){
+ $('choiceTitle').textContent=title;$('choiceInfo').textContent=info;
+ $('choiceButtons').innerHTML=options.map((v,i)=>buttonData('pick',String(i),esc(v),'btn')).join('');
+ pendingChoice=i=>run(options[i],i);$('flaskChoice').showModal()
+}
+$('choiceCancel').onclick=()=>$('flaskChoice').close();
+$('choiceButtons').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;$('flaskChoice').close();pendingChoice(+b.dataset.pick)};
+const timedWork=['Lab work','Documentation','Equipment inspection','Inventory check','Cleaning'];
+function openWork(){
+ const byId=new Map();
+ for(const e of K())if(e.work&&!e.void){
+  if(e.work==='start')byId.set(e.id,e);else byId.delete(e.sessionId)
+ }
+ return [...byId.values()]
+}
+function workButtons(){
+ const mine=openWork().filter(e=>currentName('ops',e.op)===sel.op);
+ const c=curCu(),ctx=c&&c.st!=='closed'?c:null;
+ return '<div class="cap" style="margin-top:10px">Timed activity · '+esc(ctx?cuName(ctx):'General lab')+'</div><div class="touchbar">'+
+ mine.map(e=>buttonData('finish-work',e.id,'Finish '+esc(e.a)+'<small>'+esc(e.b||'General lab')+' · <span data-since="'+esc(e.t)+'">'+dur(Date.now()-new Date(e.t))+'</span></small>','btn')).join('')+
+ timedWork.filter(a=>!mine.some(e=>e.a===a)).map(a=>buttonData('start-work',a,'▷ '+esc(a))).join('')+'</div>'
+}
+document.addEventListener('click',ev=>{
+ const d=ev.target.closest('button')?.dataset;
+ if(!d||(!d.startWork&&!d.finishWork)||busy||!needOp())return;
+ const mine=openWork().filter(e=>currentName('ops',e.op)===sel.op);
+ if(d.startWork){
+  if(!timedWork.includes(d.startWork)||mine.some(e=>e.a===d.startWork))return;
+  const c=curCu();
+  return log(d.startWork,{work:'start',q:''},{cu:c&&c.st!=='closed'?c:null,instrument:true})
+ }
+ const e=mine.find(e=>e.id===d.finishWork);if(!e)return;
+ const t=new Date(),durationMs=t-new Date(e.t);
+ if(durationMs<0)return toast('Check the device time.',true);
+ return log(e.a+' – end',{work:'end',q:'',durationMs,sessionId:e.id,r:'Duration '+dur(durationMs)},{cu:cuById(e.cu)||null,t,instrument:true})
+});
+function opButtons(){
+ if(access)return '<div class="note">Signed in · '+esc(access.user.name)+'</div>';
+ return '<div class="touchbar roster">'+opsList().map(n=>'<button type="button" class="ghost" data-k="op" data-v="'+esc(n)+'" aria-pressed="'+(n===sel.op)+'">'+esc(n)+'</button>').join('')+'</div>'
+}
+function cultureButtons(){
+ return '<div class="touchbar">'+cults.filter(c=>c.st!=='closed').map(c=>'<button class="ghost" data-cu="'+esc(c.id)+'" aria-pressed="'+(c.id===sel.cu)+'">'+esc(c.cl)+'<small>'+esc(cuName(c))+'</small></button>').join('')+'</div>'
+}
+function nextBatch(){
+ const used=new Set([...cults.map(c=>c.b),...K().map(e=>e.b)].filter(Boolean));
+ let n=1;while(used.has(normBatch(n)))n++;return normBatch(n)
+}
+function renderQuickRecord(){
+ const lines=[...new Set([...clList(),...CL0.map(r=>r.n)])];
+ setH($('quickRecord'),'<div class="dhead"><h2>Quick record</h2><div class="acts"><a class="ghost" href="#flasks">Flask locations</a><a class="ghost" href="#logbook">Logbook</a></div></div>'+
+ '<span class="cap">Operator · '+esc(sel.op||'Select your name')+'</span>'+opButtons()+
+ workButtons()+'<span class="cap">Active batches</span>'+(cults.some(c=>c.st!=='closed')?cultureButtons():'<div class="note">No active batches. Choose a cell line below to register one.</div>')+
+ '<details id="lineDirectory" '+($('lineDirectory')?.open?'open':'')+'><summary>Register from culture list · '+lines.length+' choices</summary><p class="note">Choose a line, then a project to register a new batch. No existing culture is assumed.</p><div id="lineQuick">'+lines.map(l=>buttonData('quick-line',l,esc(l))).join('')+'</div></details>')
+}
+function quickLine(line){
+ if(!needOp()||busy||!canWrite)return;
+ const b=nextBatch(),op=sel.op;
+ choose('Register '+line,'Select a project to record '+b+' for '+op+' today. Use New culture for a different batch ID or start date.',pjList(),async pj=>{
+  if(!loaded||busy||b!==nextBatch()||sel.op!==op)return toast('List changed. Select the culture again.',true);
+  try{
+   const c=await createCulture({cl:line,b,pj,obj:'',d0:ymd(new Date()),src:'',p0:''},true);
+   if(c){sel.cu=c.id;save();$('lineDirectory').open=false;renderAll()}
+  }catch{toast('Registration failed. Check the culture list before retrying.',true)}
+ })
+}
+function boardName(){if(!incs().includes(boardInc))boardInc=incs()[0]||'';return boardInc}
+function flaskLabel(e){return [e.flask,e.c,e.b||e.cu].filter(Boolean).join(' · ')}
+function flaskCard(e){
+ const inside=e.move==='in',closed=cuById(e.cu)?.st==='closed';
+ return '<article class="flaskCard"><strong>'+esc(flaskLabel(e))+'</strong><small>'+esc(e.pj||'')+(closed?' · Batch closed':'')+'</small><small>'+esc((inside?'In ':'Out of ')+e.q+' · '+e.slot)+'</small><small>'+esc(atTime(e)+' · '+e.op)+'</small><div class="acts">'+
+ (inside?buttonData('take',e.id,'Take out','btn'):closed?'':buttonData('return',e.id,'Return','btn'))+
+ buttonData('discard',e.id,'Discard','ghost dang')+buttonData('trace',e.flask,'History')+'</div></article>'
+}
+function renderFlasks(){
+ const q=boardName(),all=flaskState(),inside=all.filter(e=>e.move==='in'),out=all.filter(e=>e.move==='out');
+ const here=inside.filter(e=>currentName('eq',e.q)===q);
+ const back=out.find(e=>e.flask===returnId),c=back?cuById(back.cu):curCu(),valid=c&&c.st!=='closed';
+ const layout=cfg.layouts?.find(l=>l.name===q)||{shelves:3,slots:4};
+ let grid='';
+ for(let i=1;i<=layout.shelves;i++){
+  grid+='<div class="cap">Shelf '+i+'</div><div class="positions">';
+  for(let j=1;j<=layout.slots;j++){
+   const slot='Shelf '+i+' / '+j;
+   const at=here.filter(e=>e.slot===slot);
+   grid+=at.length?buttonData('trace',at[0].flask,'<b>'+j+' · '+esc(at[0].flask)+'</b><small>'+esc(at[0].c)+' · '+esc(at[0].b)+'</small><small>'+esc(at[0].op)+' · '+esc(fT(new Date(at[0].t)))+'</small>','ghost occupied'):buttonData('put',slot,j+' · '+(back?'Return':valid?'Place new':'Empty'))
+  }
+  grid+='</div>'
+ }
+ const timeline=K().filter(e=>e.flask||e.a===CC).slice(-20).reverse();
+ setH($('flaskBoard'),'<div class="dpanel"><div class="dhead"><h2>Shared incubators</h2><a href="#logbook">Logbook →</a></div>'+
+ '<span class="cap">Operator · '+esc(sel.op||'Select your name')+'</span>'+opButtons()+
+ '<span class="cap">Active batch</span>'+cultureButtons()+
+ '<div class="acts"><a class="ghost" href="#record">Register culture</a>'+(valid?buttonData('stop-batch',c.id,'Discontinue batch','ghost dang'):'')+'</div></div>'+
+ '<div class="touchbar">'+incs().map(n=>'<button class="ghost" aria-pressed="'+(n===q)+'" data-board="'+esc(n)+'">'+esc(n)+' · '+inside.filter(e=>currentName('eq',e.q)===n).length+' inside</button>').join('')+'</div>'+
+ (q?'<div class="card"><h2>'+esc(q)+'<span class="s">'+here.length+' inside · '+(layout.slots*layout.shelves)+' positions</span></h2>'+
+ '<div class="note">'+(cfg.layouts?.some(l=>l.name===q)?'':'Preview layout · confirm shelf and position counts in Admin. ')+
+ (back?'Returning '+esc(flaskLabel(back))+' · choose a vacant position. '+buttonData('cancel-return','1','Cancel return'):valid?'Tap a vacant position to log a NEW flask for '+esc(c.cl+' · '+cuName(c))+'.':'Select an active batch before placement.')+'</div>'+grid+'</div>':'<p>No incubators configured.</p>')+
+ '<div class="card"><h2>Inside this incubator · '+here.length+'</h2><div class="flaskGrid">'+(here.map(flaskCard).join('')||'No flasks logged here.')+'</div></div>'+
+ '<div class="card"><h2>Checked out · all incubators</h2><div class="flaskGrid">'+(out.map(flaskCard).join('')||'No flasks checked out.')+'</div></div>'+
+ '<div class="card"><h2>Recent movements and closures</h2>'+timeline.map(e=>'<div class="drow"><span><b>'+esc(e.a)+'</b> · '+esc(flaskLabel(e))+'<small>'+esc([e.q,e.slot,e.reason,e.op,atTime(e)].filter(Boolean).join(' · '))+'</small></span>'+(e.flask?buttonData('trace',e.flask,'History'):'')+'</div>').join('')+'</div>')
+}
+async function moveFlask(kind,prev,slot,reason){
+ if(!needOp()||busy||flaskWriting)return;
+ if(!loaded||!canWrite||!db)return toast('Wait for the writable log to load.',true);
+ const state=flaskState(),prior=prev&&state.find(e=>e.id===prev.id);
+ if(prev&&!prior||kind!=='in'&&!prior||prior&&(prior.move==='discard'||kind==='out'&&prior.move!=='in'||kind==='in'&&prior.move!=='out'))return toast('Flask status changed. Review the board.',true);
+ const c=prior?cuById(prior.cu):curCu(),q=kind==='in'?boardName():currentName('eq',prior.q);
+ if(!c||kind==='in'&&c.st==='closed')return toast('Select an active culture first.',true);
+ if(kind==='in'&&(!q||state.some(e=>e.move==='in'&&currentName('eq',e.q)===q&&e.slot===slot)))return toast('Position unavailable. Check the board.',true);
+ const flask=prior?.flask||'F-'+String(state.length+1).padStart(4,'0');
+ const action=kind==='discard'?'Flask discarded':kind==='out'?'Flask out':prior?'Flask returned':'Flask in';
+ flaskWriting=true;
+ try{
+  const ok=await log(action,{flask,move:kind,q,slot:slot||prior.slot,previous:prior?.id,reason:reason||''},{cu:c,instrument:true});
+  if(ok){returnId='';renderAll()}
+ }finally{flaskWriting=false}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.quickLine)return quickLine(d.quickLine);
+ if(d.board){boardInc=d.board;go('flasks');return}
+ if(d.cu!==undefined){returnId='';return}
+ if(d.cancelReturn){returnId='';renderFlasks();return}
+ if(d.trace){
+  const events=K().filter(x=>x.flask===d.trace).reverse();
+  choose(d.trace+' · History',events.map(x=>[atTime(x),x.a,x.c,x.b,x.q,x.slot,x.op,x.reason].filter(Boolean).join(' · ')).join('\n\n'),[],()=>{});return
+ }
+ if(d.stopBatch&&needOp()){
+  const c=cuById(d.stopBatch);if(!c||c.st==='closed')return;
+  choose('Discontinue '+cuName(c),c.cl+' · Choose a reason to close this batch. Flasks remain in their recorded positions until removed or discarded.',['Study ended','Batch discontinued','Quality issue'],reason=>closeCulture(c,'Discontinued · '+reason,''));return
+ }
+ if(d.put){
+  const old=returnId&&flaskState().find(x=>x.flask===returnId);
+  if(returnId&&!old)return;
+  return moveFlask('in',old,d.put)
+ }
+ if(!d.take&&!d.return&&!d.discard)return;
+ const old=flaskState().find(x=>x.id===(d.take||d.return||d.discard));if(!old||!needOp())return;
+ if(d.take)return moveFlask('out',old);
+ if(d.return){returnId=old.flask;sel.cu=old.cu;save();renderFlasks();$('flaskBoard').querySelector('.card').scrollIntoView();return}
+ choose('Discard '+old.flask,flaskLabel(old)+' · Select the reason to record disposal. This retires the flask ID.',['End of use','Batch discontinued','Quality issue'],reason=>moveFlask('discard',old,null,reason))
+});
+
+let bookFilter='All';
+function bookRows(){
+ const entries=K().filter(e=>!e.void),ends=new Map(),notes=new Map(),checks=new Map(),starts=new Map(),paired=new Set();
+ for(const e of entries){
+  if(e.bookRef){
+   if(e.bookAction==='verify')checks.set(e.bookRef,e);
+   else {checks.delete(e.bookRef);notes.set(e.bookRef,[...(notes.get(e.bookRef)||[]),e])}
+   continue
+  }
+  const key=JSON.stringify([e.q,e.op]);
+  if(e.a===HS||e.a===USE_START)starts.set(key,e.id);
+  const ref=e.work==='end'?e.sessionId:e.a===HE||e.a===USE_END?e.sessionId||starts.get(key):e.move==='out'||e.move==='discard'?e.previous:null;
+  if(ref){ends.set(ref,e);if(e.work==='end'||e.a===HE||e.a===USE_END){paired.add(e.id);starts.delete(key)}}
+ }
+ return entries.filter(e=>!e.bookRef&&!paired.has(e.id)).reverse().map(e=>{
+  const end=ends.get(e.id),session=e.work==='start'||e.a===HS||e.a===USE_START||e.move==='in';
+  const open=session&&!end;
+  return {e,end:session?end:null,open,check:checks.get(e.id),notes:notes.get(e.id)||[]}
+ })
+}
+function bookDescription(e){return [e.a,e.q,e.flask,e.slot,e.c,e.b,e.pj,e.reason,e.r===e.reason?'':e.r].filter(Boolean).join(' · ')}
+function renderBook(){
+ const rows=bookRows(),pending=rows.filter(r=>!r.open&&!r.check);
+ const filter=rows.filter(r=>bookFilter==='All'||(bookFilter==='Pending'?!r.open&&!r.check:bookFilter==='Open'?r.open:r.check));
+ const view=filter.slice(0,bookLimit);
+ setH($('bookBody'),'<div id="bookSummary" class="ds"></div><div class="card"><h2>Operator <span class="s">'+(access?'PIN required for each signature':'Local preview · unauthenticated')+'</span></h2>'+opButtons()+workButtons()+
+ '<p class="note">A different non-intern must verify each completed activity. A dash means no separate end time was recorded.</p></div>'+
+ '<div class="dhead" style="margin-top:14px"><div class="dfilter">'+['All','Open','Pending','Verified'].map(n=>'<button data-book-filter="'+n+'" aria-pressed="'+(bookFilter===n)+'">'+n+'</button>').join('')+'</div><a href="#records">Audit log →</a></div>'+
+ '<div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Activity description</th><th>In / event</th><th>Out</th><th>Operator</th><th>Verification</th><th>Remarks</th></tr></thead><tbody>'+
+ view.map(({e,end,open,check,notes})=>{
+  const date=fD(new Date(e.t)),out=end?(date!==fD(new Date(end.t))?fD(new Date(end.t))+' ':'')+fT(new Date(end.t)):open?'Open':'—';
+  const verify=check?'<b>'+esc(check.op)+'</b><small>'+esc(atTime(check))+'</small>':open?'Awaiting end':!access?.user.verify?'Pending review':e.actor===access.user.id||end?.actor===access.user.id?'Needs another operator':buttonData('verify',e.id,'Review');
+  return '<tr><td>'+esc(date)+'</td><td><b>'+esc(bookDescription(e))+'</b><small>'+esc(recNo(e))+'</small></td><td>'+fT(new Date(e.t))+'</td><td>'+esc(out)+'</td><td>'+esc(e.op)+(e.employeeId?'<small>'+esc(e.employeeId)+'</small>':'')+(end&&end.op!==e.op?'<small>Out · '+esc(end.op)+'</small>':'')+'</td><td>'+verify+'</td><td>'+esc([e.n,end?.n,...notes.map(n=>n.n+' · '+n.op+' · '+atTime(n))].filter(Boolean).join(' / '))+' '+buttonData('book-note',e.id,'+ Remark')+'</td></tr>'
+ }).join('')+'</tbody></table></div>'+(!view.length?'<div class="empty">No matching activities.</div>':'')+(view.length<filter.length?buttonData('more-book','1','Show more'):'')+'</div>');
+ summary('book',[['list',rows.length,'Activities'],['timer',rows.filter(r=>r.open).length,'Open'],['check',pending.length,'Pending review']])
+}
+let bookLimit=100;
+$('bookBody').onclick=ev=>{
+ const d=ev.target.closest('button')?.dataset;if(!d)return;
+ if(d.bookFilter){bookFilter=d.bookFilter;bookLimit=100;renderBook();return}
+ if(d.moreBook){bookLimit+=100;renderBook();return}
+ if(!d.verify&&!d.bookNote||!needOp())return;
+ const id=d.verify||d.bookNote,r=bookRows().find(r=>r.e.id===id);if(!r)return;
+ const {e,end}=r,op=sel.op;
+ const info=[bookDescription(e),atTime(e)+' · '+e.op,end&&atTime(end)+' · '+end.op,e.n,end?.n,...r.notes.map(n=>n.n+' · '+n.op)].filter(Boolean).join('\n');
+ const same=x=>x&&currentName('ops',x.op)===op;
+ if(d.verify&&!access?.user.verify)return toast('Verification requires an authorized account.',true);
+ if(d.verify&&(same(e)||same(end)))return toast('A different operator must review this entry.',true);
+ const write=(note,verify)=>{
+  const now=bookRows().find(x=>x.e.id===id);
+  if(!now||sel.op!==op||now.end?.id!==end?.id||now.notes.length!==r.notes.length||verify&&(now.open||now.check||same(e)||same(now.end)))return toast('Record changed. Open it again.',true);
+  return log(verify?'Activity verified':'Logbook remark',{bookRef:id,reviewVersion:r.notes.at(-1)?.id||'',bookAction:verify?'verify':'note',q:e.q||'',n:note,r:'Linked to '+id+(end?' / '+end.id:''),reviewEnd:end?.id},{cu:cuById(e.cu)||null,instrument:true})
+ };
+ if(d.verify)return choose('Review as '+op,info+'\nConfirm only if you have checked this activity. Your PIN will be required to verify.',['Confirm verification'],()=>write('',true));
+ choose('Add remark',info,['No issues observed','Follow-up required','See deviation record','Other remark'],v=>{
+  if(v==='Other remark'){choose('Add remark',info,['Save remark'],()=>{const note=$('choiceText').value.trim();if(note)write(note,false);else toast('Enter a remark first.',true)});$('choiceButtons').insertAdjacentHTML('afterbegin','<textarea id="choiceText" rows="3" maxlength="1000" aria-label="Remark" placeholder="Type the remark"></textarea>');$('choiceText').focus()}
+  else write(v,false)
+ })
+};
+
+initWorkspaces();route();setInterval(tick,1000);tick();
 (async()=>{
  try{[db,user]=await Promise.all([RT.use('db'),RT.use('user')])}catch{}
  if(!db){$('feedEmpty').textContent=$('rE').textContent='Sign in to Claude to use the logbook.';return}
+ if(access){$('abMode').textContent='PIN login enabled';$('exp').title='Export records without credentials'}
  if(LOCAL){$('lmode').hidden=false;$('lmEx').hidden=!isEmptyLocal()}
  try{me=user?await user.id():null}catch{}
  if((user?await user.can('data.write').catch(()=>null):null)===false){canWrite=false;toast('View only. Ask the owner for Contributor access to record entries.',true)}
- canEdit=!!(user&&await user.canEdit().catch(()=>false));$('cfgB').hidden=!canEdit;
+ canEdit=!!(user&&await user.canEdit().catch(()=>false));$('cfgB').hidden=!canEdit;$('adminNav').hidden=!canEdit;renderAll();
  RT.use('dictation').then(d=>{if(!d)return;dict=d;$('mic').hidden=false;d.onPartial(({text})=>{$('partial').textContent=text});
   d.onFinal(({text})=>{const t=$('nt');t.value=t.value?t.value+text:text.trimStart();$('partial').textContent=''});
   d.onState(({state})=>{const on=state!=='idle';$('mic').classList.toggle('on',on);$('mic').setAttribute('aria-label',on?'Stop dictation':'Dictate remark');if(!on)$('partial').textContent=''})}).catch(()=>{});
  RT.use('mcp').then(m=>{mcp=m;renderAll()}).catch(()=>{});
- db.doc('config/lab').onSnapshot(s=>{if(s.exists){const d=s.data(),L=k=>Array.isArray(d[k])?d[k]:DEF[k];cfg={ops:L('ops'),pj:L('pj'),cl:L('cl'),ph:L('ph'),obj:d.obj?.length?d.obj:DEF.obj,ac:d.ac?.length?d.ac:DEF.ac,eq:d.eq?.length?d.eq:DEF.eq,mycoDays:+d.mycoDays||30};dirty();renderAll()}},()=>{});
+ db.doc('config/lab').onSnapshot(s=>{if(s.exists){const d=withRoster(s.data()),L=k=>Array.isArray(d[k])?d[k]:DEF[k];cfg={layouts:L('layouts'),directory:Array.isArray(d.directory)?d.directory:[],ops:L('ops'),pj:L('pj'),cl:L('cl'),ph:L('ph'),obj:d.obj?.length?d.obj:DEF.obj,ac:d.ac?.length?d.ac:DEF.ac,eq:d.eq?.length?d.eq:DEF.eq,mycoDays:+d.mycoDays||30};
+ sel.op=currentName('ops',sel.op);sel.eq=currentName('eq',sel.eq);save();
+ for(const a of Object.keys(eqFor))eqFor[a]=currentName('eq',eqFor[a]);
+ store.set('eqFor',eqFor);
+ if(LOCAL)$('lmEx').hidden=true;
+ dirty();renderAll()}},()=>{});
  let first=true;db.collection('log').onSnapshot(s=>{const ids=s.docs.map(d=>d.id).sort(),ch=ids.join()!==people.join();people=ids;if(ch||first){first=false;watch();resolveNames()}},()=>{});
  const sod=new Date();sod.setHours(0,0,0,0);
  db.collection('bookings').where('s','>=',sod.toISOString()).orderBy('s').limit(300).onSnapshot(s=>{bUp=s.docs.map(x=>({id:x.id,...x.data()}));renderAll()},()=>{});
@@ -1275,7 +2013,7 @@ route();setInterval(tick,1000);tick();
  db.collection('cryo').limit(1000).onSnapshot(s=>{cryo=s.docs.map(x=>({id:x.id,...x.data()})).filter(c=>c.t);renderAll()},()=>{});
  watchDay();if(me)resolveNames();renderAll();
 })();
-}
+})();
 </script>
 </body>
 </html>

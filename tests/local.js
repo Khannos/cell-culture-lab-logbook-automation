@@ -5,7 +5,7 @@ const URL='http://localhost:8765/index.html';
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
 await p.route('https://fonts.googleapis.com/**',r=>r.fulfill({body:''}));
 const T=async(l,f)=>{try{console.log(l,await f())}catch(e){console.log(l,'FAIL',e.message.split('\n')[0])}};const W=ms=>p.waitForTimeout(ms||400);
-await p.goto(URL);await W(600);
+await p.goto(URL+'#record');await W(600);
 await T('banner:',async()=>!(await p.$eval('#lmode',e=>e.hidden))+' example btn '+!(await p.$eval('#lmEx',e=>e.hidden)));
 await p.click('#lmEx');await W(900);
 await T('toast:',()=>p.textContent('#toastP'));
@@ -32,5 +32,5 @@ await p.click('#exp');await W(300);
 // csv export in standalone triggers a download
 const [d2]=await Promise.all([p.waitForEvent('download'),p.click('#exp')]);console.log('csv:',d2.suggestedFilename());
 const m=await b.newPage({viewport:{width:390,height:844}});await m.route('https://fonts.googleapis.com/**',r=>r.fulfill({body:''}));m.on('pageerror',e=>errs.push('M:'+e.message));
-await m.goto(URL);await m.waitForTimeout(500);await m.click('#lmEx');await m.waitForTimeout(900);await m.screenshot({path:'shots/local-mobile.png'});
+await m.goto(URL+'#record');await m.waitForTimeout(500);await m.click('#lmEx');await m.waitForTimeout(900);await m.screenshot({path:'shots/local-mobile.png'});
 console.log('errors:',errs);await b.close()})();

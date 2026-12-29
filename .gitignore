@@ -4,3 +4,11 @@ tests/shots/
 .env.*
 *.log
 .DS_Store
+# Private lab data: never commit
+operators.json
+First-login.txt
+LabLogbook/
+backups/
+*.sqlite*
+*.csv
+*logbook-backup*.json

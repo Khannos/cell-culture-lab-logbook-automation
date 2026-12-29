@@ -6,7 +6,7 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.
 await p.addInitScript(stub);await p.route('https://fonts.googleapis.com/**',r=>r.fulfill({body:''}));
 const T=async(l,f)=>{try{console.log(l,await f())}catch(e){console.log(l,'FAIL',e.message.split('\n')[0])}};
 const W=ms=>p.waitForTimeout(ms||350),ok=async()=>{await p.click('#shF button[value=ok]');await W(450)};
-await p.goto(URL);await W(700);
+await p.goto(URL+'#record');await W(700);
 await T('lab feed:',()=>p.$$eval('#feed tr',r=>r.map(x=>x.innerText.replace(/\s+/g,' '))));
 await p.click('.tile[data-a="Media change"]');await W(200);await T('no op:',async()=>await p.textContent('#toastP')+' | dlg '+await p.$eval('#opD',d=>d.open));
 await p.click('#opDl [data-v="Operator B"]');await W(200);
@@ -45,7 +45,7 @@ await T('cultures list:',()=>p.$$eval('#culist .cu',r=>r.map(x=>x.innerText.repl
 // incubator out of range
 await p.click('#sDue [data-inc]');await W(200);await p.fill('[data-f=temp]','38.0');await p.fill('[data-f=co2]','5.0');await W(100);await T('inc out:',()=>p.textContent('#shOut'));await ok();
 // hood
-await p.click('.tile.hot');await W(400);await T('run tile:',()=>p.textContent('.tile.run'));await p.click('.tile.run');await W(400);
+await p.click('.tile.hot');await W(200);await T('cabinet choice:',()=>p.$$eval('#choiceButtons button',r=>r.map(x=>x.textContent)));await p.click('#choiceButtons [data-pick]');await W(400);await T('run tile:',()=>p.textContent('.tile.run'));await p.click('.tile.run');await W(400);
 // phrases + remark
 await p.click('[data-ph="Floating cells observed"]');await p.click('[data-ph="Suspected contamination"]');await T('phr:',async()=>await p.inputValue('#nt')+' | '+await p.isChecked('#dev'));
 // close culture 00345 contaminated
@@ -85,7 +85,7 @@ await T('db keys:',async()=>Object.keys(JSON.parse(await p.evaluate(()=>localSto
 // mobile
 const m=await b.newPage({viewport:{width:390,height:844}});await m.addInitScript(stub);await m.route('https://fonts.googleapis.com/**',r=>r.fulfill({body:''}));
 m.on('pageerror',e=>errs.push('M:'+e.message));
-await m.goto(URL);await m.waitForTimeout(600);await m.evaluate(()=>{localStorage.setItem('ccl.sel2',JSON.stringify({op:'Operator B'}));localStorage.setItem('ccl.opAt',Date.now())});
+await m.goto(URL+'#record');await m.waitForTimeout(600);await m.evaluate(()=>{localStorage.setItem('ccl.sel2',JSON.stringify({op:'Operator B'}));localStorage.setItem('ccl.opAt',Date.now())});
 await m.reload();await m.waitForTimeout(600);await m.screenshot({path:'shots/v5mob.png'});await m.screenshot({path:'shots/v5mobfull.png',fullPage:true});
 await m.goto(URL+'#projects');await m.waitForTimeout(500);await m.screenshot({path:'shots/v5mobpj.png',fullPage:true});
 console.log('errors:',errs);await b.close()})();

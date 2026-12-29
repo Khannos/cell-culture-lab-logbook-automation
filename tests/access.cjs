@@ -1,0 +1,47 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),make=require('../server.cjs');
+test('PIN enrollment, signatures and independent review',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'logbook-test-'));
+ assert.throws(()=>make(dir),/operators\.example\.json/);
+ fs.copyFileSync(path.join(__dirname,'../operators.example.json'),path.join(dir,'operators.json'));
+ const {api,sql,backup}=make(dir);
+ try{
+ const users=api('roster').users;
+ const admin=users.find(u=>u.admin),intern=users.find(u=>u.role==='Intern'),other=users.find(u=>!u.admin&&u.role==='Employee');
+ assert.equal(admin.name,'Operator A');assert.equal(users.length,4);
+ const pin=()=>String(require('node:crypto').randomInt(12000000,98000000));
+ const p=pin(),q=pin(),r=pin();
+ const t=api('enroll',{id:admin.id,code:fs.readFileSync(path.join(dir,'First-login.txt'),'utf8').trim(),pin:p}).token;
+ const enroll=(u,a)=>{const {code}=api('invite',{pin:p,id:u.id},t);return api('enroll',{id:u.id,code,pin:a}).token};
+ const it=enroll(intern,q),ot=enroll(other,r);
+ assert.throws(()=>api('login',{id:admin.id,pin:q}));
+ assert.throws(()=>api('invite',{pin:r,id:intern.id},ot));
+ const sign=(token,pin,entry)=>api('sign',{pin,entry},token).entry;
+ assert.throws(()=>sign(t,r,{a:'Example'}));
+ const e=sign(t,p,{a:'Example',op:other.name});
+ assert.equal(e.op,admin.name);
+ const review={a:'Activity verified',bookAction:'verify',bookRef:e.id};
+ assert.throws(()=>sign(t,p,review),/own work/);
+ assert.throws(()=>sign(it,q,review),/Interns/);
+ assert.equal(sign(ot,r,review).actor,other.id);
+ assert.throws(()=>sign(ot,r,review));
+ const st=sign(it,q,{a:'Documentation',work:'start'});
+ assert.throws(()=>sign(t,p,{...review,bookRef:st.id}),/Finish/);
+ const end=sign(it,q,{a:'Documentation – end',sessionId:st.id,work:'end'});
+ assert.equal(sign(t,p,{...review,bookRef:st.id,reviewEnd:end.id}).actor,admin.id);
+ assert.throws(()=>api('write',{key:'log/test',value:{}},ot));
+ const count=()=>sql.prepare('SELECT count(*) AS n FROM entries').get().n;
+ const before=count();
+ const reg={pin:p,entry:{a:'Culture registered',cu:'example',c:'Demo',pj:'Test',b:'T1'},mutation:{type:'register',data:{cl:'Demo',pj:'Test',b:'T1'}}};
+ assert.equal(api('sign',reg,t).docs['cultures/example'].op,admin.name);
+ assert.throws(()=>api('sign',reg,t));assert.equal(count(),before+1);
+ assert.throws(()=>api('write',{key:'cultures/example',value:{}},ot));
+ const config={ops:users.map(x=>x.name),directory:[{name:intern.name,kind:'ops',role:'Intern'}]};
+ assert.throws(()=>api('write',{key:'config/lab',value:config,pin:q},it));
+ api('write',{key:'config/lab',value:config,pin:p},t);
+ assert.equal(api('sync',{},it).user.verify,false);
+ api('logout',{},ot);assert.throws(()=>api('sync',{},ot));
+ assert.equal(api('login',{id:intern.id,pin:q}).user.verify,false);
+ assert.deepEqual(api('touch',{},api('login',{id:intern.id,pin:q}).token),{});
+ const copy=new (require('node:sqlite').DatabaseSync)(backup(),{readOnly:true});assert.equal(copy.prepare('SELECT count(*) AS n FROM entries').get().n,count());copy.close();
+ }finally{sql.close();fs.rmSync(dir,{recursive:true,force:true})}
+});
