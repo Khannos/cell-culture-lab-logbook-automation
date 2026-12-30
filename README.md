@@ -35,7 +35,7 @@ Project and batch codes, cell lines, instruments, activities and operators are s
 
 | | Web version | Lab server | Claude artifact |
 |---|---|---|---|
-| Good for | Trying it out | A lab evaluation on one computer | A small team that uses Claude |
+| Good for | Trying it out | A team evaluation, on one computer or across the lab network | A small team that uses Claude |
 | Data is kept | In that browser only | In a database on that computer | In the artifact's shared database |
 | Operator | A selected name | PIN sign-in, and the PIN again for each signature | A selected name |
 | Verification by a second person | No | Yes | No |
@@ -70,6 +70,15 @@ Needs [Node.js](https://nodejs.org) 22.13 or newer and no other packages.
 
 **Never put the data folder or its files in a repository.**
 
+### Share it across the lab
+
+`node server.cjs share` opens the logbook to the lab network at `https://<computer name>:8443`. Everyone works in the same logbook from their own browser, and colleagues' entries appear within seconds.
+
+- The connection is encrypted with a certificate made on that computer. Install `lab-certificate.crt` from the data folder as trusted on each computer. Never share `certificate.key`.
+- If colleagues use another name for the computer, add it: `node server.cjs share lab-pc.example.org`.
+- Allow port 8443 through the firewall for the lab network only. Do not open it to the internet. Ask your IT department first.
+- Two people cannot start the same instrument, book overlapping times or use the same flask position.
+
 How it works:
 
 - An operator can verify another person's completed activity, never their own. Anyone with "Intern" in their role cannot verify.
@@ -78,7 +87,8 @@ How it works:
 
 Known limits:
 
-- It accepts connections from its own computer only.
+- Without `share`, it accepts connections from its own computer only. With `share`, anyone on that network can see the operator names on the sign-in page, and five wrong PINs lock that person out for 15 minutes.
+- Only the person who started an instrument session can end it.
 - The database is not encrypted. Anyone with access to that computer account can read or change the file, so keep the account private and the disk encrypted.
 - Backups are one encrypted file per day for 30 days, on the same disk. Copy them elsewhere, and keep a copy of `backup.key` in a **different** safe place: without that key they cannot be opened. To restore into a new file: `node server.cjs restore <backup.enc> <backup.key> <new.sqlite>`.
 - There is no recovery if the administrator forgets their PIN.

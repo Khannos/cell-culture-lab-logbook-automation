@@ -1,7 +1,7 @@
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),https=require('node:https');
 const {DatabaseSync}=require('node:sqlite');
-const {randomBytes,randomUUID,scryptSync,timingSafeEqual,createHash,createCipheriv,createDecipheriv}=require('node:crypto');
+const {randomBytes,randomUUID,scryptSync,timingSafeEqual,createHash,createCipheriv,createDecipheriv,generateKeyPairSync,sign:signData,X509Certificate}=require('node:crypto');
 const issue=()=>randomBytes(24).toString('base64url');
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const derive=(pin,salt)=>scryptSync(pin,salt,32,{N:131072,r:8,p:1,maxmem:256*1024*1024});
@@ -11,7 +11,28 @@ function requireThat(ok,msg='Access denied.'){if(!ok)throw new Error(msg)}
 function seal(key,data){const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key,iv),body=Buffer.concat([c.update(data),c.final()]);return Buffer.concat([iv,c.getAuthTag(),body])}
 function unseal(key,box){const d=createDecipheriv('aes-256-gcm',key,box.subarray(0,12));d.setAuthTag(box.subarray(12,28));return Buffer.concat([d.update(box.subarray(28)),d.final()])}
 const readKey=file=>Buffer.from(fs.readFileSync(file,'utf8').trim(),'base64url');
-function makeService(folder,port=8765){
+// Shared mode: the names and addresses this computer answers to on the lab network.
+const hostNames=extra=>[os.hostname(),...extra,'localhost','127.0.0.1',...Object.values(os.networkInterfaces()).flat().filter(i=>i.family==='IPv4'&&!i.internal).map(i=>i.address)].map(n=>n.toLowerCase());
+// A self-signed certificate made on this computer, so the private key never leaves it. It is not a CA: it can only vouch for these names.
+function makeCertificate(names){
+ const der=(tag,...parts)=>{const b=Buffer.concat(parts),n=b.length;return Buffer.concat([Buffer.from([tag,...(n<128?[n]:n<256?[129,n]:[130,n>>8,n&255])]),b])};
+ const hex=s=>Buffer.from(s,'hex'),seq=(...p)=>der(48,...p),oid=s=>der(6,hex(s)),time=ms=>der(23,Buffer.from(new Date(ms).toISOString().replace(/^..|[-:T]|\.\d+/g,'')));
+ const {privateKey,publicKey}=generateKeyPairSync('ec',{namedCurve:'P-256'}),alg=seq(oid('2a8648ce3d040302'));
+ const who=seq(der(49,seq(oid('550403'),der(12,Buffer.from('Lab logbook '+names[0].slice(0,48))))));
+ const san=names.map(n=>/^[\d.]+$/.test(n)?der(0x87,Buffer.from(n.split('.').map(Number))):der(0x82,Buffer.from(n)));
+ const ext=(id,critical,value)=>seq(oid(id),...(critical?[hex('0101ff')]:[]),der(4,value));
+ const body=seq(der(0xa0,hex('020102')),der(2,Buffer.concat([Buffer.from([1]),randomBytes(15)])),alg,who,seq(time(Date.now()-86400000),time(Date.now()+800*86400000)),who,publicKey.export({type:'spki',format:'der'}),
+  der(0xa3,seq(ext('551d13',true,seq()),ext('551d0f',true,hex('03020780')),ext('551d25',false,seq(oid('2b06010505070301'))),ext('551d11',false,seq(...san)))));
+ const cert=seq(body,alg,der(3,Buffer.from([0]),signData('sha256',body,privateKey)));
+ return {key:privateKey.export({type:'pkcs8',format:'pem'}),cert:new X509Certificate(cert).toString()}
+}
+function certificate(folder,names){
+ const k=path.join(folder,'certificate.key'),c=path.join(folder,'lab-certificate.crt');
+ if(fs.existsSync(k)&&fs.existsSync(c)){const cert=fs.readFileSync(c,'utf8'),x=new X509Certificate(cert);if(Date.parse(x.validTo)>Date.now()&&x.checkHost(names[0]))return {key:fs.readFileSync(k,'utf8'),cert}}
+ const made=makeCertificate(names);fs.writeFileSync(k,made.key,{mode:0o600});fs.writeFileSync(c,made.cert);return made
+}
+// share: null = this computer only, over http. An array (extra host names) = the lab network, over https.
+function makeService(folder,port=8765,share=null){
  fs.mkdirSync(folder,{recursive:true,mode:0o700});
  const sql=new DatabaseSync(path.join(folder,'lab.sqlite'));
  sql.exec(`CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT UNIQUE COLLATE NOCASE,role TEXT,admin INTEGER,salt TEXT,hash BLOB,invite TEXT,expires INTEGER,failures INTEGER DEFAULT 0,locked INTEGER DEFAULT 0);
@@ -96,6 +117,10 @@ function makeService(folder,port=8765){
   for(const key of ['void','byNo','amNo','no','u','by','verified','verifiedBy','signature','admin','reviewer','actor','t','id','op','employeeId'])delete e[key];
   const all=records(),find=id=>all.find(x=>x.id===id),valid=id=>find(id)&&!all.some(x=>x.am===id);
   const lab=JSON.parse(get('SELECT body FROM docs WHERE key=?','config/lab')?.body||'{}');
+  if(!e.am&&['Hood use – start','Instrument use – start'].includes(e.a)){
+   const open=all.find(x=>x.q===e.q&&['Hood use – start','Instrument use – start'].includes(x.a)&&valid(x.id)&&!all.some(y=>y.sessionId===x.id&&valid(y.id)));
+   requireThat(!open,e.q+' is already in use by '+open?.op+'.')
+  }
   e.employeeId=lab.directory?.find(r=>r.kind==='ops'&&r.name===u.name)?.code||'';
   if(e.bookRef||e.bookAction||e.a==='Activity verified'){
    const target=find(e.bookRef);
@@ -171,7 +196,11 @@ function makeService(folder,port=8765){
   }
   const s=sessions.get(token);
   requireThat(s&&Date.now()-s.at<300000,'Session expired. Sign in again.');
-  const u=byId(s.id);s.at=Date.now();
+  const u=byId(s.id);
+  // Live updates for other people's work. Polling is not activity, so it must not keep the session open.
+  // shortcut: sends every record after a change, page it when the log reaches tens of thousands of entries.
+  if(action==='poll'){const rev=get('SELECT total_changes() AS n').n;return rev===b.rev?{rev}:{rev,docs:snapshot(),users:list(),user:profile(u)}}
+  s.at=Date.now();
   if(action==='touch')return {};
   if(action==='logout'){sessions.delete(token);audit(u.id,'Logout');return {}}
   if(action==='sync')return {docs:snapshot(),users:list(),user:profile(u)};
@@ -216,6 +245,10 @@ function makeService(folder,port=8765){
     requireThat(value===null||typeof value==='object'&&!Array.isArray(value));
     const by=JSON.parse(get('SELECT body FROM docs WHERE key=?',key)?.body||'{}').by;
     requireThat(key.startsWith('tasks/')||!by||by===u.id||u.admin,'Only the person who booked or the administrator can change this booking.');
+    if(value&&key.startsWith('bookings/')){
+     const clash=sql.prepare("SELECT key,body FROM docs WHERE key LIKE 'bookings/%'").all().filter(r=>r.key!==key).map(r=>JSON.parse(r.body)).find(x=>x.inst===value.inst&&x.s<value.e&&x.e>value.s);
+     requireThat(!clash,value.inst+' has just been booked by '+clash?.op+'. Choose another time.')
+    }
     if(value===null){run('DELETE FROM docs WHERE key=?',key)}
     else{
      const old=JSON.parse(get('SELECT body FROM docs WHERE key=?',key)?.body||'{}');
@@ -230,10 +263,10 @@ function makeService(folder,port=8765){
   }
   throw Error('Unknown request.')
  }
- const origin='http://127.0.0.1:'+port;
- const server=http.createServer(async(req,res)=>{
+ const handle=async(req,res)=>{
+  const host=String(req.headers.host).toLowerCase(),origin=(share?'https://':'http://')+host;
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','DENY');res.setHeader('X-Content-Type-Options','nosniff');
-  if(req.headers.host!==origin.slice(7)){res.writeHead(403);return res.end()}
+  if(!(share?hostNames(share):['127.0.0.1']).includes(host.slice(0,-(':'+port).length))||!host.endsWith(':'+port)){res.writeHead(403);return res.end()}
   if(req.method==='GET'&&['/','/index.html','/auth.js'].includes(req.url)){
    const js=req.url==='/auth.js';
    res.setHeader('Content-Type',js?'text/javascript; charset=utf-8':'text/html; charset=utf-8');
@@ -250,7 +283,8 @@ function makeService(folder,port=8765){
    let text='';req.setEncoding('utf8');for await(const chunk of req){text+=chunk;requireThat(text.length<250000)}
    const out=api(req.url.slice(5),JSON.parse(text),req.headers.authorization?.slice(7));res.end(JSON.stringify(out))
   }catch(err){res.writeHead(400);res.end(JSON.stringify({error:err.code?'Could not save the change.':err.message}))}
- });
+ };
+ const server=share?https.createServer({...certificate(folder,hostNames(share)),minVersion:'TLSv1.2'},handle):http.createServer(handle);
  return {server,api,sql,backup}
 }
 if(require.main===module&&process.argv[2]==='restore'){
@@ -259,11 +293,14 @@ if(require.main===module&&process.argv[2]==='restore'){
  try{fs.writeFileSync(out,unseal(readKey(key),fs.readFileSync(box)),{flag:'wx',mode:0o600});console.log('Restored to '+out)}
  catch(e){console.error('Not restored: '+(e.code==='EEXIST'?out+' already exists.':'wrong key, or the file is damaged or was changed.'));process.exitCode=1}
 }else if(require.main===module){
- const port=8765;
+ // node server.cjs                      this computer only
+ // node server.cjs share [other names]  everyone on the lab network, encrypted
+ const share=process.argv[2]==='share'?process.argv.slice(3):null,port=share?8443:8765;
  try{
-  const lab=makeService(process.env.LOGBOOK_DATA||path.join(process.env.LOCALAPPDATA||__dirname,'LabLogbook'),port);
+  const lab=makeService(process.env.LOGBOOK_DATA||path.join(process.env.LOCALAPPDATA||__dirname,'LabLogbook'),port,share);
   const save=()=>{try{lab.backup()}catch(e){console.error('Backup failed: '+e.message)}};
-  lab.server.listen(port,'127.0.0.1',()=>{console.log('Lab logbook listening on http://127.0.0.1:'+port);save();setInterval(save,3600000)})
+  lab.server.on('error',e=>{console.error(e.code==='EADDRINUSE'?'The logbook is already running on this computer.':e.message);process.exit(1)});
+  lab.server.listen(port,share?'0.0.0.0':'127.0.0.1',()=>{console.log(share?'Lab logbook is running. Colleagues open:\n'+hostNames(share).filter(n=>!['localhost','127.0.0.1'].includes(n)).map(n=>'  https://'+n+':'+port).join('\n'):'Lab logbook listening on http://127.0.0.1:'+port);save();setInterval(save,3600000)})
  }catch(e){console.error(e.message);process.exitCode=1}
 }
 module.exports=makeService;

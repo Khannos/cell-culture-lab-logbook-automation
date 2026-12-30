@@ -21,7 +21,8 @@ window.labAccess=(()=>{
   if(result.users)state.users=result.users;
   if(result.user)state.user=result.user;
   if(result.docs){state.docs=result.docs;notify(result.docs)}
-  if(token){clearTimeout(expiry);touched=Date.now();expiry=setTimeout(lock,300000)}
+  if(result.rev!=null)state.rev=result.rev;
+  if(token&&action!=='poll'){clearTimeout(expiry);touched=Date.now();expiry=setTimeout(lock,300000)}
   return result
  }
  // Lock after five idle minutes. Reloading would silence running lab timers, so while any exist the page stays loaded behind a cover.
@@ -75,7 +76,7 @@ window.labAccess=(()=>{
    const box=el('loginFields');box.replaceChildren();el('loginError').textContent='';
    el('loginContinue').disabled=!u;
    el('loginContinue').textContent=u&&!u.ready?'Activate and sign in':'Sign in';
-   el('loginHint').textContent=!u?'Select your name to continue.':u.ready?'Use your personal PIN.':u.admin?'First sign-in for '+u.name+'. Open %LOCALAPPDATA%\\LabLogbook\\First-login.txt and paste the one-time code below.':'Ask '+admin.name+' for your personal activation code, then choose your own PIN.';
+   el('loginHint').textContent=!u?'Select your name to continue.':u.ready?'Use your personal PIN.':u.admin?'First sign-in for '+u.name+'. On the lab computer, open First-login.txt in the logbook data folder and paste the one-time code below.':'Ask '+admin.name+' for your personal activation code, then choose your own PIN.';
    if(u&&!u.ready)box.append(field('One-time activation code','loginCode','code'));
    if(u)box.append(field(u.ready?'PIN':'Choose a PIN · 6–12 digits','loginPin'));
    if(u&&!u.ready)box.append(field('Repeat PIN','loginRepeat'));
@@ -96,7 +97,7 @@ window.labAccess=(()=>{
    }
   })
  }
- state.ready=start().catch(e=>{el('loginError').textContent='Login service unavailable. Restart the local server.';throw e});
+ state.ready=start().catch(e=>{el('loginError').textContent='Login service unavailable. Check that the logbook is running on the lab computer.';throw e});
  state.change=()=>promptPin('Change your PIN',state.user.name,[['Current PIN','old'],...newFields],v=>request('change',v),'Change PIN').then(()=>location.reload()).catch(()=>{});
  state.sign=async (entry,mutation)=>{
   const verify=entry.bookAction==='verify';
@@ -116,6 +117,8 @@ window.labAccess=(()=>{
  };
  state.refresh=()=>request('sync');
  window.addEventListener('focus',()=>{if(token&&!document.querySelector('dialog[open]'))state.refresh().catch(()=>{})});
+ // Colleagues' entries appear within a few seconds; the dot in the header turns off when the lab computer cannot be reached.
+ setInterval(()=>{if(token&&!locked&&!document.hidden&&!document.querySelector('dialog[open]'))request('poll',{rev:state.rev}).then(()=>el('conn').classList.remove('off'),e=>{if(!e.access)el('conn').classList.add('off')})},4000);
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
  return state
 })();

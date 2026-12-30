@@ -11,6 +11,8 @@ First-login.txt
 LabLogbook/
 backups/
 backup.key
+certificate.key
+lab-certificate.crt
 backup.tmp
 *.enc
 *.sqlite*
